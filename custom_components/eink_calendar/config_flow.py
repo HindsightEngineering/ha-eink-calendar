@@ -197,7 +197,9 @@ def _links(hass: HomeAssistant, device_id: str, token: str) -> dict[str, str]:
     try:
         base = get_url(hass, allow_external=False, allow_cloud=False)
     except NoURLAvailableError:
-        base = "http://HOME-ASSISTANT-IP:8123"
+        # New Home Assistant OS installs use port 80 since 2026.8; older ones use 8123.
+        port = hass.config.api.port if hass.config.api else 8123
+        base = "http://HOME-ASSISTANT-IP" + ("" if port == 80 else f":{port}")
     page = f"{base}{PAGE_PATH}/{device_id}?token={token}"
     return {"base": base, "device_id": device_id, "token": token, "touch": f"{page}&view=touch", "eink": f"{page}&view=eink"}
 
