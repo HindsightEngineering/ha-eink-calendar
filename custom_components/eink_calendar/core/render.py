@@ -14,8 +14,15 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from .icons import INK, MID, WHITE, draw_battery, draw_bin_icon, draw_weather_icon
-from .layout import allocate_lanes, bins_for, event_label, grid_days, time_label, timed_events_for
-from .model import RenderConfig, RenderData
+from .layout import (
+    allocate_lanes,
+    bins_for,
+    event_label,
+    grid_days,
+    time_label,
+    timed_events_for,
+)
+from .model import CalEvent, DayForecast, RenderConfig, RenderData
 
 FONT_DIR = Path(__file__).parent / "fonts"
 GRID = 170  # grid lines (10 * 17)
@@ -119,8 +126,15 @@ def render_calendar(data: RenderData, cfg: RenderConfig) -> Image.Image:
 
 def render_png(data: RenderData, cfg: RenderConfig) -> bytes:
     buf = io.BytesIO()
-    render_calendar(data, cfg).save(buf, format="PNG", optimize=True)
+    render_calendar(data, cfg).save(buf, format="PNG", compress_level=6)
     return buf.getvalue()
+
+
+def _temps(fc: DayForecast, sep: str) -> str:
+    """'66°/50°', or just the half NWS gives at the edges of the forecast."""
+    if fc.high is None:
+        return "" if fc.low is None else f"Low {fc.low}°"
+    return f"High {fc.high}°" if fc.low is None else f"{fc.high}°{sep}{fc.low}°"
 
 
 def _draw_header(d: ImageDraw.ImageDraw, data: RenderData, cfg: RenderConfig, m: _Metrics) -> None:
@@ -138,13 +152,16 @@ def _draw_header(d: ImageDraw.ImageDraw, data: RenderData, cfg: RenderConfig, m:
         icon_s = round(66 * k)
         draw_weather_icon(d, fc.icon, x, base_y + round(4 * k), icon_s)
         x += icon_s + round(18 * k)
-        hi = f"{fc.high}°" if fc.high is not None else "—"
-        lo = f"{fc.low}°" if fc.low is not None else "—"
+        temps = _temps(fc, " / ")
         f_temp = font("semibold", round(46 * k))
-        d.text((x, base_y + round(10 * k)), f"{hi} / {lo}", font=f_temp, fill=INK)
-        x += _text_w(d, f"{hi} / {lo}", f_temp) + round(22 * k)
+        d.text((x, base_y + round(10 * k)), temps, font=f_temp, fill=INK)
+        x += _text_w(d, temps, f_temp) + round(22 * k)
         short = fc.short + (f" · {fc.pop}% precip" if fc.pop else "")
         f_short = font("regular", round(30 * k))
+        reserved = round(230 * k)
+        if cfg.title:
+            reserved += round(_text_w(d, cfg.title, font("medium", round(28 * k))))
+        short = _ellipsize(d, short, f_short, max(0, cfg.width - m.margin - reserved - x))
         d.text((x, base_y + round(22 * k)), short, font=f_short, fill=MID)
 
     # right side: optional title, battery, publish time
@@ -157,16 +174,18 @@ def _draw_header(d: ImageDraw.ImageDraw, data: RenderData, cfg: RenderConfig, m:
     if stamp:
         tw = _text_w(d, stamp, f_small)
         d.text((right - tw, y + round(44 * k)), stamp, font=f_small, fill=MID)
-    bh = round(26 * k)
-    label = f"{data.battery_pct}%" if data.battery_pct is not None else ""
-    lw = _text_w(d, label, f_small)
-    bw = bh * 2.18
-    d.text((right - lw, y), label, font=f_small, fill=MID)
-    draw_battery(d, data.battery_pct, right - lw - round(10 * k) - bw, y + round(2 * k), bh)
+    if data.battery_pct is not None:
+        bh = round(26 * k)
+        label = f"{data.battery_pct}%"
+        lw = _text_w(d, label, f_small)
+        bw = bh * 2.18
+        d.text((right - lw, y), label, font=f_small, fill=MID)
+        draw_battery(d, data.battery_pct, right - lw - round(10 * k) - bw, y + round(2 * k), bh)
+        right -= lw + bw + round(36 * k)
     if cfg.title:
         f_t = font("medium", round(28 * k))
         tw = _text_w(d, cfg.title, f_t)
-        d.text((right - lw - bw - round(36 * k) - tw, y), cfg.title, font=f_t, fill=MID)
+        d.text((right - tw, y), cfg.title, font=f_t, fill=MID)
 
 
 def _draw_weekday_row(d: ImageDraw.ImageDraw, week: list[date], cfg: RenderConfig, m: _Metrics) -> None:
@@ -221,9 +240,13 @@ def _draw_week(d: ImageDraw.ImageDraw, r: int, week: list[date], data: RenderDat
         _draw_timed(d, r, c, day, top, hidden_bars[c], data, cfg, m)
 
 
+def _chip_w(d: ImageDraw.ImageDraw, tag: str, m: _Metrics) -> float:
+    return _text_w(d, tag, font("bold", round(19 * m.k))) + round(10 * m.k)
+
+
 def _draw_chip(d: ImageDraw.ImageDraw, tag: str, x: float, y: float, m: _Metrics) -> float:
     f = font("bold", round(19 * m.k))
-    w = _text_w(d, tag, f) + round(10 * m.k)
+    w = _chip_w(d, tag, m)
     h = round(26 * m.k)
     d.rounded_rectangle([x, y, x + w, y + h], radius=round(4 * m.k), fill=INK)
     d.text((x + round(5 * m.k), y + round(1 * m.k)), tag, font=f, fill=WHITE)
@@ -262,14 +285,13 @@ def _draw_cell_top(d: ImageDraw.ImageDraw, r: int, c: int, day: date, data: Rend
     fc = data.forecast.get(day)
     if fc is not None and not past:
         f_t = font("medium", round(26 * k))
-        hi = f"{fc.high}°" if fc.high is not None else "—"
-        lo = f"{fc.low}°" if fc.low is not None else "—"
-        txt = f"{hi}/{lo}"
+        txt = _temps(fc, "/")
         tw = _text_w(d, txt, f_t)
         right = x1 - m.pad
         d.text((right - tw, ty), txt, font=f_t, fill=INK)
         s = round(40 * k)
-        draw_weather_icon(d, fc.icon, right - tw - s - round(6 * k), ty - round(5 * k), s)
+        if right - tw - s - round(6 * k) >= bx:  # two bins and an icon don't fit: keep the temperatures
+            draw_weather_icon(d, fc.icon, right - tw - s - round(6 * k), ty - round(5 * k), s)
         if fc.pop and fc.pop >= 20:
             f_p = font("regular", round(21 * k))
             p = f"{fc.pop}%"
@@ -289,24 +311,33 @@ def _draw_timed(d: ImageDraw.ImageDraw, r: int, c: int, day: date, top: float, h
     events = timed_events_for(day, data.events)
     y = top + round(3 * k)
     shown = 0
+
+    def parts(ev: CalEvent) -> tuple[str, str, float]:
+        """Time, title, and where the title starts."""
+        label = event_label(ev, cfg.show_end_time, day)
+        time_part, text_part = ("cont.", label[6:]) if label.startswith("cont. ") else label.split(" ", 1)
+        chip = _chip_w(d, ev.tag, m) + round(5 * k) if ev.tag else 0
+        return time_part, text_part, left + chip + _text_w(d, time_part + " ", f_time)
+
+    def wrapped(ev: CalEvent, limit: int) -> list[str]:
+        _, text, x = parts(ev)
+        return _wrap(d, text, f_text, left + width - x, width - round(12 * k), limit)
+
+    # On a full day, shorten every title to one line before hiding any event.
+    capacity = int((bottom - y) // m.line_h)
+    needed = sum(len(wrapped(ev, 2)) for ev in events) + (1 if hidden else 0)
+    title_lines = 2 if needed <= capacity else 1
     for i, ev in enumerate(events):
         remaining_events = len(events) - i - 1 + hidden
         lines_left = int((bottom - y) // m.line_h)
         reserve = 1 if remaining_events else 0
         if lines_left - reserve < 1:
             break
-        x = left
         if ev.tag:
-            x = _draw_chip(d, ev.tag, x, y + round(3 * k), m) + round(5 * k)
-        label = event_label(ev, cfg.show_end_time, day)
-        if label.startswith("cont. "):
-            time_part, text_part = "cont.", label[6:]
-        else:
-            time_part, _, text_part = label.partition(" ")
-        d.text((x, y), time_part, font=f_time, fill=color)
-        x += _text_w(d, time_part + " ", f_time)
-        max_lines = min(2, lines_left - reserve)
-        lines = _wrap(d, text_part, f_text, left + width - x, width - round(12 * k), max_lines)
+            _draw_chip(d, ev.tag, left, y + round(3 * k), m)
+        time_part, _, x = parts(ev)
+        d.text((x - _text_w(d, time_part + " ", f_time), y), time_part, font=f_time, fill=color)
+        lines = wrapped(ev, min(title_lines, lines_left - reserve))
         for j, line in enumerate(lines):
             lx = x if j == 0 else left + round(12 * k)
             d.text((lx, y), line, font=f_text, fill=color)

@@ -92,7 +92,6 @@ def sample_forecast(today: date) -> dict[date, DayForecast]:
 
 async def live_forecast(latlon: str) -> dict[date, DayForecast]:
     import aiohttp
-
     from core.noaa import async_fetch_forecast, async_get_forecast_url
 
     lat, lon = (float(x) for x in latlon.split(","))

@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta, tzinfo
-from typing import Any, Iterable
+from typing import Any
 
 from .model import CalEvent
 
 _BIN_RULES: list[tuple[str, str]] = [
     (r"recycl", "recycle"),
     (r"yard|green\s*waste|organics|compost|leaf", "green"),
-    (r"trash|garbage|refuse|rubbish|bin", "trash"),
+    (r"trash|garbage|refuse|rubbish|\bbins?\b", "trash"),
 ]
 
 
@@ -62,35 +63,45 @@ def parse_ha_events(
     Events from ``waste_calendar`` become bin icons instead of text.
     """
     tags = tags or {}
-    out: list[CalEvent] = []
-    seen: set[tuple[Any, ...]] = set()
+    found: dict[tuple[Any, ...], CalEvent] = {}
     for entity_id, payload in response.items():
         for raw in (payload or {}).get("events", []):
             try:
                 start, all_day = _parse_dt(raw["start"], tz)
-                end, _ = _parse_dt(raw.get("end", raw["start"]), tz)
+                end, end_all_day = _parse_dt(raw.get("end") or raw["start"], tz)
             except (KeyError, ValueError):
                 continue
-            if all_day and not isinstance(end, datetime) and end <= start:
-                end = start + timedelta(days=1)  # type: ignore[operator]
+            if all_day != end_all_day:
+                continue  # malformed: mixes a date with a time
+            if all_day and end <= start:
+                end = start + timedelta(days=1)
+            if not all_day and end < start:
+                end = start
             summary = (raw.get("summary") or "").strip() or "(busy)"
             is_waste = waste_calendar is not None and entity_id == waste_calendar
+            tag = tags.get(entity_id, "")
             ev = CalEvent(
                 summary=summary,
                 start=start,
                 end=end,
                 all_day=all_day,
-                tag=tags.get(entity_id, ""),
+                tag=tag,
                 calendar=entity_id,
                 bin_icon=bin_icon_for(summary) if is_waste else None,
+                location=(raw.get("location") or "").strip(),
+                description=(raw.get("description") or "").strip(),
+                calendars=(entity_id,),
             )
-            # The same event shared to two subscribed calendars shows once.
+            # The same event on two calendars shows once, carrying both tags.
             key = (ev.summary, ev.start, ev.end, ev.bin_icon)
-            if key in seen:
-                continue
-            seen.add(key)
-            out.append(ev)
-    out.sort(key=lambda e: (e.start_date, not e.all_day, _sort_dt(e)))
+            prev = found.get(key)
+            if prev is None:
+                found[key] = ev
+            elif entity_id not in prev.calendars:
+                both = "+".join(t for t in dict.fromkeys([*prev.tag.split("+"), tag]) if t)
+                found[key] = replace(prev, tag=both, calendars=(*prev.calendars, entity_id))
+    out = list(found.values())
+    out.sort(key=lambda e: (e.start_date, not e.all_day, _sort_dt(e), e.summary))
     return out
 
 

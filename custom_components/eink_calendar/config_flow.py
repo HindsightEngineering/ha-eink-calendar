@@ -1,30 +1,39 @@
 """Config and options flow.
 
-Setup: name + calendars -> per-calendar tags -> a final step that shows the
-device ID and token to paste into the ESPHome secrets file.
+Setup:   calendars -> tags -> links and credentials.
+Options: a menu, so each screen stays short and saves on its own.
 """
 
 from __future__ import annotations
 
 import re
 import secrets
+from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
-
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.const import CONF_NAME
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector
+from homeassistant.helpers.network import NoURLAvailableError, get_url
 
 from .const import (
-    API_BASE_PATH,
+    CONF_ALLOW_ADD,
     CONF_CALENDARS,
     CONF_DEVICE_ID,
     CONF_FIRST_WEEKDAY,
     CONF_HEIGHT,
+    CONF_IDLE_MINUTES,
     CONF_LATITUDE,
     CONF_LONGITUDE,
+    CONF_PHOTO_FOLDER,
+    CONF_PHOTO_SECONDS,
     CONF_QUIET_END,
     CONF_QUIET_START,
     CONF_REFRESH_MINUTES,
@@ -40,16 +49,27 @@ from .const import (
     CONF_WIDTH,
     DEFAULTS,
     DOMAIN,
+    PAGE_PATH,
 )
 
-TAG_PREFIX = "tag_"
+INTEGERS = {
+    CONF_WEEKS,
+    CONF_WAKE_MINUTES,
+    CONF_REFRESH_MINUTES,
+    CONF_WIDTH,
+    CONF_HEIGHT,
+    CONF_PHOTO_SECONDS,
+}
+# Optional fields come back missing, not empty, when the user clears them.
+CLEARABLE = {CONF_WASTE_CALENDAR, CONF_TITLE, CONF_LATITUDE, CONF_LONGITUDE, CONF_PHOTO_FOLDER}
+CONF_NEW_TOKEN = "new_token"
 
 
 def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_") or "calendar"
 
 
-def _cal_selector(multiple: bool) -> selector.EntitySelector:
+def _calendar(multiple: bool) -> selector.EntitySelector:
     return selector.EntitySelector(selector.EntitySelectorConfig(domain="calendar", multiple=multiple))
 
 
@@ -60,95 +80,157 @@ def _num(lo: float, hi: float, step: float | str = 1, unit: str | None = None) -
     return selector.NumberSelector(config)
 
 
-def _options_schema(current: dict[str, Any], advanced: bool) -> vol.Schema:
-    def d(key: str) -> Any:
-        return current.get(key, DEFAULTS.get(key))
+UNITS = selector.SelectSelector(
+    selector.SelectSelectorConfig(
+        options=[selector.SelectOptionDict(value="F", label="°F"), selector.SelectOptionDict(value="C", label="°C")]
+    )
+)
+WEEKDAY = selector.SelectSelector(
+    selector.SelectSelectorConfig(options=["sunday", "monday"], translation_key=CONF_FIRST_WEEKDAY)
+)
 
-    fields: dict[Any, Any] = {
-        vol.Required(CONF_CALENDARS, default=d(CONF_CALENDARS)): _cal_selector(True),
-        vol.Optional(CONF_WASTE_CALENDAR, description={"suggested_value": d(CONF_WASTE_CALENDAR)}): _cal_selector(False),
-        vol.Required(CONF_TEMP_UNIT, default=d(CONF_TEMP_UNIT)): selector.SelectSelector(
-            selector.SelectSelectorConfig(options=["F", "C"], translation_key=CONF_TEMP_UNIT)
-        ),
-        vol.Required(CONF_FIRST_WEEKDAY, default=d(CONF_FIRST_WEEKDAY)): selector.SelectSelector(
-            selector.SelectSelectorConfig(options=["sunday", "monday"], translation_key=CONF_FIRST_WEEKDAY)
-        ),
-        vol.Required(CONF_WEEKS, default=d(CONF_WEEKS)): _num(3, 6),
-        vol.Required(CONF_SHOW_END_TIME, default=d(CONF_SHOW_END_TIME)): selector.BooleanSelector(),
-        vol.Optional(CONF_TITLE, description={"suggested_value": d(CONF_TITLE)}): selector.TextSelector(),
-        vol.Required(CONF_WAKE_MINUTES, default=d(CONF_WAKE_MINUTES)): _num(5, 240, unit="min"),
-        vol.Required(CONF_QUIET_START, default=d(CONF_QUIET_START)): selector.TimeSelector(),
-        vol.Required(CONF_QUIET_END, default=d(CONF_QUIET_END)): selector.TimeSelector(),
-        vol.Required(CONF_WEATHER_REDRAW_HOURS, default=d(CONF_WEATHER_REDRAW_HOURS)): _num(0, 24, 0.5, "h"),
-    }
-    if advanced:
-        fields.update(
-            {
-                vol.Required(CONF_REFRESH_MINUTES, default=d(CONF_REFRESH_MINUTES)): _num(2, 60, unit="min"),
-                vol.Optional(CONF_LATITUDE, description={"suggested_value": d(CONF_LATITUDE)}): _num(-90, 90, "any"),
-                vol.Optional(CONF_LONGITUDE, description={"suggested_value": d(CONF_LONGITUDE)}): _num(-180, 180, "any"),
-                vol.Required(CONF_WIDTH, default=d(CONF_WIDTH)): _num(400, 3000),
-                vol.Required(CONF_HEIGHT, default=d(CONF_HEIGHT)): _num(300, 3000),
-            }
-        )
-    return vol.Schema(fields)
+SECTIONS: dict[str, dict[str, Any]] = {
+    "calendars": {
+        CONF_CALENDARS: _calendar(True),
+        CONF_WASTE_CALENDAR: _calendar(False),
+        CONF_REFRESH_MINUTES: _num(2, 60, unit="min"),
+    },
+    "layout": {
+        CONF_WEEKS: _num(3, 6),
+        CONF_FIRST_WEEKDAY: WEEKDAY,
+        CONF_SHOW_END_TIME: selector.BooleanSelector(),
+        CONF_TITLE: selector.TextSelector(),
+        CONF_TEMP_UNIT: UNITS,
+        CONF_LATITUDE: _num(-90, 90, "any"),
+        CONF_LONGITUDE: _num(-180, 180, "any"),
+    },
+    "touchscreen": {
+        CONF_ALLOW_ADD: selector.BooleanSelector(),
+        CONF_PHOTO_FOLDER: selector.TextSelector(),
+        CONF_PHOTO_SECONDS: _num(5, 600, unit="s"),
+        CONF_IDLE_MINUTES: _num(0.5, 120, 0.5, "min"),
+    },
+    "eink": {
+        CONF_WAKE_MINUTES: _num(5, 240, unit="min"),
+        CONF_QUIET_START: selector.TimeSelector(),
+        CONF_QUIET_END: selector.TimeSelector(),
+        CONF_WEATHER_REDRAW_HOURS: _num(0, 24, 0.5, "h"),
+        CONF_WIDTH: _num(400, 3000),
+        CONF_HEIGHT: _num(300, 3000),
+    },
+}
+SETUP_FIELDS = {
+    CONF_CALENDARS: SECTIONS["calendars"][CONF_CALENDARS],
+    CONF_WASTE_CALENDAR: SECTIONS["calendars"][CONF_WASTE_CALENDAR],
+    CONF_ALLOW_ADD: SECTIONS["touchscreen"][CONF_ALLOW_ADD],
+    CONF_PHOTO_FOLDER: SECTIONS["touchscreen"][CONF_PHOTO_FOLDER],
+}
 
 
-def _tags_schema(calendars: list[str], tags: dict[str, str]) -> vol.Schema:
+def _schema(fields: dict[str, Any], current: dict[str, Any]) -> vol.Schema:
+    out: dict[Any, Any] = {}
+    for key, field in fields.items():
+        value = current.get(key, DEFAULTS.get(key))
+        if key in CLEARABLE:
+            out[vol.Optional(key, description={"suggested_value": value})] = field
+        else:
+            out[vol.Required(key, default=value)] = field
+    return vol.Schema(out)
+
+
+def _normalise(fields: dict[str, Any], user_input: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key in fields:
+        value = user_input.get(key)
+        if isinstance(value, str):
+            value = value.strip()
+        if key in INTEGERS and value is not None:
+            value = int(value)
+        out[key] = (value or DEFAULTS.get(key)) if key in (CONF_WASTE_CALENDAR, CONF_TITLE, CONF_PHOTO_FOLDER) else value
+    return out
+
+
+async def _errors(hass: HomeAssistant, values: dict[str, Any]) -> dict[str, str]:
+    errors: dict[str, str] = {}
+    if CONF_CALENDARS in values and not values[CONF_CALENDARS]:
+        errors[CONF_CALENDARS] = "no_calendars"
+    if folder := values.get(CONF_PHOTO_FOLDER):
+
+        def _check() -> str | None:
+            if not Path(folder).is_dir():
+                return "folder_missing"
+            return None if hass.config.is_allowed_path(folder) else "folder_not_allowed"
+
+        if problem := await hass.async_add_executor_job(_check):
+            errors[CONF_PHOTO_FOLDER] = problem
+    return errors
+
+
+def _tag_fields(hass: HomeAssistant, calendars: list[str]) -> dict[str, str]:
+    """Label shown on the form -> entity id. Labels must be unique."""
+    out: dict[str, str] = {}
+    for entity_id in calendars:
+        state = hass.states.get(entity_id)
+        label = state.name if state else entity_id
+        out[label if label not in out else f"{label} ({entity_id})"] = entity_id
+    return out
+
+
+def _tags_schema(fields: dict[str, str], tags: dict[str, str]) -> vol.Schema:
     return vol.Schema(
         {
-            vol.Optional(TAG_PREFIX + cal, description={"suggested_value": tags.get(cal, "")}): selector.TextSelector()
-            for cal in calendars
+            vol.Optional(label, description={"suggested_value": tags.get(entity_id, "")}): selector.TextSelector()
+            for label, entity_id in fields.items()
         }
     )
 
 
-def _collect_tags(user_input: dict[str, Any]) -> dict[str, str]:
+def _collect_tags(fields: dict[str, str], user_input: dict[str, Any]) -> dict[str, str]:
     return {
-        key[len(TAG_PREFIX):]: str(val).strip()[:3]
-        for key, val in user_input.items()
-        if key.startswith(TAG_PREFIX) and str(val or "").strip()
+        entity_id: tag
+        for label, entity_id in fields.items()
+        if (tag := str(user_input.get(label) or "").strip()[:3])
     }
 
 
-def _normalise(options: dict[str, Any]) -> dict[str, Any]:
-    out = dict(options)
-    for key in (CONF_WEEKS, CONF_WAKE_MINUTES, CONF_REFRESH_MINUTES, CONF_WIDTH, CONF_HEIGHT):
-        if key in out and out[key] is not None:
-            out[key] = int(out[key])
-    out[CONF_WASTE_CALENDAR] = out.get(CONF_WASTE_CALENDAR) or None
-    return out
+def _links(hass: HomeAssistant, device_id: str, token: str) -> dict[str, str]:
+    try:
+        base = get_url(hass, allow_external=False, allow_cloud=False)
+    except NoURLAvailableError:
+        base = "http://HOME-ASSISTANT-IP:8123"
+    page = f"{base}{PAGE_PATH}/{device_id}?token={token}"
+    return {"base": base, "device_id": device_id, "token": token, "touch": f"{page}&view=touch", "eink": f"{page}&view=eink"}
 
 
 class EinkCalendarConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     def __init__(self) -> None:
-        self._name = ""
+        self._name = "Kitchen Calendar"
         self._options: dict[str, Any] = {}
         self._token = secrets.token_urlsafe(18)
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            self._name = user_input.pop(CONF_NAME).strip()
+            self._name = user_input[CONF_NAME].strip() or self._name
             await self.async_set_unique_id(_slug(self._name))
             self._abort_if_unique_id_configured()
-            if not user_input.get(CONF_CALENDARS):
-                errors[CONF_CALENDARS] = "no_calendars"
-            else:
-                self._options = _normalise(user_input)
+            self._options = _normalise(SETUP_FIELDS, user_input)
+            errors = await _errors(self.hass, self._options)
+            if not errors:
                 return await self.async_step_tags()
-        schema = vol.Schema({vol.Required(CONF_NAME, default="Kitchen Calendar"): str}).extend(
-            _options_schema(self._options, advanced=False).schema
+        schema = vol.Schema({vol.Required(CONF_NAME, default=self._name): str}).extend(
+            _schema(SETUP_FIELDS, self._options).schema
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
 
     async def async_step_tags(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        fields = _tag_fields(self.hass, self._options[CONF_CALENDARS])
         if user_input is not None:
-            self._options[CONF_TAGS] = _collect_tags(user_input)
+            self._options[CONF_TAGS] = _collect_tags(fields, user_input)
             return await self.async_step_finish()
-        return self.async_show_form(step_id="tags", data_schema=_tags_schema(self._options[CONF_CALENDARS], {}))
+        return self.async_show_form(step_id="tags", data_schema=_tags_schema(fields, {}))
 
     async def async_step_finish(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         device_id = _slug(self._name)
@@ -161,11 +243,7 @@ class EinkCalendarConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="finish",
             data_schema=vol.Schema({}),
-            description_placeholders={
-                "device_id": device_id,
-                "token": self._token,
-                "path": f"{API_BASE_PATH}/{device_id}/status",
-            },
+            description_placeholders=_links(self.hass, device_id, self._token),
         )
 
     @staticmethod
@@ -175,30 +253,54 @@ class EinkCalendarConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class EinkCalendarOptionsFlow(OptionsFlow):
-    def __init__(self) -> None:
-        self._options: dict[str, Any] = {}
-
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        current = dict(self.config_entry.options)
-        if user_input is not None:
-            # Optional fields left blank are absent from user_input; clear them explicitly.
-            cleared = {k: None for k in (CONF_WASTE_CALENDAR, CONF_TITLE, CONF_LATITUDE, CONF_LONGITUDE)}
-            self._options = {**current, **cleared, **_normalise(user_input)}
-            return await self.async_step_tags()
-        return self.async_show_form(
-            step_id="init",
-            data_schema=_options_schema(current, advanced=True),
-            description_placeholders={
-                "device_id": self.config_entry.data[CONF_DEVICE_ID],
-                "token": self.config_entry.data[CONF_TOKEN],
-            },
+        return self.async_show_menu(
+            step_id="init", menu_options=["links", "calendars", "tags", "layout", "touchscreen", "eink"]
         )
 
-    async def async_step_tags(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    async def _section(self, step: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
+        fields, current = SECTIONS[step], dict(self.config_entry.options)
+        errors: dict[str, str] = {}
         if user_input is not None:
-            self._options[CONF_TAGS] = _collect_tags(user_input)
-            return self.async_create_entry(data=self._options)
+            values = _normalise(fields, user_input)
+            errors = await _errors(self.hass, values)
+            current |= values
+            if not errors:
+                return self.async_create_entry(data=current)
+        return self.async_show_form(step_id=step, data_schema=_schema(fields, current), errors=errors)
+
+    async def async_step_calendars(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._section("calendars", user_input)
+
+    async def async_step_layout(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._section("layout", user_input)
+
+    async def async_step_touchscreen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._section("touchscreen", user_input)
+
+    async def async_step_eink(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._section("eink", user_input)
+
+    async def async_step_tags(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        options = dict(self.config_entry.options)
+        fields = _tag_fields(self.hass, options.get(CONF_CALENDARS) or [])
+        if user_input is not None:
+            return self.async_create_entry(data={**options, CONF_TAGS: _collect_tags(fields, user_input)})
         return self.async_show_form(
-            step_id="tags",
-            data_schema=_tags_schema(self._options[CONF_CALENDARS], dict(self._options.get(CONF_TAGS) or {})),
+            step_id="tags", data_schema=_tags_schema(fields, options.get(CONF_TAGS) or {})
+        )
+
+    async def async_step_links(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        entry = self.config_entry
+        if user_input is not None:
+            if user_input.get(CONF_NEW_TOKEN):
+                # Triggers a reload; every screen needs the new link afterwards.
+                self.hass.config_entries.async_update_entry(
+                    entry, data={**entry.data, CONF_TOKEN: secrets.token_urlsafe(18)}
+                )
+            return self.async_create_entry(data=dict(entry.options))
+        return self.async_show_form(
+            step_id="links",
+            data_schema=vol.Schema({vol.Optional(CONF_NEW_TOKEN, default=False): selector.BooleanSelector()}),
+            description_placeholders=_links(self.hass, entry.data[CONF_DEVICE_ID], entry.data[CONF_TOKEN]),
         )

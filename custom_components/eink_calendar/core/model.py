@@ -28,6 +28,9 @@ class CalEvent:
     tag: str = ""  # short per-calendar label drawn as a chip, e.g. "K"
     calendar: str = ""  # source entity id, informational
     bin_icon: str | None = None  # set for waste-collection events
+    location: str = ""  # shown on the touchscreen only
+    description: str = ""  # shown on the touchscreen only
+    calendars: tuple[str, ...] = ()  # every calendar this event was found on
 
     @property
     def start_date(self) -> date:
@@ -59,6 +62,23 @@ class CalEvent:
             self.bin_icon,
         )
 
+    def as_dict(self) -> dict[str, Any]:
+        """JSON form used by the touchscreen and iPad page."""
+        return {
+            "summary": self.summary,
+            "start": self.start.isoformat(),
+            "end": self.end.isoformat(),
+            "all_day": self.all_day,
+            "first": self.start_date.isoformat(),
+            "last": self.last_date.isoformat(),
+            "bar": self.is_bar,
+            "tag": self.tag,
+            "calendars": list(self.calendars or ((self.calendar,) if self.calendar else ())),
+            "bin": self.bin_icon,
+            "location": self.location,
+            "description": self.description,
+        }
+
 
 @dataclass(frozen=True)
 class DayForecast:
@@ -73,6 +93,27 @@ class DayForecast:
 
     def fingerprint(self) -> tuple[Any, ...]:
         return (self.day.isoformat(), self.high, self.low, self.icon, self.pop)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "day": self.day.isoformat(),
+            "high": self.high,
+            "low": self.low,
+            "icon": self.icon,
+            "short": self.short,
+            "pop": self.pop,
+        }
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> DayForecast:
+        return cls(
+            day=date.fromisoformat(raw["day"]),
+            high=raw.get("high"),
+            low=raw.get("low"),
+            icon=raw.get("icon"),
+            short=raw.get("short") or "",
+            pop=raw.get("pop"),
+        )
 
 
 @dataclass

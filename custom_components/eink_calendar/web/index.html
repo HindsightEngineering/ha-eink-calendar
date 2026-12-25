@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wall Calendar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calendar">
+<link rel="icon" href="data:,">
+<meta name="referrer" content="no-referrer">
+<style id="fonts">
+@font-face{font-family:Inter;font-weight:400;src:url(/eink_calendar_static/fonts/Inter-Regular.otf)}
+@font-face{font-family:Inter;font-weight:500;src:url(/eink_calendar_static/fonts/Inter-Medium.otf)}
+@font-face{font-family:Inter;font-weight:600;src:url(/eink_calendar_static/fonts/Inter-SemiBold.otf)}
+@font-face{font-family:Inter;font-weight:700;src:url(/eink_calendar_static/fonts/Inter-Bold.otf)}
+@font-face{font-family:Caladea;font-weight:700;src:url(/eink_calendar_static/fonts/Caladea-Bold.ttf)}
+</style>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--dim:#5f6368;--line:#cfd2d6;--soft:#f1f3f4;--today:#fff6d6;--past:#8a8f94;--warn:#a5260a;
+  --u:clamp(9px,min(.92vw,1.62vh),22px)}
+@media (max-width:760px){:root{--u:15px}}
+@media (orientation:portrait) and (min-width:761px){:root{--u:1.32vw}.wx small,.bin~.wx svg{display:none}.ev{-webkit-line-clamp:3!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 calc(var(--u)*1.22)/1.28 Inter,system-ui,sans-serif;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--soft);border-radius:999px;min-height:44px;padding:0 18px;font-weight:600}
+button:active{background:var(--line)}
+button.main{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid #2c5aa0;outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+
+/* ---- calendar ---- */
+#app{height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*.7);
+  padding:max(calc(var(--u)*1.1),env(safe-area-inset-top)) max(calc(var(--u)*1.3),env(safe-area-inset-right)) max(calc(var(--u)*1.1),env(safe-area-inset-bottom)) max(calc(var(--u)*1.3),env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:calc(var(--u)*1.8);white-space:nowrap}
+h1{font:700 calc(var(--u)*3)/1.05 Caladea,Georgia,serif;margin:0}
+.now{display:flex;align-items:center;gap:calc(var(--u)*.7);font-weight:600;font-size:calc(var(--u)*1.9)}
+.now svg{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8)}
+.now small{font-weight:400;font-size:calc(var(--u)*1.15);color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+#clock{margin-left:auto;font-weight:600;font-size:calc(var(--u)*2.6);font-variant-numeric:tabular-nums}
+nav{display:flex;align-items:center;gap:calc(var(--u)*.6);flex-wrap:wrap}
+nav .icon{padding:0;width:44px;display:grid;place-items:center}
+nav .icon svg{width:20px;height:20px}
+.cal{display:flex;align-items:center;gap:8px;background:none;padding:0 12px 0 8px;font-weight:500}
+.cal i{width:16px;height:16px;border-radius:5px;background:var(--c);border:2px solid var(--c)}
+.cal[aria-pressed=false]{color:var(--dim);text-decoration:line-through}
+.cal[aria-pressed=false] i{background:none}
+#status{margin-left:auto;color:var(--dim)}
+#status.bad{color:var(--warn);font-weight:600}
+#grid{flex:1;min-height:0;display:flex;flex-direction:column}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-weight:600;color:var(--dim);padding-bottom:calc(var(--u)*.4)}
+.week{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:auto auto auto auto 1fr;position:relative;border-top:2px solid var(--line)}
+.week:last-child{border-bottom:2px solid var(--line)}
+.cell{grid-row:1/-1;border-right:2px solid var(--line);background:none;border-radius:0;min-height:0;padding:0}
+.cell:active{background:var(--soft)}
+.cell.first{border-left:2px solid var(--line)}
+.cell.today{background:var(--today);box-shadow:inset 0 0 0 calc(var(--u)*.28) var(--ink)}
+.week>:not(.cell){pointer-events:none;z-index:1}
+.top{grid-row:1;display:flex;align-items:center;gap:calc(var(--u)*.45);padding:calc(var(--u)*.55) calc(var(--u)*.7) calc(var(--u)*.35);height:calc(var(--u)*3.1)}
+.top b{font-size:calc(var(--u)*1.75);line-height:1}
+.top em{font-style:normal;font-weight:600}
+.today-n b{background:var(--ink);color:var(--bg);border-radius:calc(var(--u)*.4);padding:calc(var(--u)*.22) calc(var(--u)*.45)}
+.top .bin{width:calc(var(--u)*1.6);height:calc(var(--u)*1.6)}
+.wx{margin-left:auto;white-space:nowrap;display:flex;align-items:center;gap:calc(var(--u)*.35);font-weight:500;font-size:calc(var(--u)*1.05)}
+.wx svg{width:calc(var(--u)*1.7);height:calc(var(--u)*1.7)}
+.wx small{color:var(--dim);font-size:1em}
+.bar{margin:0 calc(var(--u)*.35) calc(var(--u)*.25);padding:calc(var(--u)*.16) calc(var(--u)*.55);border-radius:calc(var(--u)*.4);background:var(--c);color:var(--t);
+  font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar.l{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.bar.r{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.list{padding:calc(var(--u)*.1) calc(var(--u)*.6);overflow:hidden}
+.ev{padding-left:calc(var(--u)*.7);position:relative;margin-bottom:calc(var(--u)*.22);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.ev::before{content:"";position:absolute;left:0;top:.12em;bottom:.12em;width:calc(var(--u)*.35);border-radius:9px;background:var(--c)}
+.ev b{font-weight:600}
+.tight .ev{-webkit-line-clamp:1;overflow-wrap:normal;word-break:break-all;margin-bottom:0}
+.more{color:var(--dim);font-weight:600}
+.past{color:var(--past)}.bar.past{opacity:.45;color:var(--t)}
+.off{color:var(--past)}
+
+/* ---- phones: a plain list of days ---- */
+#agenda{flex:1;overflow-y:auto;touch-action:pan-y}
+.day{border-top:2px solid var(--line);padding:10px 0;display:block;width:100%;text-align:left;background:none;border-radius:0;font-weight:400}
+.day .top{padding:0 0 6px;height:auto}
+.day .bar{margin:0 0 4px}
+@media (max-width:760px){header{flex-wrap:wrap;gap:4px 14px}h1{font-size:27px}#clock{font-size:20px}.now{font-size:19px}#status{margin-left:0;width:100%}}
+
+/* ---- day sheet and form ---- */
+dialog{border:0;border-radius:20px;padding:0;width:min(620px,94vw);max-height:92vh;color:var(--ink);background:var(--bg);font-size:max(17px,calc(var(--u)*1.2))}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+.sheet{padding:24px;display:flex;flex-direction:column;gap:14px}
+.sheet h2{font:700 30px/1.1 Caladea,Georgia,serif;margin:0}
+.sheet .row{display:flex;gap:10px;flex-wrap:wrap}.sheet .row>*{flex:1 1 140px}
+.sheet .fine{color:var(--dim)}
+.item{border-left:8px solid var(--c);padding:2px 0 2px 12px}
+.item b{display:block}.item p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--dim);max-height:8em;overflow:auto}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+label.check{flex-direction:row;align-items:center;gap:10px}
+input:not([type=checkbox]):not([type=file]),select{font-weight:400;font-size:17px;height:48px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);width:100%}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--ink)}
+.err{color:var(--warn);font-weight:600}
+#kb{display:grid;gap:6px;padding:12px;background:var(--soft)}
+#kb div{display:flex;gap:6px;justify-content:center}
+#kb button{flex:1;padding:0;min-height:52px;background:var(--bg);border-radius:10px;font-weight:500;font-size:20px}
+
+/* ---- e-paper view ---- */
+#eink{height:100%;background:#d9dad6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.panel{background:#fff;border-radius:10px;padding:min(1.6vw,18px);box-shadow:0 1px 0 #fff inset,0 10px 30px rgb(0 0 0/.22);aspect-ratio:4/3;max-width:100%;flex:0 1 auto;height:min(100%,calc((100vw - 20px)*.75));min-height:0}
+.glass{height:100%;aspect-ratio:4/3;max-width:100%;margin:auto;overflow:hidden;background:#fff;position:relative}
+.glass img{width:100%;height:100%;display:block;object-fit:contain}
+.glass.flash{animation:gc16 1.5s steps(1)}
+@keyframes gc16{0%{filter:invert(1)}22%{filter:brightness(0)}45%{filter:brightness(9)}65%{filter:invert(1) contrast(.6)}85%{filter:contrast(.5)}100%{filter:none}}
+.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;font-size:15px}
+.tools .wake{background:#2f8f4e;color:#fff}
+body.bare .tools{display:none}
+/* the same grid, drawn in ink (used when there is no Home Assistant to render the PNG) */
+.ink{--bg:#fff;--ink:#000;--dim:#777;--line:#aaa;--today:#fff;--past:#777;filter:grayscale(1);height:100%;display:flex;flex-direction:column;padding:1.5%;gap:.8%;container-type:size}
+.ink>*{--u:1.02cqw}.ink{--u:calc(min(100vw - 40px,(100vh - 90px)*1.333)*.0098);font-size:calc(var(--u)*1.2)}
+.ink .bar{background:#ddd;color:#000}.ink .ev{padding-left:0}.ink .ev::before{display:none}
+.chip{background:#000;color:#fff;border-radius:calc(var(--u)*.25);padding:0 calc(var(--u)*.35);font-weight:700;font-size:.8em;margin-right:calc(var(--u)*.35)}
+.ink .past .chip{background:#777}
+
+/* ---- screensaver ---- */
+#saver{position:fixed;inset:0;background:#000;color:#fff;z-index:50;cursor:none}
+#saver .shot{position:absolute;inset:0;opacity:0;transition:opacity 1.4s;background:#000 center/cover;overflow:hidden}
+#saver .shot.on{opacity:1}
+#saver .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#saver .shot::before{content:"";position:absolute;inset:0;background:rgb(0 0 0/.55)}
+#saver .cap{position:absolute;left:4vw;bottom:4vh;text-shadow:0 2px 14px rgb(0 0 0/.85),0 0 3px rgb(0 0 0/.8);max-width:60vw}
+#saver.right .cap{left:auto;right:4vw;text-align:right}
+#saver .cap b{display:block;font-weight:600;font-size:min(9vw,15vh);line-height:1;font-variant-numeric:tabular-nums}
+#saver .cap span{display:block;font-size:min(2.4vw,4vh);margin-top:.35em}
+#saver.night .shot{display:none}#saver.night .cap{color:#5a5a5a;text-shadow:none;left:var(--x);bottom:var(--y);right:auto;text-align:left}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" hidden>
+  <header><h1 id="date"></h1><div class="now" id="now"></div><div id="clock"></div></header>
+  <nav>
+    <button class="icon" id="prev" aria-label="Earlier weeks"></button><button id="home">Today</button><button class="icon" id="next" aria-label="Later weeks"></button>
+    <button class="main" id="add" hidden>Add event</button>
+    <span id="cals" style="display:contents"></span>
+    <span id="extra" style="display:contents"></span>
+    <span id="status" role="status"></span><button class="icon" id="sync" aria-label="Sync now"></button>
+  </nav>
+  <section id="grid" aria-label="Calendar"></section>
+  <section id="agenda" hidden></section>
+</main>
+<main id="eink" hidden>
+  <div class="panel"><div class="glass" id="glass"></div></div>
+  <div class="tools"><button class="wake" id="wake">Wake now</button><span id="wakeinfo" role="status"></span><label class="check"><input type="checkbox" id="fast">Check every 30 seconds</label><button id="totouch">Touch view</button></div>
+</main>
+<dialog id="dlg"></dialog>
+<div id="saver" hidden><div class="shot"><img alt=""></div><div class="shot"><img alt=""></div><div class="cap"><b></b><span class="d"></span><span class="n"></span><span class="p"></span></div></div>
+<!--SOURCE-->
+<script>
+{
+'use strict';
+const $=id=>document.getElementById(id), Q=new URLSearchParams(location.search);
+const TOKEN=Q.get('token')||'', KEYBOARD=Q.get('kb')==='1';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('wallcal.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('wallcal.'+k,JSON.stringify(v))}catch{}}};
+
+/* ---------- where the data comes from ---------- */
+class LinkError extends Error{}
+const api=location.pathname.replace(/\/+$/,'').replace(/^(.*)\/eink_calendar\//,'$1/api/eink_calendar/');
+async function call(path,opt={}){
+  const r=await fetch(api+path,{...opt,headers:{'X-Eink-Token':TOKEN,...opt.headers},signal:AbortSignal.timeout(25000)});
+  if(r.status===404&&!path.startsWith('/photo/'))throw new LinkError('This link no longer works. Get a new one in Home Assistant: E-Ink Calendar, Configure, Links and token.');
+  if(!r.ok){let m='Home Assistant answered '+r.status;try{m=(await r.json()).message||m}catch{}throw new Error(m)}
+  return r;
+}
+const homeAssistant={
+  poll:15000,
+  data:async(start,sync)=>(await call('/data?'+new URLSearchParams({...(start&&{start}),...(sync&&{sync:1})}))).json(),
+  add:ev=>call('/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ev)}),
+  photos:async()=>(await call('/photos')).json(),
+  async photo(id,w,h){const r=await call(`/photo/${id}?w=${w}&h=${h}`);return{url:URL.createObjectURL(await r.blob()),taken:r.headers.get('X-Photo-Date')||''}},
+  async wake(kind,hash){return(await call('/status?'+new URLSearchParams({sim:1,wake:kind,hash}))).json()},
+  async panel(){const i=new Image();i.src=URL.createObjectURL(await(await call('/image.png',{cache:'no-store'})).blob());i.alt='Calendar as the e-paper display shows it';await i.decode();return i},
+};
+const src=window.calendarSource||homeAssistant;
+
+/* ---------- small helpers ---------- */
+function el(tag,props={},...kids){
+  const n=document.createElement(tag);
+  for(const[k,v]of Object.entries(props)){if(v==null||v===false)continue;
+    if(k==='class')n.className=v;else if(k.startsWith('on'))n.addEventListener(k.slice(2),v);
+    else if(k.startsWith('--'))n.style.setProperty(k,v);else if(k==='css')n.style.cssText=v;else n.setAttribute(k,v===true?'':v)}
+  n.append(...kids.flat().filter(k=>k!=null&&k!==false));return n;
+}
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const plus=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const gap=(a,b)=>Math.round((day(b)-day(a))/864e5);
+const fmt=(d,o)=>new Intl.DateTimeFormat('en-US',o).format(d);
+const short=d=>{const h=d.getHours()%12||12,m=d.getMinutes();return h+(m?':'+pad(m):'')+(d.getHours()<12?'a':'p')};
+const long=d=>fmt(d,{hour:'numeric',minute:'2-digit'});
+const temps=(f,sep)=>f.high==null?(f.low==null?'':`Low ${f.low}°`):f.low==null?`High ${f.high}°`:`${f.high}°${sep}${f.low}°`;
+const plain=t=>/<[a-z!/]|&[a-z#0-9]+;/i.test(t)?new DOMParser().parseFromString(t.replace(/<br\s*\/?>|<\/p>/gi,'\n'),'text/html').body.textContent:t;
+const onDark=c=>{const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(c);if(!m)return'#fff';const[r,g,b]=m.slice(1).map(x=>{x=parseInt(x,16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.3?'#000':'#fff'};
+const ICON={
+  sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/>',
+  partly:'<path d="M8 3v1.500M3.500 8H5M4.800 4.800l1 1M11.200 4.800l-1 1M5.500 10.500a3.200 3.200 0 1 1 5.300-2.600"/><path d="M8.500 19h8.500a3.600 3.600 0 0 0 .5-7.150 5 5 0 0 0-9.600 1.150A3 3 0 0 0 8.500 19z"/>',
+  cloudy:'<path d="M7 18.500h10.500a4 4 0 0 0 .5-8A6 6 0 0 0 6.500 11 3.800 3.800 0 0 0 7 18.500z"/>',
+  rain:'<path d="M7 14.500h10.500a4 4 0 0 0 .5-8A6 6 0 0 0 6.500 7 3.800 3.800 0 0 0 7 14.500z"/><path d="M8.500 17.500l-1 3.500M13 17.500l-1 3.500M17.500 17.500l-1 3.500"/>',
+  thunder:'<path d="M7 14.500h10.500a4 4 0 0 0 .5-8A6 6 0 0 0 6.500 7 3.800 3.800 0 0 0 7 14.500z"/><path d="M13 13l-3 4.500h4L11.500 22"/>',
+  snow:'<path d="M7 14.500h10.500a4 4 0 0 0 .5-8A6 6 0 0 0 6.500 7 3.800 3.800 0 0 0 7 14.500z"/><path d="M8 18v.01M12 18v.01M16 18v.01M10 21.500v.01M14 21.500v.01" stroke-width="2.800"/>',
+  fog:'<path d="M3 7h18M5 11h14M3 15h18M6 19h12"/>',
+  wind:'<path d="M3 8h11a2.500 2.500 0 1 0-2.500-2.500M3 12h16a2.500 2.500 0 1 1-2.500 2.500M3 16h8a2.300 2.300 0 1 1-2.300 2.300"/>',
+  trash:'<path d="M4 6.500h16M9 6.500V4h6v2.500M6 6.500l1 14h10l1-14z"/><path d="M10 10.500v6M14 10.500v6"/>',
+  recycle:'<path d="M8.500 8.500L12 3l3.500 5.500M12 3l4.500 7.500M20 13l2 4h-8M22 17l-2.500 3.500H14M6 20.500l-4-4 4.500-6M2 16.500h7"/>',
+  green:'<path d="M5 20C5 10 10 4 20 4c0 10-5 15-12 14.500M5 20l8-9"/>',
+  left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',sync:'<path d="M20 11a8 8 0 0 0-14.500-3.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 3.500L20 15M20 20v-5h-5"/>',
+};
+const icon=(name,cls)=>{const t=document.createElement('template');t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]||ICON.cloudy}</svg>`;const s=t.content.firstChild;if(cls)s.setAttribute('class',cls);return s};
+
+/* ---------- drawing the weeks ---------- */
+let D=null, start=null, hidden=new Set(store.get('hidden',[]));
+const colorsOf=(e,d)=>d.calendars.filter(c=>e.calendars.includes(c.id)).map(c=>c.color);
+const colorOf=(e,d=D)=>colorsOf(e,d)[0]||'#5f6368';
+/* an event on two calendars gets a stripe in both colours */
+const stripe=(e,d=D)=>{const c=colorsOf(e,d);return c.length<2?colorOf(e,d):`linear-gradient(${c.map((x,i)=>`${x} ${i*100/c.length}% ${(i+1)*100/c.length}%`).join(',')})`};
+const shown=d=>d.events.filter(e=>e.bin||!e.calendars.length||e.calendars.some(c=>!hidden.has(c)));
+const timed=(evs,k)=>evs.filter(e=>!e.bin&&!e.bar&&e.first<=k&&k<=e.last);
+function lanes(evs,first){
+  const last=plus(first,6), ends=[], out=[];
+  for(const e of evs.filter(e=>e.bar&&!e.bin&&e.last>=first&&e.first<=last)
+      .map(e=>({e,a:Math.max(0,gap(first,e.first)),b:Math.min(6,gap(first,e.last)),l:e.first<first,r:e.last>last}))
+      .sort((x,y)=>x.a-y.a||(y.b-y.a)-(x.b-x.a)||x.e.summary.localeCompare(y.e.summary))){
+    let i=ends.findIndex(end=>end<e.a);if(i<0)i=ends.length;ends[i]=e.b;out.push({...e,lane:i});
+  }
+  return out;
+}
+const chips=(e,ink)=>ink&&e.tag?e.tag.split('+').map(t=>el('span',{class:'chip'},t)):[];
+function when(e,k,d,full){
+  const a=new Date(e.start),b=new Date(e.end),t=full?long:short;
+  if(k&&e.first<k)return'cont.';
+  return full||d.show_end?`${t(a)}${full?' – ':'-'}${t(b)}`:t(a);
+}
+function topRow(k,d,first){
+  const dt=day(k),f=d.forecast.find(f=>f.day===k),bins=[...new Set(d.events.filter(e=>e.bin&&e.first<=k&&k<=e.last).map(e=>e.bin))];
+  return el('div',{class:'top'+(k===d.today?' today-n':k<d.today?' past':'')},
+    (dt.getDate()===1||first)&&el('em',{},fmt(dt,{month:'short'})),el('b',{},String(dt.getDate())),bins.map(b=>icon(b,'bin')),
+    f&&k>=d.today&&el('span',{class:'wx'},icon(f.icon),temps(f,'/'),f.pop>=20&&el('small',{},f.pop+'%')));
+}
+function weeksOf(d,{ink,maxLanes=3,tap}={}){
+  const evs=shown(d),box=document.createDocumentFragment();
+  box.append(el('div',{class:'dow'},[0,1,2,3,4,5,6].map(i=>el('span',{},fmt(day(plus(d.start,i)),{weekday:'short'}).toUpperCase()))));
+  for(let w=0;w<d.weeks;w++){
+    const first=plus(d.start,w*7),row=el('div',{class:'week'}),segs=lanes(evs,first);
+    for(let i=0;i<7;i++){
+      const k=plus(first,i),past=k<d.today;
+      row.append(tap?el('button',{class:`cell${i?'':' first'}${k===d.today?' today':''}`,css:`grid-column:${i+1}`,'aria-label':fmt(day(k),{weekday:'long',month:'long',day:'numeric'}),onclick:()=>tap(k)})
+        :el('div',{class:`cell${i?'':' first'}${k===d.today?' today':''}`,css:`grid-column:${i+1}`}));
+      const top=topRow(k,d,!w&&!i);top.style.gridColumn=i+1;row.append(top);
+      const mine=segs.filter(s=>s.a<=i&&i<=s.b),extra=mine.filter(s=>s.lane>=maxLanes).length,below=Math.max(0,...mine.filter(s=>s.lane<maxLanes).map(s=>s.lane+1));
+      const list=el('div',{class:'list'+(past?' past':''),css:`grid-column:${i+1};grid-row:${2+below}/-1`,'data-extra':extra},
+        timed(evs,k).map(e=>el('div',{class:'ev','--c':stripe(e,d)},chips(e,ink),el('b',{},when(e,k,d)),' '+e.summary)));
+      row.append(list);
+    }
+    for(const s of segs)if(s.lane<maxLanes){const c=colorOf(s.e,d);
+      row.append(el('div',{class:`bar${s.l?' l':''}${s.r?' r':''}${s.e.last<d.today?' past':''}`,css:`grid-row:${2+s.lane};grid-column:${s.a+1}/${s.b+2}`,'--c':c,'--t':onDark(c)},chips(s.e,ink),(s.l?'‹ ':'')+s.e.summary))}
+    box.append(row);
+  }
+  return box;
+}
+/* make a full day fit: first shorten titles to one line, then hide the rest and say how many */
+function fit(root){
+  const lists=[...root.querySelectorAll('.week')].flatMap(row=>{const limit=row.getBoundingClientRect().bottom-3;return[...row.querySelectorAll('.list')].filter(l=>l.children.length||+l.dataset.extra).map(list=>({list,limit}))});
+  const line=lists.length?parseFloat(getComputedStyle(lists[0].list).lineHeight)||16:16;
+  const measure=()=>lists.map(({list,limit})=>{
+    const items=[...list.children],bottoms=items.map(i=>i.getBoundingClientRect().bottom),extra=+list.dataset.extra;let n=items.length;
+    while(n&&bottoms[n-1]>limit-(n<items.length||extra?line:0))n--;
+    return{list,items,n,extra};
+  });
+  measure().forEach(({list,items,n,extra})=>{if(n<items.length||(!n&&extra))list.classList.add('tight')});
+  measure().forEach(({list,items,n,extra})=>{if(n<items.length||extra){items.slice(n).forEach(i=>i.remove());list.append(el('div',{class:'more'},`+${items.length-n+extra} more`))}});
+}
+
+/* ---------- touch view ---------- */
+const narrow=matchMedia('(max-width:760px)');
+let offline=null,busy=false,linkBroken='';
+function draw(){
+  if(!D)return;
+  const today=day(D.today);
+  $('date').textContent=fmt(today,narrow.matches?{weekday:'short',month:'long',day:'numeric'}:{weekday:'long',month:'long',day:'numeric'});
+  const f=D.forecast.find(f=>f.day===D.today);
+  $('now').replaceChildren(...f?[icon(f.icon),el('span',{},temps(f,' / ')),el('small',{},f.short+(f.pop?` · ${f.pop}% precip`:''))]:[]);
+  $('add').hidden=!D.calendars.some(c=>c.can_add);
+  $('cals').replaceChildren(...D.calendars.map(c=>el('button',{class:'cal','--c':c.color,'aria-pressed':String(!hidden.has(c.id)),onclick(){hidden.has(c.id)?hidden.delete(c.id):hidden.add(c.id);store.set('hidden',[...hidden]);draw()}},el('i'),c.name)));
+  $('grid').hidden=narrow.matches;$('agenda').hidden=!narrow.matches;
+  if(narrow.matches){
+    const evs=shown(D),end=plus(D.start,D.weeks*7-1),out=[];
+    for(let k=D.start<D.today&&D.today<=end?D.today:D.start;k<=end;k=plus(k,1)){const key=k,bars=evs.filter(e=>e.bar&&!e.bin&&e.first<=k&&k<=e.last),t=timed(evs,k),wx=D.forecast.some(f=>f.day===k);
+      if(!bars.length&&!t.length&&!wx&&k!==D.today)continue;
+      const top=topRow(k,D,true);top.querySelector('b').after(el('span',{class:'more'},fmt(day(k),{weekday:'long'})));
+      out.push(el('button',{class:'day',onclick:()=>openDay(key)},top,bars.map(e=>{const c=colorOf(e);return el('div',{class:'bar','--c':c,'--t':onDark(c)},e.summary)}),t.map(e=>el('div',{class:'ev','--c':stripe(e)},el('b',{},when(e,k,D)),' '+e.summary))))}
+    $('agenda').replaceChildren(...out);
+  }else{$('grid').replaceChildren(weeksOf(D,{tap:openDay}));fit($('grid'))}
+  tell();
+}
+function tell(){
+  const s=$('status'),bad=D?.problems;
+  const at=D?.synced?long(new Date(D.synced)):'';
+  s.className=linkBroken||offline||bad?.length?'bad':'';
+  s.textContent=linkBroken||(offline?`Can't reach the calendar. Showing ${long(offline)}.`:busy?'Syncing…':bad?.length?(D.all_failing?'Google isn’t answering. Showing the last events received.':`Not syncing: ${bad.join(', ')}`):D?.note||(at&&`Synced ${at}${D.aside||''}`));
+}
+async function load({sync}={}){
+  if(busy)return;
+  busy=!!sync;if(sync)tell();
+  try{
+    const d=await src.data(start,sync);
+    const same=D&&D.version===d.version&&!offline;
+    D=d;offline=null;linkBroken='';if(!start)store.set('last',{at:Date.now(),token:TOKEN,d});
+    busy=false;same?tell():draw();
+  }catch(e){
+    busy=false;if(e instanceof LinkError)linkBroken=e.message;
+    const old=store.get('last');
+    if(!D&&old?.token===TOKEN&&old.d){D=old.d;offline=new Date(old.at)}else offline??=new Date(D?.synced||Date.now());
+    if(e.userMessage){linkBroken=e.userMessage}
+    D&&draw();tell();
+  }
+}
+const go=n=>{start=n===0?null:plus(D.start,n*7);load()};
+
+/* ---------- a day, and adding an event ---------- */
+const dlg=$('dlg');
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+function openDay(k){
+  const evs=shown(D).filter(e=>e.first<=k&&k<=e.last),f=D.forecast.find(f=>f.day===k);
+  dlg.replaceChildren(el('div',{class:'sheet'},
+    el('h2',{},fmt(day(k),{weekday:'long',month:'long',day:'numeric'})),
+    f&&el('div',{class:'now'},icon(f.icon),el('span',{},temps(f,' / ')),el('small',{},f.short+(f.pop?` · ${f.pop}% precip`:''))),
+    evs.length?evs.map(e=>el('div',{class:'item','--c':colorOf(e)},el('b',{},e.summary),
+      el('span',{class:'fine'},[e.all_day?(e.first===e.last?'All day':`${fmt(day(e.first),{month:'short',day:'numeric'})} – ${fmt(day(e.last),{month:'short',day:'numeric'})}`):when(e,null,D,true),...e.calendars.map(c=>D.calendars.find(x=>x.id===c)?.name).filter(Boolean),plain(e.location)].filter(Boolean).join(' · ')),
+      e.description&&el('p',{},plain(e.description)))):el('span',{class:'fine'},'Nothing planned.'),
+    el('div',{class:'row'},D.calendars.some(c=>c.can_add)&&el('button',{class:'main',onclick:()=>openAdd(k)},'Add event'),el('button',{onclick:()=>dlg.close()},'Close'))));
+  if(!dlg.open)dlg.showModal();
+}
+function openAdd(k){
+  const cals=D.calendars.filter(c=>c.can_add),now=new Date(),near=k===D.today?Math.min(92,Math.ceil((now.getHours()*60+now.getMinutes())/15)+1):40;
+  const f=(label,input)=>el('label',{},label,input),opt=(v,t,s)=>el('option',{value:v,selected:s},t);
+  const title=el('input',{id:'f-title',maxlength:200,autocomplete:'off',placeholder:'Dentist'}),place=el('input',{id:'f-place',maxlength:300,autocomplete:'off'});
+  const cal=el('select',{id:'f-cal'},cals.map(c=>opt(c.id,c.name,c.id===store.get('lastCal'))));
+  const date=el('input',{id:'f-date',type:'date',value:k,required:true}),last=el('input',{id:'f-last',type:'date',value:k});
+  const time=el('select',{id:'f-time'},Array.from({length:96},(_,i)=>opt(i*15,long(new Date(2000,0,1,0,i*15)),i===near)));
+  const mins=el('select',{id:'f-len'},[[15,'15 minutes'],[30,'30 minutes'],[45,'45 minutes'],[60,'1 hour'],[90,'1½ hours'],[120,'2 hours'],[180,'3 hours'],[240,'4 hours'],[360,'6 hours'],[480,'8 hours']].map(([v,t])=>opt(v,t,v===60)));
+  const all=el('input',{id:'f-all',type:'checkbox'}),err=el('div',{class:'err',role:'alert'}),save=el('button',{class:'main'},'Add to calendar');
+  const when1=f('Starts',time),when2=f('Lasts',mins),when3=f('Last day',last);when3.hidden=true;
+  all.addEventListener('change',()=>{when1.hidden=when2.hidden=all.checked;when3.hidden=!all.checked});
+  date.addEventListener('change',()=>{if(last.value<date.value)last.value=date.value});
+  const form=el('form',{class:'sheet',onsubmit:async e=>{
+    e.preventDefault();err.textContent='';
+    if(!title.value.trim())return err.textContent='Give the event a title.',title.focus();
+    if(!date.value)return err.textContent='Pick a date.';
+    const a=day(date.value);a.setMinutes(+time.value);const b=new Date(a.getTime()+mins.value*6e4),z=d=>{const o=-d.getTimezoneOffset(),s=o<0?'-':'+';return`${iso(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00${s}${pad(Math.floor(Math.abs(o)/60))}:${pad(Math.abs(o)%60)}`};
+    const ev={calendar:cal.value,summary:title.value.trim(),location:place.value.trim(),all_day:all.checked,start:all.checked?date.value:z(a),end:all.checked?(last.value||date.value):z(b)};
+    save.disabled=true;save.textContent='Adding…';
+    try{await src.add(ev);store.set('lastCal',cal.value);hidden.delete(cal.value);dlg.close();await load({sync:!!src.syncAfterAdd})}
+    catch(x){err.textContent=x.userMessage||x.message;save.disabled=false;save.textContent='Add to calendar'}
+  }},el('h2',{},'Add event'),f('Title',title),f('Calendar',cal),
+    el('div',{class:'row'},f('Date',date),when3,when1,when2),el('label',{class:'check'},all,'All day'),f('Place (optional)',place),err,
+    el('div',{class:'row'},save,el('button',{type:'button',onclick:()=>dlg.close()},'Cancel')));
+  dlg.replaceChildren(form);if(KEYBOARD)keyboard(dlg,[title,place]);
+  if(!dlg.open)dlg.showModal();title.focus();
+}
+/* Raspberry Pi OS's own on-screen keyboard doesn't appear over a full-screen browser, so the page brings one */
+function keyboard(root,inputs){
+  let target=inputs[0],shift=true;const box=el('div',{id:'kb'});
+  inputs.forEach(i=>{i.setAttribute('inputmode','none');i.addEventListener('focus',()=>{target=i})});
+  const put=s=>{const a=target.selectionStart,b=target.selectionEnd,v=target.value;
+    if(s==='⌫'){const from=a===b?Math.max(0,a-1):a;target.value=v.slice(0,from)+v.slice(b);target.setSelectionRange(from,from)}
+    else{target.value=(v.slice(0,a)+s+v.slice(b)).slice(0,target.maxLength);target.setSelectionRange(a+s.length,a+s.length)}
+    shift=target.value===''||(s===' '&&/[.!?] $/.test(target.value));paint()};
+  const key=(label,fn,grow)=>el('button',{type:'button',tabindex:-1,css:grow?`flex:${grow}`:'',onpointerdown:e=>{e.preventDefault();target.focus();fn()}},label);
+  const paint=()=>box.replaceChildren(...['1234567890','qwertyuiop',"asdfghjkl'",'zxcvbnm,.-'].map((r,i)=>el('div',{},i===3&&key('⇧',()=>{shift=!shift;paint()},1.4),[...r].map(c=>{const s=shift?c.toUpperCase():c;return key(s,()=>put(s))}),i===3&&key('⌫',()=>put('⌫'),1.4))),
+    el('div',{},key('&',()=>put('&')),key('space',()=>put(' '),7),key('?',()=>put('?')),key('Next',()=>{target=inputs[(inputs.indexOf(target)+1)%inputs.length];target.focus()},2)));
+  paint();root.append(box);
+}
+
+/* ---------- e-paper view: behaves like the battery display ---------- */
+let ehash='',etimer=0,due=0;
+async function wake(kind){
+  clearTimeout(etimer);$('wake').disabled=true;$('wakeinfo').textContent='Awake: checking for changes…';let sleep=60,msg='';
+  try{
+    const r=await src.wake(kind,ehash);sleep=r.sleep_s;
+    if(r.redraw){const node=await src.panel(r);const g=$('glass'),old=g.querySelector('img');g.replaceChildren(node);if(old)URL.revokeObjectURL(old.src);if(node.classList.contains('ink'))fit(node);
+      if(ehash){g.classList.remove('flash');void g.offsetWidth;g.classList.add('flash')}ehash=r.hash;msg='Changed, so it redrew'}else msg='No change, so it stayed as it was';
+  }catch(e){msg=e.userMessage||(e instanceof LinkError?e.message:"Couldn't reach the calendar")}
+  if($('fast').checked)sleep=Math.min(sleep,30);
+  due=Date.now()+sleep*1000;etimer=setTimeout(()=>wake('timer'),sleep*1000);$('wake').disabled=false;$('wakeinfo').dataset.msg=`${msg} at ${long(new Date())}.`;countdown();
+}
+const countdown=()=>{const s=Math.max(0,Math.round((due-Date.now())/1000)),i=$('wakeinfo');if(!$('wake').disabled)i.textContent=`${i.dataset.msg||''} Asleep, next wake in ${s>=3600?Math.floor(s/3600)+' h ':''}${Math.floor(s%3600/60)}:${pad(s%60)}`};
+
+/* ---------- screensaver ---------- */
+let touched=Date.now(),saving='',queue=[],face=0,shotTimer=0,wantSaver=0;
+const minutesNow=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()},mm=t=>{const[h,m]=t.split(':');return h*60+ +m};
+const night=()=>{const q=D?.quiet;if(!q)return false;const[a,b]=q.map(mm),t=minutesNow();return a<b?t>=a&&t<b:t>=a||t<b};
+function caption(photo){
+  const n=new Date(),c=$('saver').querySelector('.cap');c.querySelector('b').textContent=long(n).replace(/ [AP]M/,'');
+  c.querySelector('.d').textContent=saving==='night'?'':fmt(n,{weekday:'long',month:'long',day:'numeric'});
+  const e=saving==='photos'&&D&&shown(D).filter(e=>!e.bin&&!e.all_day&&new Date(e.start)>n&&e.first<=plus(iso(n),1)).sort((a,b)=>new Date(a.start)-new Date(b.start))[0];
+  c.querySelector('.n').textContent=e?`${e.first===iso(n)?'Today':'Tomorrow'} ${long(new Date(e.start))}: ${e.summary}`:'';
+  if(photo!==undefined)c.querySelector('.p').textContent=photo?fmt(day(photo),{month:'long',year:'numeric'}):'';
+}
+async function nextPhoto(){
+  clearTimeout(shotTimer);if(saving!=='photos')return;
+  for(let tries=0;tries<6;tries++)try{
+    if(!queue.length)queue=await src.photos();
+    const id=queue.pop();if(!id)break;
+    const scale=Math.min(devicePixelRatio||1,2),p=await src.photo(id,Math.round(innerWidth*scale),Math.round(innerHeight*scale));
+    if(saving!=='photos')return URL.revokeObjectURL(p.url);
+    const shots=$('saver').querySelectorAll('.shot'),on=shots[face^1],off=shots[face],img=on.querySelector('img'),old=img.src;
+    img.src=p.url;await img.decode();face^=1;on.style.backgroundImage=`url("${p.url}")`;
+    on.classList.add('on');off.classList.remove('on');if(old.startsWith('blob:'))setTimeout(()=>URL.revokeObjectURL(old),2500);
+    $('saver').classList.toggle('right',!!face);caption(p.taken); // the caption changes corner so nothing burns in
+    break;
+  }catch{/* unreadable picture: try the next one */}
+  shotTimer=setTimeout(nextPhoto,Math.max(5,D?.photo_seconds||20)*1000);
+}
+function saver(mode){
+  if(mode===saving)return;
+  saving=mode;clearTimeout(shotTimer);$('saver').hidden=!mode;$('saver').classList.toggle('night',mode==='night');
+  if(!mode){$('saver').querySelectorAll('.shot').forEach(s=>s.classList.remove('on'));return}
+  if(dlg.open)dlg.close();if(start){start=null;load()}
+  caption('');if(mode==='photos')nextPhoto();
+}
+function idle(){
+  const quietFor=(Date.now()-touched)/6e4;
+  if(wantSaver)return saver('photos');
+  if(night()&&quietFor>=1)return saver('night');
+  saver(quietFor>=(D?.idle_minutes??5)&&(D?.photos||0)>0?'photos':'');
+}
+for(const t of['pointerdown','keydown','wheel'])addEventListener(t,e=>{touched=Date.now();if(saving){wantSaver=0;saver('');e.preventDefault();e.stopPropagation()}},{capture:true,passive:false});
+addEventListener('click',e=>{if(Date.now()-lastSaved<500){e.preventDefault();e.stopPropagation()}},true);
+let lastSaved=0;new MutationObserver(()=>{if($('saver').hidden)lastSaved=Date.now()}).observe($('saver'),{attributes:true,attributeFilter:['hidden']});
+
+/* ---------- start ---------- */
+$('prev').append(icon('left'));$('next').append(icon('right'));$('sync').append(icon('sync'));
+$('prev').onclick=()=>D&&go(-Math.max(1,D.weeks-1));$('next').onclick=()=>D&&go(Math.max(1,D.weeks-1));$('home').onclick=()=>go(0);
+$('sync').onclick=()=>load({sync:true});$('add').onclick=()=>openAdd(start&&D.start>D.today?D.start:D.today);
+let sx=0,sy=0;$('app').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('app').addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(D&&!narrow.matches&&Math.abs(x)>90&&Math.abs(x)>2*Math.abs(y))go(x<0?1:-1)},{passive:true});
+const tick=()=>{$('clock').textContent=long(new Date());if(saving){caption();if(saving==='night'&&new Date().getSeconds()<2){const s=$('saver').style;s.setProperty('--x',5+Math.random()*55+'vw');s.setProperty('--y',8+Math.random()*65+'vh')}}};
+let view='',timers=[];
+function show(v){
+  view=v;timers.forEach(clearInterval);clearTimeout(etimer);$('app').hidden=v!=='touch';$('eink').hidden=v!=='eink';
+  if(v==='eink'){wake(ehash?'timer':'boot');timers=[setInterval(countdown,1000)]}
+  else{load();tick();timers=[setInterval(tick,1000),setInterval(()=>{if(!document.hidden&&saving!=='night')load();else if(saving==='night'&&new Date().getMinutes()%10===0)load()},src.poll),setInterval(idle,2000)]}
+}
+$('wake').onclick=()=>wake('button');$('fast').onchange=()=>wake('timer');$('glass').onclick=()=>document.body.classList.toggle('bare');$('totouch').onclick=()=>show('touch');
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>view==='touch'&&draw(),150)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){touched=Date.now();view==='touch'?load():Date.now()>due&&wake('timer')}});
+document.fonts?.ready.then(()=>view==='touch'&&draw());
+/* a fresh page each night keeps a screen that never closes tidy; skipped if Home Assistant is down */
+if(src===homeAssistant)setInterval(()=>{const n=new Date();if(n.getHours()===3&&n.getMinutes()===30&&!offline)location.reload()},60000);
+window.wallCalendar={show,load,weeksOf,wake,get data(){return D},screensaver(){wantSaver=1;saver('photos')},el,plus,iso,icon};
+if(src.init)src.init(window.wallCalendar);
+show(Q.get('view')==='eink'||location.hash==='#eink'?'eink':'touch');
+}
+</script>
+</body>
+</html>

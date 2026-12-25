@@ -21,23 +21,33 @@ from typing import Any
 
 from .model import RenderConfig, RenderData
 
+# Raise when the drawing code changes, so an update repaints the display once.
+RENDER_VERSION = 2
+
 
 def _digest(obj: Any) -> str:
     return hashlib.sha1(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
-def battery_bucket(pct: int | None) -> int | None:
-    """Round to 10 % so the header icon doesn't trigger a redraw on every wake."""
-    return None if pct is None else int(round(pct / 10.0) * 10)
+def battery_shown(pct: int | None, shown: int | None) -> int | None:
+    """The level to draw: steps of 10 %, held until the reading is clearly past the step.
+
+    Voltage readings wobble by a few percent. Plain rounding would flip between
+    two values near an edge and cost a redraw each time.
+    """
+    if pct is None or (shown is not None and abs(pct - shown) < 8):
+        return shown
+    return round(pct / 10) * 10
 
 
 def content_hash(data: RenderData, cfg: RenderConfig) -> str:
     return _digest(
         {
+            "render": RENDER_VERSION,
             "today": data.today.isoformat(),
             "events": [e.fingerprint() for e in data.events],
             "cfg": cfg.fingerprint(),
-            "battery": battery_bucket(data.battery_pct),
+            "battery": data.battery_pct,
         }
     )
 

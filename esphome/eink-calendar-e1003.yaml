@@ -4,7 +4,8 @@
 # changed -> if so download the PNG and redraw -> deep sleep for as long as HA
 # says. No ESPHome API connection is used, so a wake takes a few seconds.
 #
-# Requires ESPHome 2026.7.0+ (it8951 display platform). Fill secrets.yaml first
+# Requires ESPHome 2026.12.0+: from that release the display driver finishes a
+# refresh before power is cut for sleep. Fill secrets.yaml first
 # (see secrets.example.yaml); eink_device_id and eink_token come from the
 # integration's setup screen in Home Assistant.
 
@@ -19,7 +20,7 @@ substitutions:
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
-  min_version: 2026.7.0
+  min_version: 2026.12.0
   on_boot:
     - priority: 600
       then:
@@ -64,8 +65,8 @@ wifi:
 captive_portal:
 
 http_request:
-  verify_ssl: false
-  timeout: 15s
+  verify_ssl: false # only matters if you use an https:// address; plain http on the LAN is fine
+  timeout: 20s # a green-button press can wait up to 15 s for Google
 
 globals:
   # Hash of the image currently on the panel; survives deep sleep via flash.
@@ -148,7 +149,7 @@ image:
       - lambda: |-
           id(shown_hash) = id(pending_hash);
           ESP_LOGI("calendar", "Redrew image %s", id(shown_hash).c_str());
-      # GC16 full refresh takes about 3 s; let it finish before sleeping.
+      # Lets the update start; the driver then holds off deep sleep until the panel is done.
       - delay: 4s
       - script.execute: finish_cycle
     on_error:

@@ -1,0 +1,41 @@
+# A "Wall calendar" dashboard. Settings > Dashboards > Add dashboard > New dashboard from
+# scratch; open it, then Edit > three dots > Raw configuration editor, and paste this in.
+views:
+  - title: Wall calendar
+    icon: mdi:calendar-month
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - type: picture-entity
+            entity: image.kitchen_calendar_calendar
+            show_name: false
+            show_state: false
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: entities
+            title: E-paper display
+            entities:
+              - entity: sensor.kitchen_calendar_battery
+                name: Battery
+              - entity: sensor.kitchen_calendar_last_check_in
+                name: Last check-in
+              - entity: sensor.kitchen_calendar_next_wake
+                name: Next wake
+              - entity: switch.kitchen_calendar_keep_awake_for_update
+                name: Keep awake for update
+          - type: entities
+            title: Calendar sync
+            entities:
+              - entity: binary_sensor.kitchen_calendar_calendar_sync
+                name: Google calendars
+              - entity: sensor.kitchen_calendar_last_sync
+                name: Last sync
+              - entity: sensor.kitchen_calendar_last_published
+                name: Last change drawn
+              - entity: button.kitchen_calendar_sync_now
+                name: Sync now

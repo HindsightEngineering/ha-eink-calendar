@@ -5,4 +5,5 @@ __pycache__/
 esphome/secrets.yaml
 esphome/.esphome/
 esphome/build/
+esphome/.gitignore
 preview.png

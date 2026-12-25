@@ -1,113 +1,102 @@
-# E-Ink Family Calendar for Home Assistant
+# Wall calendar for Home Assistant
 
-A battery-powered wall calendar on a 10.3" grayscale e-paper display. Home Assistant
-pulls your Google calendars and the NOAA forecast, renders a rolling 5-week grid, and
-publishes a new image only when something changed. The display wakes every 30 minutes,
-asks whether there's anything new, redraws if so, and goes back to sleep.
+A family calendar for the wall. Home Assistant reads your Google calendars and the NOAA
+forecast, and shows the same five weeks on any of these:
 
-![Sample render](docs/sample.png)
+| Screen | What you get |
+| --- | --- |
+| **Battery e-paper** (Seeed reTerminal E1003, 10.3") | Black and white, months per charge, updates every 30 minutes |
+| **Touchscreen** (Raspberry Pi and any touch monitor) | Colour, tap for details, add events, photo screensaver from a NAS folder |
+| **iPad** | The touchscreen view, or an exact preview of the e-paper display for testing |
+
+| Touchscreen | E-paper |
+| --- | --- |
+| ![Touchscreen view](docs/images/touch.png) | ![E-paper view](docs/images/eink.png) |
+
+(Sample data.)
 
 ## How it works
 
 ```
-Google Calendar ─┐
-(HA integration) │     ┌──────────────────────────────┐   status? (battery, hash)   ┌────────────────────┐
-                 ├───▶ │ eink_calendar integration    │ ◀────────────────────────── │ reTerminal E1003   │
-NOAA api.weather ┘     │  • fetch events + forecast   │ ──── redraw / sleep_s ────▶ │ ESPHome, deep sleep│
-     .gov              │  • render 1872×1404 PNG      │ ◀──── GET image.png ─────── │ wakes every 30 min │
-                       │  • publish only on change    │                             └────────────────────┘
-                       └──────────────────────────────┘
+Google Calendar ──▶ Home Assistant ──▶ eink_calendar integration ──┬─▶ e-paper: PNG, pulled at each wake
+NOAA forecast ────────────────────────▶  (renders, serves, adds)   ├─▶ iPad / Raspberry Pi: web page
+NAS photo folder ─────────────────────▶                            └─▶ dashboard: image entity
 ```
 
-- **Calendar changes or the date rollover** republish immediately; the display shows them at its next wake.
-- **Weather-only changes** republish at most every 3 hours (configurable), since NWS revises forecasts often.
-- **Quiet hours** (default 11 pm–6 am): the display sleeps straight through.
-- **Green button** on the display: wake now, re-render, redraw.
-- **Battery, signal and check-in times** are reported to HA on every wake.
+How soon a change made in Google Calendar shows up:
 
-## Hardware
+| Screen | Longest wait | Right now |
+| --- | --- | --- |
+| Touchscreen, iPad | about 5 minutes | tap the sync button |
+| E-paper | 30 minutes in the day; 6 am after a change overnight | press the green button |
 
-Seeed **reTerminal E1003**: 10.3", 1872×1404, 16 gray levels, ESP32-S3 with 8 MB PSRAM,
-3000 mAh battery. No soldering. See the bill of materials doc for parts, costs and the power budget.
+Home Assistant alone asks Google only every 15 minutes, so the integration asks for it: every
+5 minutes, at every e-paper wake, and on every button press.
 
 ## Install
 
-### 1. Home Assistant integration
+1. Connect the built-in **Google Calendar** integration, so your calendars appear on Home Assistant's Calendar page.
+2. In HACS: three dots, **Custom repositories**, add `https://github.com/HindsightEngineering/ha-eink-calendar`,
+   type **Integration**, then download **E-Ink Calendar** and restart. Without HACS, run this in the Terminal & SSH app:
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/HindsightEngineering/ha-eink-calendar/main/homeassistant/install.sh | sh
+   ```
+3. **Settings → Devices & services → Add integration → E-Ink Calendar.** Pick calendars, optionally a trash calendar
+   and a photo folder. The last screen gives you the links and token for each kind of screen
+   (later: **Configure → Links and token**).
 
-1. Set up the built-in **Google Calendar** integration so each calendar you want appears as a
-   `calendar.*` entity. Share family members' calendars to that account, or add the integration once per account.
-2. In HACS: **⋮ → Custom repositories**, add `https://github.com/HindsightEngineering/ha-eink-calendar`,
-   category **Integration**, then install **E-Ink Calendar** and restart HA.
-   (Without HACS: copy `custom_components/eink_calendar` into your HA `config/custom_components/`.)
-3. **Settings → Devices & services → Add integration → E-Ink Calendar.** Pick the calendars,
-   optionally a trash/recycling calendar (drawn as bin icons), then 1–3 character tags per calendar
-   (drawn as black chips, e.g. `K`, `S`).
-4. The last step shows a **device ID** and **token**. Keep them for the firmware. They're also shown later under **Configure**.
+### iPad
 
-The integration adds an `image.<name>_calendar` entity, so you can preview exactly what the
-display will show on any dashboard before the hardware arrives.
+Open the **iPad test** link for the e-paper preview, or the **Touchscreen** link for the colour view. The preview runs the
+same check-redraw-sleep cycle as the real display. Share → Add to Home Screen makes it full screen.
 
-Weather uses NOAA for your HA home location (override latitude/longitude under Configure → advanced).
-NOAA covers the US only.
+### Raspberry Pi touchscreen
 
-### 2. Display firmware (ESPHome 2026.7.0 or later)
+Raspberry Pi 4 or 5, Raspberry Pi OS (64-bit) with desktop, and a touch monitor:
 
-1. Copy `esphome/secrets.example.yaml` to `secrets.yaml` and fill in Wi-Fi, the HA LAN URL
-   (`http://<HA IP>:8123`), and the device ID and token from step 4.
-2. Flash `esphome/eink-calendar-e1003.yaml` over USB-C the first time:
-   `esphome run esphome/eink-calendar-e1003.yaml` (or paste it into the ESPHome Builder add-on).
-3. Later updates go over the air. Turn on the **Keep awake for update** switch in HA, wait for
-   the next wake (or press the green button), flash, then turn the switch off.
+```sh
+curl -fsSL https://raw.githubusercontent.com/HindsightEngineering/ha-eink-calendar/main/raspberry-pi/install.sh -o install.sh
+bash install.sh
+sudo reboot
+```
 
-The display needs to reach HA on port 8123. If it lives on an IoT VLAN, allow that.
+It asks for the Touchscreen link, the rotation, and when to turn the screen off at night. `raspberry-pi/uninstall.sh` undoes it.
 
-## Options
+### Photo screensaver
 
-| Option | Default | Notes |
-| --- | --- | --- |
-| Calendars | — | Any `calendar.*` entities; duplicate events across calendars are shown once |
-| Trash / recycling calendar | none | Summaries containing "recycl" → recycle icon; "yard", "green waste", "compost" → leaf; else trash can |
-| Temperature unit | °F | |
-| Week starts on | Sunday | |
-| Weeks shown | 5 | Rolling: always starts at the current week |
-| Show end times | off | `6:30p-7:30p Yoga` instead of `6:30p Yoga` |
-| Display check interval | 30 min | How often the display wakes outside quiet hours |
-| Quiet hours | 23:00–06:00 | Same start and end disables them; the display then wakes just after midnight for the date rollover |
-| Weather-only redraw gap | 3 h | |
-| Calendar refresh interval | 10 min | How often HA re-reads calendars (advanced) |
-| Image size | 1872 × 1404 | For other panels (advanced); layout scales with height |
+Add the NAS folder under **Settings → System → Storage → Add network storage**, usage **Media**, then enter its path
+(such as `/media/family_photos`) under **Configure → Touchscreen and photos**. Subfolders are included, Synology thumbnail
+folders are skipped, and JPEG, PNG, WebP and HEIC all work.
+
+### E-paper display
+
+ESPHome 2026.12 or later. Copy `esphome/secrets.example.yaml` to `esphome/secrets.yaml`, fill it in from the Links screen, then
+`esphome run esphome/eink-calendar-e1003.yaml` over USB. Later updates go over Wi-Fi: turn on **Keep awake for update**, press the
+green button, flash, and turn it off.
+
+### Alerts and dashboard
+
+`homeassistant/packages/eink_calendar.yaml` warns about a low battery, a silent display or a calendar that stopped syncing.
+`homeassistant/dashboard.yaml` is a ready-made dashboard.
 
 ## Security
 
-The two endpoints (`/api/eink_calendar/<device_id>/status` and `/image.png`) skip HA's login
-because the ESP32 can't do OAuth. Each is protected by a random per-device token; a wrong
-token gets a bare 404. If your HA is reachable from the internet, anyone with the token can read
-your calendar image. Treat the token like a password, and regenerate it by deleting and re-adding the integration.
+The screens don't log in to Home Assistant (an ESP32 can't, and a wall screen shouldn't hold an account). Each request needs a
+random token instead, and anything without it gets a 404. Someone with the token can read this calendar and, if you turned on
+**Allow adding events**, add to it; they can't reach anything else. **Configure → Links and token** can replace it.
 
 ## Development
 
-```bash
-pip install pillow pytest
-python3 tools/preview.py --today 2026-11-06 --out preview.png      # sample data
-python3 tools/preview.py --noaa 33.20,-117.24                      # live NOAA forecast (needs aiohttp)
-pytest tests/test_core.py                                          # renderer, NOAA parser, policy
-
-pip install pytest-homeassistant-custom-component
-pytest                                                             # + config flow, views, entities on real HA core
+```sh
+pip install pytest-homeassistant-custom-component pillow-heif && pytest   # Python 3.14
+python3 tools/preview.py --out preview.png                               # draw the e-paper image with sample data
+python3 tools/ipad-demo/build.py demo.html                               # the page with sample data, no Home Assistant
 ```
 
-`custom_components/eink_calendar/core/` has no Home Assistant imports, so the renderer and
-NOAA client can be tested and previewed anywhere.
+`custom_components/eink_calendar/core/` has no Home Assistant imports. `web/index.html` is one file with no build step.
 
-## Status and known gaps
-
-- Integration: tested against Home Assistant 2026.2 core (config flow, options flow, HTTP views, entities, publish cycle).
-- Firmware: validated with `esphome config` on ESPHome 2026.10.2 but **not yet compiled or run on hardware**. Things to check on first flash:
-  - orientation (`transform` / `rotation` in the display block);
-  - that the IT8951 doesn't blank the panel on a wake that doesn't redraw;
-  - real battery drain (watch the voltage sensor for a week).
+What has and hasn't been tested is in [docs/AUDIT.md](docs/AUDIT.md).
 
 ## License
 
-MIT for the code. Bundled fonts (Inter, Caladea) are under the SIL Open Font License 1.1; see
-`custom_components/eink_calendar/core/fonts/`.
+MIT for the code. Bundled fonts (Inter, Caladea) are under the SIL Open Font License 1.1.

@@ -12,18 +12,20 @@ application. The flow is two requests:
 
 from __future__ import annotations
 
-import logging
 import re
+from dataclasses import replace
 from datetime import date, datetime
 from typing import Any
 
-from .model import DayForecast
+import aiohttp
 
-_LOGGER = logging.getLogger(__name__)
+from .model import DayForecast
 
 API_BASE = "https://api.weather.gov"
 USER_AGENT = "ha-eink-calendar (https://github.com/HindsightEngineering/ha-eink-calendar)"
 HEADERS = {"User-Agent": USER_AGENT, "Accept": "application/geo+json"}
+
+_TIMEOUT = aiohttp.ClientTimeout(total=15)
 
 # Order matters: the first pattern that matches the NWS shortForecast wins.
 _ICON_RULES: list[tuple[str, str]] = [
@@ -31,7 +33,7 @@ _ICON_RULES: list[tuple[str, str]] = [
     (r"snow|flurr|sleet|blizzard|ice pellets|freezing", "snow"),
     (r"rain|shower|drizzle", "rain"),
     (r"fog|haze|smoke|dust|mist", "fog"),
-    (r"partly|mostly sunny|mostly clear|few clouds|scattered clouds", "partly"),
+    (r"partly|partial|mostly sunny|mostly clear|few clouds|scattered clouds", "partly"),
     (r"cloud|overcast", "cloudy"),
     (r"wind|breezy|blustery|gust", "wind"),
     (r"sunny|clear|fair|hot", "sun"),
@@ -101,8 +103,26 @@ def parse_periods(periods: list[dict[str, Any]], unit: str = "F") -> dict[date, 
     }
 
 
+def keep_today(new: dict[date, DayForecast], old: dict[date, DayForecast], today: date) -> dict[date, DayForecast]:
+    """Keep today's high once NWS drops it.
+
+    From late afternoon the first NWS period is "Tonight", so a fresh forecast
+    has no high for today. Carry over the values already shown instead of
+    replacing them with a dash.
+    """
+    before, after = old.get(today), new.get(today)
+    if before is None or before.high is None:
+        return new
+    out = dict(new)
+    if after is None:
+        out[today] = before
+    elif after.high is None:
+        out[today] = replace(after, high=before.high, icon=before.icon, short=before.short)
+    return out
+
+
 async def _get_json(session: Any, url: str) -> dict[str, Any]:
-    async with session.get(url, headers=HEADERS, timeout=20) as resp:
+    async with session.get(url, headers=HEADERS, timeout=_TIMEOUT) as resp:
         if resp.status != 200:
             raise NoaaError(f"NWS {url} returned HTTP {resp.status}")
         return await resp.json(content_type=None)

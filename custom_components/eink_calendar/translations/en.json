@@ -3,98 +3,177 @@
     "step": {
       "user": {
         "title": "E-Ink Calendar",
-        "description": "Choose the calendars to show. Weather comes from NOAA for your Home Assistant home location (US only).",
+        "description": "Choose what to show. Weather comes from NOAA for your Home Assistant home location (US only).",
         "data": {
           "name": "Display name",
           "calendars": "Calendars",
-          "waste_calendar": "Trash / recycling calendar (shown as icons)",
-          "temperature_unit": "Temperature unit",
-          "first_weekday": "Week starts on",
-          "weeks": "Weeks shown",
-          "show_end_time": "Show event end times",
-          "title": "Header label (optional)",
-          "wake_minutes": "Display check interval",
-          "quiet_start": "Quiet hours start (no wakes)",
-          "quiet_end": "Quiet hours end",
-          "weather_redraw_hours": "Minimum hours between weather-only redraws"
+          "waste_calendar": "Trash and recycling calendar (optional)",
+          "allow_add": "Allow adding events from the touchscreen",
+          "photo_folder": "Photo folder for the screensaver (optional)"
         },
         "data_description": {
-          "waste_calendar": "Events on this calendar become bin icons. Summaries containing 'recycl' get the recycling icon, 'yard' / 'green waste' / 'compost' the leaf.",
-          "quiet_start": "Set start and end to the same time to disable quiet hours.",
-          "weather_redraw_hours": "Calendar changes always republish right away; forecast tweaks wait this long to save battery."
+          "waste_calendar": "Its events become bin icons instead of text. 'Recycling' gets the recycling icon; 'yard', 'green waste' or 'compost' gets the leaf.",
+          "allow_add": "Anyone who can touch the screen can then add events to calendars you can edit.",
+          "photo_folder": "For a NAS folder, first add it under Settings > System > Storage with usage Media. It then appears as /media/NAME."
         }
       },
       "tags": {
         "title": "Calendar tags",
-        "description": "Optional 1-3 character tag drawn in a black chip before each event, e.g. K, S, FAM. Leave blank for none."
+        "description": "A 1-3 character tag drawn in a chip before each event, such as K or FAM. Leave blank for none."
       },
       "finish": {
-        "title": "Display credentials",
-        "description": "Put these in your ESPHome secrets.yaml, then flash the firmware from the repository's esphome folder.\n\n**eink_device_id:** `{device_id}`\n\n**eink_token:** `{token}`\n\nThe display calls `{path}`. The token is also shown later under this integration's Configure button."
+        "title": "Your links",
+        "description": "**iPad test (e-paper preview):**\n`{eink}`\n\n**Touchscreen (Raspberry Pi or iPad):**\n`{touch}`\n\n**For the e-paper firmware (secrets.yaml):**\n- eink_ha_base_url: `{base}`\n- eink_device_id: `{device_id}`\n- eink_token: `{token}`\n\nTreat the token like a password: anyone on your network who has it can see this calendar.\n\nYou can find these again later under Configure."
       }
     },
     "error": {
-      "no_calendars": "Select at least one calendar."
+      "no_calendars": "Select at least one calendar.",
+      "folder_missing": "Home Assistant can't find this folder.",
+      "folder_not_allowed": "The folder must be inside /media."
     },
     "abort": {
-      "already_configured": "A display with this name already exists."
+      "already_configured": "A display with this name already exists.",
+      "already_in_progress": "Setup for this display is already open in another window."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "E-Ink Calendar options",
-        "description": "Device ID `{device_id}`, token `{token}`.",
+        "title": "E-Ink Calendar",
+        "menu_options": {
+          "links": "Links and token",
+          "calendars": "Calendars",
+          "tags": "Calendar tags",
+          "layout": "Layout and weather",
+          "touchscreen": "Touchscreen and photos",
+          "eink": "E-paper display and quiet hours"
+        }
+      },
+      "links": {
+        "title": "Links and token",
+        "description": "**iPad test (e-paper preview):**\n`{eink}`\n\n**Touchscreen (Raspberry Pi or iPad):**\n`{touch}`\n\n**For the e-paper firmware (secrets.yaml):**\n- eink_ha_base_url: `{base}`\n- eink_device_id: `{device_id}`\n- eink_token: `{token}`\n\nTreat the token like a password: anyone on your network who has it can see this calendar.",
+        "data": {
+          "new_token": "Replace the token"
+        },
+        "data_description": {
+          "new_token": "Every screen stops working until you give it the new link."
+        }
+      },
+      "calendars": {
+        "title": "Calendars",
         "data": {
           "calendars": "Calendars",
-          "waste_calendar": "Trash / recycling calendar (shown as icons)",
-          "temperature_unit": "Temperature unit",
-          "first_weekday": "Week starts on",
-          "weeks": "Weeks shown",
-          "show_end_time": "Show event end times",
-          "title": "Header label (optional)",
-          "wake_minutes": "Display check interval",
-          "quiet_start": "Quiet hours start (no wakes)",
-          "quiet_end": "Quiet hours end",
-          "weather_redraw_hours": "Minimum hours between weather-only redraws",
-          "refresh_minutes": "Calendar refresh interval",
-          "latitude": "Forecast latitude (blank = home)",
-          "longitude": "Forecast longitude (blank = home)",
-          "width": "Image width (px)",
-          "height": "Image height (px)"
+          "waste_calendar": "Trash and recycling calendar (optional)",
+          "refresh_minutes": "Check Google every"
+        },
+        "data_description": {
+          "waste_calendar": "Its events become bin icons instead of text. 'Recycling' gets the recycling icon; 'yard', 'green waste' or 'compost' gets the leaf.",
+          "refresh_minutes": "Home Assistant on its own checks every 15 minutes."
         }
       },
       "tags": {
         "title": "Calendar tags",
-        "description": "Optional 1-3 character tag drawn in a black chip before each event. Leave blank for none."
+        "description": "A 1-3 character tag drawn in a chip before each event, such as K or FAM. Leave blank for none."
+      },
+      "layout": {
+        "title": "Layout and weather",
+        "data": {
+          "weeks": "Weeks shown",
+          "first_weekday": "Week starts on",
+          "show_end_time": "Show end times",
+          "title": "Header label (optional)",
+          "temperature_unit": "Temperature unit",
+          "latitude": "Forecast latitude (blank = home)",
+          "longitude": "Forecast longitude (blank = home)"
+        }
+      },
+      "touchscreen": {
+        "title": "Touchscreen and photos",
+        "data": {
+          "allow_add": "Allow adding events from the touchscreen",
+          "photo_folder": "Photo folder for the screensaver (optional)",
+          "photo_seconds": "Seconds per photo",
+          "idle_minutes": "Start the screensaver after"
+        },
+        "data_description": {
+          "allow_add": "Anyone who can touch the screen can then add events to calendars you can edit.",
+          "photo_folder": "For a NAS folder, first add it under Settings > System > Storage with usage Media. It then appears as /media/NAME."
+        }
+      },
+      "eink": {
+        "title": "E-paper display and quiet hours",
+        "data": {
+          "wake_minutes": "Display wakes every",
+          "quiet_start": "Quiet hours start",
+          "quiet_end": "Quiet hours end",
+          "weather_redraw_hours": "Redraw for weather alone at most every",
+          "width": "Image width (px)",
+          "height": "Image height (px)"
+        },
+        "data_description": {
+          "quiet_start": "The e-paper display doesn't wake, and the touchscreen goes dark. Set both times the same to turn this off.",
+          "weather_redraw_hours": "Calendar changes always redraw at the next wake. This only limits redraws for small forecast changes, to save battery.",
+          "width": "Leave 1872 x 1404 for the reTerminal E1003."
+        }
       }
+    },
+    "error": {
+      "no_calendars": "Select at least one calendar.",
+      "folder_missing": "Home Assistant can't find this folder.",
+      "folder_not_allowed": "The folder must be inside /media."
     }
   },
   "selector": {
-    "temperature_unit": {
-      "options": { "F": "°F", "C": "°C" }
-    },
     "first_weekday": {
-      "options": { "sunday": "Sunday", "monday": "Monday" }
+      "options": {
+        "sunday": "Sunday",
+        "monday": "Monday"
+      }
     }
   },
   "entity": {
-    "image": {
-      "calendar_image": { "name": "Calendar" }
-    },
-    "sensor": {
-      "battery": { "name": "Battery" },
-      "battery_voltage": { "name": "Battery voltage" },
-      "signal_strength": { "name": "Wi-Fi signal" },
-      "last_checkin": { "name": "Last check-in" },
-      "next_wake": { "name": "Next wake" },
-      "last_published": { "name": "Last published" }
-    },
-    "switch": {
-      "keep_awake": { "name": "Keep awake for update" }
+    "binary_sensor": {
+      "sync_problem": {
+        "name": "Calendar sync"
+      }
     },
     "button": {
-      "republish": { "name": "Republish now" }
+      "republish": {
+        "name": "Sync now"
+      }
+    },
+    "image": {
+      "calendar_image": {
+        "name": "Calendar"
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "Battery"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "signal_strength": {
+        "name": "Wi-Fi signal"
+      },
+      "last_checkin": {
+        "name": "Last check-in"
+      },
+      "next_wake": {
+        "name": "Next wake"
+      },
+      "last_sync": {
+        "name": "Last sync"
+      },
+      "last_published": {
+        "name": "Last published"
+      }
+    },
+    "switch": {
+      "keep_awake": {
+        "name": "Keep awake for update"
+      }
     }
   }
 }

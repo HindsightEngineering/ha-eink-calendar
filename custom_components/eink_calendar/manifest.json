@@ -1,12 +1,27 @@
 {
   "domain": "eink_calendar",
   "name": "E-Ink Calendar",
-  "codeowners": ["@HindsightEngineering"],
+  "after_dependencies": [
+    "caldav",
+    "google",
+    "local_calendar",
+    "remote_calendar"
+  ],
+  "categories": [
+    "productivity_information.calendars_todos"
+  ],
+  "codeowners": [
+    "@HindsightEngineering"
+  ],
   "config_flow": true,
-  "dependencies": ["http", "calendar"],
+  "dependencies": [
+    "calendar",
+    "http"
+  ],
   "documentation": "https://github.com/HindsightEngineering/ha-eink-calendar",
+  "integration_type": "device",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/HindsightEngineering/ha-eink-calendar/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

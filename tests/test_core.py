@@ -10,10 +10,19 @@ from core.layout import (
     time_label,
     timed_events_for,
 )
-from core.model import CalEvent, RenderConfig, RenderData
-from core.noaa import icon_for, parse_periods
-from core.policy import Published, content_hash, next_sleep_seconds, should_publish, weather_hash
+from core.model import CalEvent, DayForecast, RenderConfig, RenderData
+from core.noaa import icon_for, keep_today, parse_periods
+from core.photos import PhotoLibrary
+from core.policy import (
+    Published,
+    battery_shown,
+    content_hash,
+    next_sleep_seconds,
+    should_publish,
+    weather_hash,
+)
 from core.render import render_calendar
+from PIL import Image
 
 TZ = ZoneInfo("America/Los_Angeles")
 
@@ -89,6 +98,7 @@ def test_bin_icons():
     assert bin_icon_for("Trash day") == "trash"
     assert bin_icon_for("Recycling") == "recycle"
     assert bin_icon_for("Green waste") == "green"
+    assert bin_icon_for("Robin visits") == "trash"  # default icon, but not because of "bin" inside a word
 
 
 # --- NOAA -------------------------------------------------------------------
@@ -135,10 +145,14 @@ def test_publish_policy_gates_weather_only_changes():
 
 def test_content_hash_ignores_small_battery_changes_and_changes_with_date():
     cfg = RenderConfig()
-    a = RenderData(today=date(2026, 11, 6), battery_pct=81)
-    b = RenderData(today=date(2026, 11, 6), battery_pct=83)
-    c = RenderData(today=date(2026, 11, 7), battery_pct=81)
-    assert content_hash(a, cfg) == content_hash(b, cfg)
+    a = RenderData(today=date(2026, 11, 6), battery_pct=80)
+    c = RenderData(today=date(2026, 11, 7), battery_pct=80)
+    shown, seen = None, []
+    for reading in (86, 84, 86, 83, 85, 81, 80, 79, 78):  # noise around a rounding edge
+        shown = battery_shown(reading, shown)
+        seen.append(shown)
+    assert seen == [90, 90, 90, 90, 90, 80, 80, 80, 80]
+    assert battery_shown(None, 80) == 80 and battery_shown(100, 80) == 100
     assert content_hash(a, cfg) != content_hash(c, cfg)
     assert weather_hash(a) == weather_hash(c)
 
@@ -172,3 +186,53 @@ def test_render_handles_crowded_days_and_uses_16_levels():
 def test_render_scales_to_other_sizes():
     img = render_calendar(RenderData(today=date(2026, 2, 1)), RenderConfig(width=1200, height=825, weeks=4))
     assert img.size == (1200, 825)
+
+
+def test_event_on_two_calendars_shows_once_with_both_tags():
+    raw = {"start": "2026-11-06T18:30:00-08:00", "end": "2026-11-06T19:30:00-08:00", "summary": "Skating"}
+    evs = parse_ha_events({"calendar.a": {"events": [raw]}, "calendar.b": {"events": [raw]}}, TZ,
+                          tags={"calendar.a": "A", "calendar.b": "B"})
+    assert len(evs) == 1 and evs[0].tag == "A+B" and evs[0].calendars == ("calendar.a", "calendar.b")
+
+
+def test_malformed_events_are_skipped_not_fatal():
+    evs = parse_ha_events({"calendar.a": {"events": [
+        {"summary": "no start"},
+        {"start": "2026-11-06", "end": "2026-11-06T10:00:00-08:00", "summary": "mixed"},
+        {"start": "2026-11-06T10:00:00-08:00", "end": None, "summary": "no end"},
+    ]}}, TZ)
+    assert [e.summary for e in evs] == ["no end"]
+
+
+def test_todays_high_survives_the_evening_forecast():
+    today = date(2026, 11, 6)
+    old = {today: DayForecast(today, 71, 52, "sun", "Sunny", 0)}
+    new = {today: DayForecast(today, None, 50, "partly", "Mostly Clear", 0)}
+    assert keep_today(new, old, today)[today].high == 71
+    assert keep_today(new, old, today)[today].low == 50
+    assert keep_today(new, {}, today)[today].high is None
+
+
+def test_photo_library(tmp_path):
+    (tmp_path / "Trip").mkdir()
+    (tmp_path / "@eaDir").mkdir()
+    exif = Image.Exif()
+    exif[0x0112] = 6  # taken with the phone on its side
+    exif.get_ifd(0x8769)[0x9003] = "2019:07:04 12:00:00"
+    Image.new("RGB", (400, 200), "red").save(tmp_path / "Trip" / "a.jpg", exif=exif)
+    Image.new("RGB", (40, 20)).save(tmp_path / "@eaDir" / "thumb.jpg")
+    (tmp_path / "bad.jpg").write_bytes(b"nope")
+    lib = PhotoLibrary(str(tmp_path))
+    assert lib.scan() == 2  # the Synology thumbnail is ignored
+    photos = [lib.load(i, 1000, 100) for i in lib.files]
+    good = next(p for p in photos if p)
+    assert photos.count(None) == 1  # the damaged file is skipped
+    assert good.taken == "2019-07-04" and good.album == "Trip"
+    import io
+
+    assert Image.open(io.BytesIO(good.data)).size == (50, 100)  # upright and scaled to fit
+    assert lib.load("../../etc/passwd", 100, 100) is None
+    files = dict(lib.files)
+    lib.root = tmp_path / "gone"  # NAS offline
+    lib.scan()
+    assert lib.files == files and lib.error

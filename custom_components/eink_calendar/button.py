@@ -1,4 +1,4 @@
-"""Republish button: re-render now; the display picks it up at its next wake."""
+"""Sync button: pull from Google and re-render now; the e-paper display shows it at its next wake."""
 
 from __future__ import annotations
 
@@ -18,4 +18,4 @@ async def async_setup_entry(
 
 class EinkRepublish(EinkEntity, ButtonEntity):
     async def async_press(self) -> None:
-        await self.coordinator.async_force_publish()
+        await self.coordinator.async_sync_now(force_publish=True)
