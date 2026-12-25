@@ -29,6 +29,10 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install pytest-homeassistant-custom-component pillow-heif
+      - name: Match the library versions Home Assistant ships with
+        run: |
+          constraints="$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
+          pip install -c "$constraints" habluetooth
       - run: pytest -q
       - run: shellcheck raspberry-pi/*.sh homeassistant/*.sh
 
