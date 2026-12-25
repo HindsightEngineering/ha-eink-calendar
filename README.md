@@ -36,11 +36,13 @@ Home Assistant alone asks Google only every 15 minutes, so the integration asks 
 ## Install
 
 1. Connect the built-in **Google Calendar** integration, so your calendars appear on Home Assistant's Calendar page.
-2. In HACS: three dots, **Custom repositories**, add `https://github.com/HindsightEngineering/ha-eink-calendar`,
-   type **Integration**, then download **E-Ink Calendar** and restart. Without HACS, run this in the Terminal & SSH app:
+2. In Home Assistant's **Terminal & SSH** app (not the Proxmox shell), run:
    ```sh
    curl -fsSL https://raw.githubusercontent.com/HindsightEngineering/ha-eink-calendar/main/homeassistant/install.sh | sh
    ```
+   It installs the integration, alerts and dashboard, checks the configuration, and restarts Home Assistant. If the check
+   fails, it puts everything back. Prefer HACS? Three dots, **Custom repositories**, add
+   `https://github.com/HindsightEngineering/ha-eink-calendar`, type **Integration**, download **E-Ink Calendar** and restart.
 3. **Settings → Devices & services → Add integration → E-Ink Calendar.** Pick calendars, optionally a trash calendar
    and a photo folder. The last screen gives you the links and token for each kind of screen
    (later: **Configure → Links and token**).
@@ -77,7 +79,7 @@ green button, flash, and turn it off.
 ### Alerts and dashboard
 
 `homeassistant/packages/eink_calendar.yaml` warns about a low battery, a silent display or a calendar that stopped syncing.
-`homeassistant/dashboard.yaml` is a ready-made dashboard.
+`homeassistant/dashboard.yaml` is a ready-made dashboard. The install command sets up both.
 
 ## Security
 

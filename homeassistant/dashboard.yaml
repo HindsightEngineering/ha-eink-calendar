@@ -1,5 +1,6 @@
-# A "Wall calendar" dashboard. Settings > Dashboards > Add dashboard > New dashboard from
-# scratch; open it, then Edit > three dots > Raw configuration editor, and paste this in.
+# The "Wall calendar" dashboard. install.sh sets it up for you. By hand: Settings >
+# Dashboards > Add dashboard > New dashboard from scratch; open it, then Edit > three dots >
+# Raw configuration editor, and paste this in.
 views:
   - title: Wall calendar
     icon: mdi:calendar-month

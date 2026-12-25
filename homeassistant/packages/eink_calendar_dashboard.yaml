@@ -1,0 +1,10 @@
+# Puts "Wall calendar" in Home Assistant's sidebar. install.sh adds this for you, along
+# with /config/eink_calendar_dashboard.yaml (a copy of dashboard.yaml).
+lovelace:
+  dashboards:
+    wall-calendar:
+      mode: yaml
+      filename: eink_calendar_dashboard.yaml
+      title: Wall calendar
+      icon: mdi:calendar-month
+      show_in_sidebar: true
