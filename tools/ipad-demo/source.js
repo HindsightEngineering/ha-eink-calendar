@@ -97,7 +97,7 @@ window.calendarSource={
       const dlg=document.getElementById('dlg'),chosen=new Set(saved.get('chosen',[])),row=(t,fn)=>el('button',{onclick:()=>{dlg.close();fn()}},t);
       dlg.replaceChildren(el('div',{class:'sheet'},el('h2',{},'Demo options'),
         el('span',{class:'fine'},mcp?'Showing your own Google calendars. New events show here within 30 seconds. The weather is a sample; the real NOAA forecast needs Home Assistant.':'Showing sample events. '+(why||'To see your own, open this page signed in to Claude with Google Calendar connected.')),
-        el('div',{class:'row'},row('E-paper view',()=>a.show('eink')),row('Photo screensaver',a.screensaver),row('Use my photos',()=>pick.click())),
+        el('div',{class:'row'},row('Photo screensaver',a.screensaver),row('Use my photos',()=>pick.click())),
         ...(mcp&&all?[el('b',{},'Calendars to show'),...all.map(c=>{const box=el('input',{type:'checkbox',checked:chosen.has(c.id)});box.addEventListener('change',()=>{box.checked?chosen.add(c.id):chosen.delete(c.id);saved.set('chosen',[...chosen])});return el('label',{class:'check'},box,c.name)})]:[]),
         el('div',{class:'row'},el('button',{class:'main',onclick:()=>{dlg.close();a.load()}},'Done'))));
       dlg.showModal();

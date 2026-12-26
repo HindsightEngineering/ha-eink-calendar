@@ -25,11 +25,11 @@ URL="" ; ROTATE="normal" ; SCREEN_OFF="23:00" ; SCREEN_ON="06:00"
 if [ -f "$CONF" ]; then . "$CONF"; fi
 ask() { local answer=""; read -r -p "$1 [${2:-}]: " answer || true; printf '%s' "${answer:-${2:-}}"; }
 
-say "Paste the Touchscreen link from Home Assistant"
+say "Paste the iPad or Raspberry Pi link from Home Assistant"
 echo "(Settings > Devices & services > E-Ink Calendar > Configure > Links and token)"
 URL="$(ask 'Link' "$URL")"
 URL="${URL%&view=touch}"
-[[ "$URL" =~ ^https?://[^/]+/eink_calendar/[a-z0-9_]+\?token=[A-Za-z0-9_-]+$ ]] || die "That doesn't look like the Touchscreen link."
+[[ "$URL" =~ ^https?://[^/]+/eink_calendar/[a-z0-9_]+\?token=[A-Za-z0-9_-]+$ ]] || die "That doesn't look like that link."
 ROTATE="$(ask 'Rotate the screen: normal, 90, 180 or 270' "$ROTATE")"
 [[ "$ROTATE" =~ ^(normal|90|180|270)$ ]] || die "Rotation must be normal, 90, 180 or 270."
 SCREEN_OFF="$(ask 'Turn the screen off at (HH:MM, or never)' "$SCREEN_OFF")"

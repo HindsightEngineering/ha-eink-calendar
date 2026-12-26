@@ -23,7 +23,7 @@
       },
       "finish": {
         "title": "Your links",
-        "description": "**iPad test (e-paper preview):**\n`{eink}`\n\n**Touchscreen (Raspberry Pi or iPad):**\n`{touch}`\n\n**For the e-paper firmware (secrets.yaml):**\n- eink_ha_base_url: `{base}`\n- eink_device_id: `{device_id}`\n- eink_token: `{token}`\n\nTreat the token like a password: anyone on your network who has it can see this calendar.\n\nYou can find these again later under Configure."
+        "description": "**Your calendar is in the sidebar as Wall calendar.** The links below are for screens that stay on it.\n\n**iPad or Raspberry Pi:**\n`{touch}`\n\n**Only if you get the e-paper display**\n\nPreview of what it will show:\n`{eink}`\n\nFor its firmware (secrets.yaml):\n- eink_ha_base_url: `{base}`\n- eink_device_id: `{device_id}`\n- eink_token: `{token}`\n\nTreat the token like a password: anyone on your network who has it can see this calendar.\n\nYou can find these again later under Configure."
       }
     },
     "error": {
@@ -51,7 +51,7 @@
       },
       "links": {
         "title": "Links and token",
-        "description": "**iPad test (e-paper preview):**\n`{eink}`\n\n**Touchscreen (Raspberry Pi or iPad):**\n`{touch}`\n\n**For the e-paper firmware (secrets.yaml):**\n- eink_ha_base_url: `{base}`\n- eink_device_id: `{device_id}`\n- eink_token: `{token}`\n\nTreat the token like a password: anyone on your network who has it can see this calendar.",
+        "description": "**Your calendar is in the sidebar as Wall calendar.** The links below are for screens that stay on it.\n\n**iPad or Raspberry Pi:**\n`{touch}`\n\n**Only if you get the e-paper display**\n\nPreview of what it will show:\n`{eink}`\n\nFor its firmware (secrets.yaml):\n- eink_ha_base_url: `{base}`\n- eink_device_id: `{device_id}`\n- eink_token: `{token}`\n\nTreat the token like a password: anyone on your network who has it can see this calendar.",
         "data": {
           "new_token": "Replace the token"
         },

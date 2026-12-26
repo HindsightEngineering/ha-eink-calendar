@@ -4,9 +4,9 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/HindsightEngineering/ha-eink-calendar/main/homeassistant/install.sh | sh
 #
-# It adds the integration, the alerts and a "Wall calendar" dashboard, checks the
+# It adds the integration (with "Wall calendar" in the sidebar) and the alerts, checks the
 # configuration, then restarts Home Assistant. If the check fails, it puts everything back.
-# Alert and dashboard files that already exist are left alone, so your edits are kept.
+# An alerts file that already exists is left alone, so your edits are kept.
 # To install without restarting, end the command with:  | NO_RESTART=1 sh
 set -eu
 
@@ -37,6 +37,22 @@ add_file() {
   mkdir -p "$(dirname "$2")"
   cp "$1" "$2"
   printf '%s\n' "$2" >> "$tmp/added"
+}
+
+# Version 0.2 added a separate dashboard. The calendar has its own sidebar page now, so
+# remove that dashboard, unless it was edited.
+remove_old_dashboard() {
+  link="$CONFIG/packages/eink_calendar_dashboard.yaml"
+  page="$CONFIG/eink_calendar_dashboard.yaml"
+  if [ ! -f "$link" ] || [ ! -f "$page" ]; then return 0; fi
+  if [ "$(sha256sum < "$link" | cut -d ' ' -f 1)" != c58ba393313b6d00901afe2e46fc06335b29fc5013b4968f7b751d81abd736bc ] ||
+    [ "$(sha256sum < "$page" | cut -d ' ' -f 1)" != a44fc3791bfcd8c5d913e2b19d7750d81e65db5a45266dac4cdc930aafc46ad8 ]; then
+    say "You've edited the old dashboard, so it was kept."
+    return 0
+  fi
+  mkdir -p "$tmp/removed/packages"
+  mv "$link" "$tmp/removed/packages/"
+  mv "$page" "$tmp/removed/"
 }
 
 turn_on_packages() {
@@ -79,6 +95,7 @@ undo() {
   if [ -f "$tmp/added" ]; then
     while IFS= read -r file; do rm -f "$file"; done < "$tmp/added"
   fi
+  if [ -d "$tmp/removed" ]; then cp -R "$tmp/removed/." "$CONFIG/"; fi
   rm -rf "${CONFIG:?}/custom_components/eink_calendar"
   if [ -d "$tmp/previous" ]; then cp -R "$tmp/previous" "$CONFIG/custom_components/eink_calendar"; fi
   rmdir "$CONFIG/packages" "$CONFIG/custom_components" 2>/dev/null || true   # only if empty
@@ -109,12 +126,11 @@ main() {
   turn_on_packages
   if [ "$packages_on" = 1 ]; then
     add_file "$files/packages/eink_calendar.yaml" "$CONFIG/packages/eink_calendar.yaml"
-    add_file "$files/dashboard.yaml" "$CONFIG/eink_calendar_dashboard.yaml"
-    add_file "$files/packages/eink_calendar_dashboard.yaml" "$CONFIG/packages/eink_calendar_dashboard.yaml"
   else
-    say "Your configuration.yaml sets up packages its own way, so the alerts and dashboard were left out."
+    say "Your configuration.yaml sets up packages its own way, so the alerts were left out."
     say "The calendar works without them. Step 9 of the guide shows how to add them."
   fi
+  remove_old_dashboard
 
   if ! command -v ha >/dev/null 2>&1; then
     say "Installed. Restart Home Assistant to finish."
@@ -133,7 +149,11 @@ main() {
   fi
   say "Restarting Home Assistant. This takes a minute or two..."
   if ha core restart </dev/null >"$tmp/restart" 2>&1; then
-    say "Done. Now go to Settings > Devices & services > Add integration > E-Ink Calendar."
+    if grep -q '"domain": *"eink_calendar"' "$CONFIG/.storage/core.config_entries" 2>/dev/null; then
+      say "Done. Open Wall calendar in the sidebar. If you had the app open, close it and open it again."
+    else
+      say "Done. Now go to Settings > Devices & services > Add integration > E-Ink Calendar."
+    fi
   else
     cat "$tmp/restart"
     say "Installed, but the restart didn't finish. Restart it from Settings > System."

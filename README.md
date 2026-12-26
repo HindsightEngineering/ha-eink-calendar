@@ -6,12 +6,12 @@ forecast, and shows the same five weeks on any of these:
 | Screen | What you get |
 | --- | --- |
 | **Battery e-paper** (Seeed reTerminal E1003, 10.3") | Black and white, months per charge, updates every 30 minutes |
-| **Touchscreen** (Raspberry Pi and any touch monitor) | Colour, tap for details, add events, photo screensaver from a NAS folder |
-| **iPad** | The touchscreen view, or an exact preview of the e-paper display for testing |
+| **Touchscreen** (Raspberry Pi and any touch monitor) | Bright colours on white with an E-ink black-and-white switch, tap for details, add events, photo screensaver from a NAS folder |
+| **iPad and phone** | The same calendar, in Home Assistant's sidebar or full screen from its link |
 
-| Touchscreen | E-paper |
+| Color | E-ink switch |
 | --- | --- |
-| ![Touchscreen view](docs/images/touch.png) | ![E-paper view](docs/images/eink.png) |
+| ![The calendar in colour](docs/images/touch.png) | ![The same calendar in black and white](docs/images/touch-eink.png) |
 
 (Sample data.)
 
@@ -20,7 +20,7 @@ forecast, and shows the same five weeks on any of these:
 ```
 Google Calendar ──▶ Home Assistant ──▶ eink_calendar integration ──┬─▶ e-paper: PNG, pulled at each wake
 NOAA forecast ────────────────────────▶  (renders, serves, adds)   ├─▶ iPad / Raspberry Pi: web page
-NAS photo folder ─────────────────────▶                            └─▶ dashboard: image entity
+NAS photo folder ─────────────────────▶                            └─▶ Home Assistant sidebar
 ```
 
 How soon a change made in Google Calendar shows up:
@@ -40,7 +40,7 @@ Home Assistant alone asks Google only every 15 minutes, so the integration asks 
    ```sh
    curl -fsSL https://raw.githubusercontent.com/HindsightEngineering/ha-eink-calendar/main/homeassistant/install.sh | sh
    ```
-   It installs the integration, alerts and dashboard, checks the configuration, and restarts Home Assistant. If the check
+   It installs the integration and alerts, checks the configuration, and restarts Home Assistant. If the check
    fails, it puts everything back. Prefer HACS? Three dots, **Custom repositories**, add
    `https://github.com/HindsightEngineering/ha-eink-calendar`, type **Integration**, download **E-Ink Calendar** and restart.
 3. **Settings → Devices & services → Add integration → E-Ink Calendar.** Pick calendars, optionally a trash calendar
@@ -49,8 +49,10 @@ Home Assistant alone asks Google only every 15 minutes, so the integration asks 
 
 ### iPad
 
-Open the **iPad test** link for the e-paper preview, or the **Touchscreen** link for the colour view. The preview runs the
-same check-redraw-sleep cycle as the real display. Share → Add to Home Screen makes it full screen.
+Open **Wall calendar** in Home Assistant's sidebar. To leave an iPad on the calendar full screen, open the **iPad or
+Raspberry Pi** link in Safari instead, then Share, Add to Home Screen. Each screen remembers its own Color or E-ink choice.
+
+If you're thinking about the e-paper display, the preview link shows the exact picture it would draw.
 
 ### Raspberry Pi touchscreen
 
@@ -62,7 +64,7 @@ bash install.sh
 sudo reboot
 ```
 
-It asks for the Touchscreen link, the rotation, and when to turn the screen off at night. `raspberry-pi/uninstall.sh` undoes it.
+It asks for the iPad or Raspberry Pi link, the rotation, and when to turn the screen off at night. `raspberry-pi/uninstall.sh` undoes it.
 
 ### Photo screensaver
 
@@ -76,10 +78,10 @@ ESPHome 2026.12 or later. Copy `esphome/secrets.example.yaml` to `esphome/secret
 `esphome run esphome/eink-calendar-e1003.yaml` over USB. Later updates go over Wi-Fi: turn on **Keep awake for update**, press the
 green button, flash, and turn it off.
 
-### Alerts and dashboard
+### Alerts
 
 `homeassistant/packages/eink_calendar.yaml` warns about a low battery, a silent display or a calendar that stopped syncing.
-`homeassistant/dashboard.yaml` is a ready-made dashboard. The install command sets up both.
+The install command sets it up.
 
 ## Security
 

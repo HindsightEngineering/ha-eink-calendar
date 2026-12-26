@@ -11,11 +11,11 @@ HERE = Path(__file__).resolve().parent
 PAGE = HERE.parents[1] / "custom_components" / "eink_calendar" / "web" / "index.html"
 FONTS = (
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
-    'family=Caladea:wght@700&family=Inter:wght@400;500;600;700&display=swap">'
+    'family=Caladea:wght@700&family=Inter:wght@400;500;600;700&family=Nunito:wght@600..800&display=swap">'
 )
 SEARCH = (
-    "A family wall calendar that shows five weeks of Google Calendar events with weather, in a colour touchscreen view and a "
-    "black-and-white e-paper view. Tap a day for details, add events, switch calendars on and off, and run a photo screensaver. "
+    "A family wall calendar that shows five weeks of Google Calendar events with weather, in bright colors, with a switch "
+    "to an e-ink black-and-white look. Tap a day for details, add events, switch calendars on and off, and run a photo screensaver. "
     "Similar to a Skylight calendar or a kitchen wall display."
 )
 
