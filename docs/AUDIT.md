@@ -65,3 +65,10 @@ Also: 26 automated tests on Home Assistant 2026.2 and 2026.10, hassfest, shellch
 - The e-paper firmware on a real display: orientation, and battery life.
 - The installer on a real Raspberry Pi. It was run with stand-ins for the Pi's own commands.
 - The live NOAA service and a real NAS mount. Both were simulated.
+
+## 0.4.0, December 26, 2026: day and week views, holiday pictures
+
+Checked in Chrome against the same Home Assistant setup: all five views at iPad, monitor, portrait and phone sizes; the arrows
+into weeks that aren't loaded yet; an answer that arrives late; a day with 26 events and 8 all-day events; reloads. Holiday dates
+for 2026 to 2045 match the Python `holidays`, `lunardate` and `pyluach` libraries. Chrome's own calendar puts Lunar New Year a day
+off in 2027 and 2030, so the page corrects those two. Not tested in Safari on a real iPad.

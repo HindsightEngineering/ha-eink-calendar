@@ -24,9 +24,9 @@
    event, what weather, today). E-ink (body.mono, and .ink for the e-paper picture): ink only. */
 :root{color-scheme:light;--bg:#fff;--ink:#000;--dim:#59626d;--line:#e3e7ec;--rule:1px;--soft:#f1f4f8;--today:#fff9df;--sun:#ffcd38;--past:#6d7682;--warn:#c22a0c;
   --face:Nunito,ui-rounded,system-ui,sans-serif;--head:800 calc(var(--u)*2.9)/1.05 var(--face);--w:600;--wb:800;
-  --u:clamp(9px,min(.92vw,1.62vh),22px)}
-@media (max-width:760px){:root{--u:15px}}
-@media (orientation:portrait) and (min-width:761px){:root{--u:1.32vw}.wx small,.bin~.wx svg{display:none}.ev{-webkit-line-clamp:3!important}}
+  --u0:clamp(9px,min(.92vw,1.62vh),22px);--u:var(--u0)}
+@media (max-width:760px){:root{--u0:15px}}
+@media (orientation:portrait) and (min-width:761px){:root{--u0:1.32vw}.wx small,.bin~.wx svg{display:none}.ev{-webkit-line-clamp:3!important}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:var(--w) calc(var(--u)*1.24)/1.26 var(--face);overflow:hidden;
@@ -53,18 +53,20 @@ h1{font:var(--head);margin:0;letter-spacing:-.01em}
 nav{display:flex;align-items:center;gap:calc(var(--u)*.6);flex-wrap:wrap}
 nav .icon{padding:0;width:44px;display:grid;place-items:center}
 nav .icon svg{width:20px;height:20px}
-.cal{display:flex;align-items:center;gap:8px;background:var(--p);padding:0 16px 0 12px;font-weight:700}
+.cal{display:flex;align-items:center;gap:8px;background:var(--p);padding:0 14px 0 11px;font-weight:700}
 .cal i{width:14px;height:14px;border-radius:50%;background:var(--c);border:3px solid var(--c)}
 .cal[aria-pressed=false]{background:none;color:var(--dim);text-decoration:line-through}
 .cal[aria-pressed=false] i{background:none}
 .seg{display:flex;background:var(--soft);border-radius:999px;padding:3px}
-.seg button{background:none;padding:0 15px;min-height:40px;color:var(--dim)}
+.seg button{background:none;padding:0 12px;min-height:40px;color:var(--dim)}
+.seg button{min-width:44px;white-space:nowrap}
 .seg button[aria-pressed=true]{background:#fff;color:#000;box-shadow:0 1px 4px rgb(20 40 70/.22)}
-#status{margin-left:auto;color:var(--dim)}
+nav .end{margin-left:auto;display:flex;align-items:center;gap:calc(var(--u)*.6)}
+#status{color:var(--dim)}
 #status.bad{color:var(--warn);font-weight:600}
 #grid{flex:1;min-height:0;display:flex;flex-direction:column}
-.dow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-weight:var(--wb);padding-bottom:calc(var(--u)*.4)}
-.week{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:auto auto auto auto 1fr;position:relative;border-top:var(--rule) solid var(--line)}
+.dow{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;text-align:center;font-weight:var(--wb);padding-bottom:calc(var(--u)*.4)}
+.week{flex:1 1 0;min-height:0;display:grid;grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(var(--lanes),auto) 1fr;position:relative;border-top:var(--rule) solid var(--line)}
 .week:last-child{border-bottom:var(--rule) solid var(--line)}
 .cell{grid-row:1/-1;border-right:var(--rule) solid var(--line);background:none;border-radius:0;min-height:0;padding:0}
 .cell:active{background:var(--soft)}
@@ -75,6 +77,7 @@ nav .icon svg{width:20px;height:20px}
 .top b{font-size:calc(var(--u)*1.75);line-height:1;font-weight:var(--wb)}
 .top em{font-style:normal;font-weight:var(--wb)}
 .today-n b{background:var(--sun);border-radius:999px;min-width:calc(var(--u)*2.6);text-align:center;padding:calc(var(--u)*.42) calc(var(--u)*.4);margin-left:calc(var(--u)*-.35)}
+.top em+b{margin-left:0!important}
 .top .bin{width:calc(var(--u)*1.6);height:calc(var(--u)*1.6)}
 .wx{margin-left:auto;white-space:nowrap;display:flex;align-items:center;gap:calc(var(--u)*.35);font-weight:700;font-size:calc(var(--u)*1.05)}
 .wx svg{width:calc(var(--u)*1.7);height:calc(var(--u)*1.7)}
@@ -92,6 +95,29 @@ nav .icon svg{width:20px;height:20px}
 .past{color:var(--past)}.past .ev{background:var(--soft)}.past .ev::before{opacity:.45}.bar.past{background:var(--p);color:var(--past)}
 .off{color:var(--past)}
 
+/* ---- 3 to 7 days: one row, bigger type, a card for each event ---- */
+#grid.big{font-size:calc(var(--u)*1.24)}
+#grid.d3{--u:calc(var(--u0)*1.5)}#grid.d4{--u:calc(var(--u0)*1.35)}#grid.d5{--u:calc(var(--u0)*1.22)}#grid.d7{--u:calc(var(--u0)*1.06)}
+.big .ev{display:block;padding:calc(var(--u)*.4) calc(var(--u)*.6) calc(var(--u)*.45) calc(var(--u)*1);margin-bottom:calc(var(--u)*.5)}
+.big .ev b{display:block;font-size:.92em}
+.big .ev span:not(.chip){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.big .ev small{display:block;font-size:.88em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big .tight .ev{padding-block:calc(var(--u)*.1);margin-bottom:calc(var(--u)*.22)}.big .tight .ev span:not(.chip){-webkit-line-clamp:1}.big .tight .ev small{display:none}
+.big .list{padding-top:calc(var(--u)*.3)}
+@media (orientation:portrait) and (min-width:761px){:is(.d3,.d4) .wx small{display:inline}.d7 .today-n em,#grid:not(.big) .today-n em{display:none}.d7 .top{gap:calc(var(--u)*.2);padding-inline:calc(var(--u)*.4)}}
+
+/* ---- holiday pictures ---- */
+svg.hol{stroke:none;overflow:visible}.hol .edge{stroke:#b9c4d2;stroke-width:1.2}
+h1 .hol{width:1.35em;height:1.35em;vertical-align:-.22em;margin:-.3em 0 -.2em .35em}
+.top .hol{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);margin:calc(var(--u)*-.3) 0}
+.corner{grid-row:1/-1;align-self:end;justify-self:end;display:flex;gap:calc(var(--u)*.4);padding:0 calc(var(--u)*.6) calc(var(--u)*.5)}
+.corner .hol{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4)}
+.holiday{display:flex;align-items:center;gap:calc(var(--u)*.7);padding:calc(var(--u)*.2) calc(var(--u)*.3) calc(var(--u)*.6);font-weight:var(--wb);line-height:1.15}
+.holiday .hol{width:calc(var(--u)*5);height:calc(var(--u)*5)}
+:is(.d5,.d7) .holiday{flex-direction:column;text-align:center;gap:calc(var(--u)*.3)}
+.sheet .holiday{padding:0;gap:14px}.sheet .holiday .hol{width:64px;height:64px}.sheet .holiday label{margin-left:auto;font-weight:var(--w)}
+.day .holiday .hol{width:44px;height:44px}
+
 /* ---- weather and bin colours ---- */
 .i-sun,.i-partly path:first-child,.i-thunder path:last-child{color:#f0a000;stroke:#f0a000}
 .i-sun circle{fill:#ffd95a}
@@ -107,7 +133,7 @@ nav .icon svg{width:20px;height:20px}
 .day .top{padding:0 0 6px;height:auto}
 .day .bar{margin:0 0 5px;padding:3px 10px}.day .ev{margin-bottom:5px;padding:3px 10px 3px 14px}.day .more{font-weight:var(--wb)}
 @media (max-width:760px){header{flex-wrap:wrap;gap:4px 14px}h1{font-size:27px}#clock{font-size:20px}.now{font-size:19px}#status{margin-left:0;flex:1 1 80px;overflow:hidden;text-overflow:ellipsis}
-  #cals{order:9;display:flex!important;gap:8px;width:100%;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.cal{flex:none}nav{gap:8px}.seg{order:1}#sync{order:2}#status{order:3}
+  #cals{order:9;display:flex!important;gap:8px;width:100%;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.cal{flex:none}nav{gap:8px}nav .end{display:contents}.seg{order:1}.seg button{padding:0 12px;font-size:17px}#sync{order:2}#status{order:3}
   .day .today-n b{margin-left:0}}
 
 /* ---- day sheet and form ---- */
@@ -153,6 +179,9 @@ body.mono{font:400 calc(var(--u)*1.2)/1.28 var(--face)}
 :is(.mono,.ink) .ev{background:none;padding:0}
 :is(.mono,.ink) .ev::before{display:none}
 :is(.mono,.ink) svg,:is(.mono,.ink) svg *{color:inherit!important;stroke:currentColor!important;fill:none!important}
+:is(.mono,.ink) svg.hol *{fill:#fff!important;stroke:#000!important;stroke-width:1.3px;vector-effect:non-scaling-stroke}
+:is(.mono,.ink) svg.hol .l{fill:none!important}:is(.mono,.ink) svg.hol .k{fill:#000!important}:is(.mono,.ink) svg.hol .x{display:none}
+.mono .big .ev{border:2px solid #000;padding:calc(var(--u)*.35) calc(var(--u)*.55)}.mono .big .past .ev{border-color:#999}
 .mono .item{border-left-color:#000;background:none;border-radius:0}
 .chip{display:inline-block;background:#000;color:#fff;border-radius:calc(var(--u)*.25);padding:0 calc(var(--u)*.35);font-weight:700;font-size:.8em;line-height:1.4;margin-right:calc(var(--u)*.35)}
 .cal .chip{margin:0;font-size:14px;border-radius:4px;padding:0 5px}
@@ -178,13 +207,14 @@ body.mono{font:400 calc(var(--u)*1.2)/1.28 var(--face)}
 <main id="app" hidden>
   <header><h1 id="date"></h1><div class="now" id="now"></div><div id="clock"></div></header>
   <nav>
-    <button class="icon" id="prev" aria-label="Earlier weeks"></button><button id="home">Today</button><button class="icon" id="next" aria-label="Later weeks"></button>
+    <button class="icon" id="prev" aria-label="Earlier"></button><button id="home">Today</button><button class="icon" id="next" aria-label="Later"></button>
+    <div class="seg" id="days" role="group" aria-label="Days to show"></div>
     <button class="main" id="add" hidden>Add event</button>
     <span id="cals" style="display:contents"></span>
     <span id="extra" style="display:contents"></span>
-    <span id="status" role="status"></span>
+    <div class="end"><span id="status" role="status"></span>
     <div class="seg" role="group" aria-label="Look"><button id="color">Color</button><button id="inky">E-ink</button></div>
-    <button class="icon" id="sync" aria-label="Sync now"></button>
+    <button class="icon" id="sync" aria-label="Sync now"></button></div>
   </nav>
   <section id="grid" aria-label="Calendar"></section>
   <section id="agenda" hidden></section>
@@ -272,18 +302,96 @@ const ICON={
 };
 const icon=(name,cls)=>{const t=document.createElement('template');t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]||ICON.cloudy}</svg>`;const s=t.content.firstChild;s.setAttribute('class',`i-${name}${cls?' '+cls:''}`);return s};
 
-/* ---------- drawing the weeks ---------- */
-let D=null, start=null, hidden=new Set(store.get('hidden',[]));
+/* ---------- holidays ---------- */
+/* Little pictures on a 48 x 48 square. In the e-ink look every shape turns into an outline: "l" marks a line that
+   is never filled, "k" a shape that stays black, and "x" a detail that only makes sense in colour. */
+const S=(d,c,k)=>`<path d="${d}" fill="${c}"${k?` class="${k}"`:''}/>`, O=(x,y,r,c,k)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${k?` class="${k}"`:''}/>`;
+const L=(d,c,w=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" class="l"/>`;
+const turn=(n,f,x=24,y=24)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${i*360/n} ${x} ${y})">${f(i)}</g>`).join('');
+const star=(x,y,r,c,k)=>S('M'+Array.from({length:10},(_,i)=>{const a=(i*36-90)*Math.PI/180,q=i%2?r*.45:r;return`${(x+q*Math.cos(a)).toFixed(1)} ${(y+q*Math.sin(a)).toFixed(1)}`}).join('L')+'Z',c,k);
+const heart=(x,y,s,c,r=0)=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 5C-3-4-14-3-12 6-11 12-4 15 0 20 4 15 11 12 12 6 14-3 3-4 0 5Z" fill="${c}"/>`;
+const flame=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-7C3-3 3.500 0 0 2-3.500 0-3-3 0-7Z" fill="#ff9d1c"/>`;
+const candle=(x,y,h,c,lit=true)=>`<rect x="${x-1.4}" y="${y-h}" width="2.8" height="${h}" fill="${c}"/>`+(lit?flame(x,y-h-1.5):'');
+const RED='#f23b57',ORANGE='#ff8b2b',GOLD='#ffc529',GREEN='#2fb457',TEAL='#14bdb4',BLUE='#2f8ff5',VIOLET='#8f63f5',PINK='#f56fc4',NAVY='#2b4a9b',BROWN='#a5693c',TAN='#f0c98c',DARK='#2d2d38';
+const ART={
+  hat:S('M25 8L39 40Q25 46 11 40Z',VIOLET)+S('M20.300 19Q26 21 29.800 19L32.300 25Q25 28 17.700 25Z',GOLD)+S('M15 31Q25 35.500 35 31L37.400 36.500Q25 41 12.600 36.500Z',PINK)+O(25,7.500,4.500,GOLD)+O(8,14,2,RED)+O(41,12,2,TEAL)+O(6,29,1.800,BLUE)+O(43,26,1.800,ORANGE)+O(13,6,1.600,GREEN),
+  clock:O(24,26,17,GOLD)+O(24,26,13,'#fff')+L('M24 26V16.500M24 26L19.500 18.500',DARK,2.600)+O(24,26,1.800,DARK,'k')+O(6,8,2.200,RED)+O(41,7,2.200,TEAL)+O(14,4.500,1.700,VIOLET)+O(33,4,1.700,PINK)+O(4,18,1.500,BLUE)+O(44.500,17,1.500,GREEN),
+  dove:S('M5 24C12 25 15 27 18 29C14 18 17 8 27 4C28 11 30 15 34 18C36 15 40 15 42 18L46 20.500L41.500 22.500C41 33 33 39 23 38C17 37.500 13 35 4 37C8 34 10 31 5 24Z','#a9cdf5')+S('M18 29C14 18 17 8 27 4C28 14 30 21 26 29C23.500 32 20 31.500 18 29Z','#d3e6fb')+O(39,19.500,1.300,DARK,'k')+L('M45 22C44 26 42 28 40 29.500',GREEN,1.800)+S('M44 25.500C47 25 47.500 27.500 47 29.500C44.500 29.500 43.500 28 44 25.500Z',GREEN),
+  groundhog:O(13.500,14,4.500,'#8a5733')+O(34.500,14,4.500,'#8a5733')+S('M9 40V24C9 13 16 8 24 8S39 13 39 24V40Z',BROWN)+S('M15 30C15 24 19 22 24 22S33 24 33 30 29 37 24 37 15 36 15 30Z',TAN)+O(17.500,19.500,2.200,DARK,'k')+O(30.500,19.500,2.200,DARK,'k')+S('M20.500 25H27.500L24 29Z',DARK,'k')+S('M21.500 32H26.500V37H21.500Z','#fff')+S('M2 45C6 37 13 40 17 38.500C22 36.500 28 39 32 38.500C38 37.500 43 38 46 45Z',GREEN),
+  lantern:L('M24 2V8M24 38V45M20.500 38V43M27.500 38V43','#e0a100',2)+S('M24 8C38 8 43 15 43 23S38 38 24 38 5 31 5 23 10 8 24 8Z',RED)+S('M24 8C31 8 34 15 34 23S31 38 24 38 14 31 14 23 17 8 24 8Z','#ff6d7f')+S('M24 8C26.500 8 28 15 28 23S26.500 38 24 38 20 31 20 23 21.500 8 24 8Z',RED)+S('M16 6H32V10.500H16ZM16 35.500H32V40H16Z',GOLD),
+  hearts:heart(20,15,1.450,RED,-8)+heart(37,6,.65,PINK,14)+heart(39,31,.45,'#ff9ab5',10),
+  tophat:S('M13 7Q24 3.500 35 7L33.500 36H14.500Z',DARK)+S('M14.100 27.500H33.900L33.500 34.500H14.500Z',RED)+S('M4 36Q24 31 44 36 43 42 24 42T4 36Z',DARK)+star(24,31,3.600,'#fff'),
+  shamrock:L('M24 26C24 35 27 40 32 44','#1d8f42',3)+[0,112,-112].map(a=>`<g transform="rotate(${a} 24 25)">${heart(24,7,.9,GREEN)}</g>`).join(''),
+  egg:S('M24 4C33 4 40 17 40 27S33 44.500 24 44.500 8 37 8 27 15 4 24 4Z','#8fd3ff')+S('M13 13Q24 18 35 13L37.800 19Q24 24.500 10.200 19Z',PINK)+S('M8.200 25L13.300 29 18.700 25 24 29 29.300 25 34.700 29 39.800 25Q40.300 29 39 33L34.700 36.500 29.300 32.500 24 36.500 18.700 32.500 13.300 36.500 9 33Q7.700 29 8.200 25Z',GOLD)+O(24,9,1.800,'#fff')+O(19,40.500,1.600,'#fff')+O(29,40.500,1.600,'#fff'),
+  crescent:S('M30 5A20 20 0 1 0 43 32 16.500 16.500 0 1 1 30 5Z',GOLD)+star(36,17,7.500,TEAL)+star(24,24,3.500,VIOLET),
+  matzah:`<rect x="6" y="6" width="36" height="36" rx="5" fill="${TAN}"/>`+[14,24,34].map(y=>L(`M12 ${y}H36`,'#b97a35',2.400).replace('/>',' stroke-dasharray="1 5.500"/>')).join('')+O(17,19,2.400,'#d99a52','x')+O(31,29,2.800,'#d99a52','x')+O(29,18.500,1.600,'#d99a52','x')+O(18,29.500,1.800,'#d99a52','x'),
+  earth:O(24,24,19,BLUE)+S('M10 12C15 6 24 4 27 7 28 11 22 11 21 15 19 20 13 18 11 23 9 25 6 23 5.300 21 6 17 8 14 10 12Z',GREEN)+S('M18 26C23 23 30 26 30 30 30 35 24 36 22 42 18 41 18 36 17 33 16 30 15 28 18 26Z',GREEN)+S('M33 11C38 13 42 18 42.900 24 40 28 37 24 34 22 30 20 30 14 33 11Z',GREEN),
+  banner:L('M2 9Q24 15 46 9',DARK,1.800)+[[3.500,10.200,RED],[18,12,TEAL],[32.500,10.600,VIOLET]].map(([x,y,c])=>`<g transform="translate(${x} ${y})">${S('M0 0H12V22L10 25 8 22 6 25 4 22 2 25 0 22Z',c)+S('M6 4L9.500 8 6 12 2.500 8Z','#fff')+O(3.300,16,1.500,'#fff')+O(8.700,16,1.500,'#fff')}</g>`).join(''),
+  tulips:L('M24 44V22M24 44C22 36 15 34 12 24M24 44C26 36 33 34 36 24',GREEN,2.400)+S('M24 43C16 42 13 38 12 33 19 33 23 37 24 43ZM24 43C32 42 35 38 36 33 29 33 25 37 24 43Z','#5fcf7d')+[[12,24,VIOLET,-14],[36,24,ORANGE,14],[24,20,PINK,0]].map(([x,y,c,r])=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M-7-14L-3-10 0-15 3-10 7-14C8.500-5 6 2 0 2S-8.500-5-7-14Z" fill="${c}"/>`).join(''),
+  flag:`<rect x="6" y="4" width="3" height="41" rx="1.500" fill="${BROWN}"/>`+S('M9 7Q18 3 27 7T44 7V29Q36 33 27 29T9 29Z','#fff','edge')+[0,1,2,3].map(i=>{const y=7+i*6.290;return S(`M9 ${y}Q18 ${y-4} 27 ${y}T44 ${y}V${y+3.140}Q36 ${y+7.140} 27 ${y+3.140}T9 ${y+3.140}Z`,RED)}).join('')+S('M9 7Q16.500 3.700 25 6.200V18.800Q16.500 16.200 9 19.500Z',NAVY,'k')+O(13.500,10,1.200,'#fff')+O(20,9.500,1.200,'#fff')+O(16.700,13,1.200,'#fff'),
+  burst:S('M'+Array.from({length:24},(_,i)=>{const a=(i*15-90)*Math.PI/180,q=i%2?15.500:21.500;return`${(24+q*Math.cos(a)).toFixed(1)} ${(24+q*Math.sin(a)).toFixed(1)}`}).join('L')+'Z',RED)+star(24,24.500,12.500,'#fff')+star(24,24.500,8,BLUE),
+  tie:S('M18 4H30L32 9 27.500 14H20.500L16 9Z',NAVY)+S('M20.500 14H27.500L33 36 24 45 15 36Z',BLUE)+S('M19.300 19L28.700 24 30 29 18 23.500ZM17 28.500L31 35 32.500 36.500 29 40 15.700 33.500Z',GOLD),
+  fireworks:[[14.500,17,8,RED,9.500],[36,11,6,BLUE,6.800],[33.500,33,8,GOLD,8.500]].map(([x,y,n,c,r])=>turn(n,()=>L(`M${x} ${y-r*.35}V${y-r}`,c,2.600)+O(x,y-r-2.600,1.300,c),x,y)).join('')+L('M14.500 32C14.500 38 16 42 18 46','#c9ced6',1.500),
+  hardhat:S('M7 32C7 18 14 10 24 10S41 18 41 32Z',GOLD)+S('M20 7H28L29.500 32H18.500Z','#ffe08a')+S('M3 31H45Q46 38 24 38T3 31Z','#f5a300'),
+  apple:S('M23 15C17 10 5 13 6 26 7 37 14 44 19 43 21 42.500 22 42 23 42 25 42 26 42.500 28 43 33 44 40 37 41 26 42 13 29 10 23 15Z',RED)+L('M23 15C23 10 25 7 28 5',BROWN,2.600)+S('M26 9C31 4 37 5 39 8 35 12 30 12 26 9Z',GREEN)+S('M12 22C12 19 14 18 16 18 14 21 14 24 14 27 12 26 12 24 12 22Z','#ff9aa8','x'),
+  pumpkin:S('M22 13C21 8 23 5 27 3L30 5.500C27 8 27 10 27 13Z',GREEN)+S('M13 12C5 12 3 20 3 27S7 43 14 43Z',ORANGE)+S('M35 12C43 12 45 20 45 27S41 43 34 43Z',ORANGE)+S('M24 11C14 10 10 18 10 27S14 44 24 44 38 36 38 27 34 10 24 11Z','#ff9f45')+S('M14 25L18.500 18 22 25ZM26 25L29.500 18 34 25Z',DARK,'k')+S('M13 30Q24 36 35 30 33 40 24 40T13 30Z',DARK,'k')+S('M20 33.200H24V36.200H20Z','#ff9f45'),
+  marigold:turn(12,()=>O(24,8.500,5.200,ORANGE))+turn(9,()=>O(24,14.500,4.800,'#ffab2e'))+turn(6,()=>O(24,19.500,4,GOLD))+O(24,24,3.600,'#e8701a'),
+  medal:S('M12 3H36V19L24 26 12 19Z',NAVY)+S('M17 3H31V22L24 26 17 22Z','#fff','edge')+S('M20.500 3H27.500V24L24 26 20.500 24Z',RED)+O(24,33.500,12,GOLD)+star(24,34,8,'#e89a00'),
+  diya:flame(24,21,2.200)+`<path transform="translate(24 21.500) scale(1.050)" d="M0-7C3-3 3.500 0 0 2-3.500 0-3-3 0-7Z" fill="${GOLD}" class="x"/>`+S('M3 25C10 28 38 28 45 25 45 36 37 42 24 42S3 36 3 25Z','#d8543a')+S('M3 25C10 21.500 38 21.500 45 25 38 28.500 10 28.500 3 25Z','#f08a4b')+[11,19.700,28.300,37].map((x,i)=>O(x,33+(i%3?1.500:0),1.900,GOLD)).join(''),
+  turkey:[[-72,RED],[-48,ORANGE],[-24,GOLD],[72,RED],[48,ORANGE],[24,GOLD],[0,GREEN]].map(([a,c])=>`<ellipse cx="24" cy="12.500" rx="6.500" ry="11" fill="${c}" transform="rotate(${a} 24 31)"/>`).join('')+O(24,33,12.500,BROWN)+O(24,22.500,7.500,'#b97a4a')+O(21,21,1.500,DARK,'k')+O(27,21,1.500,DARK,'k')+S('M21.500 24H26.500L24 28Z',GOLD)+S('M26 26C28.500 27.500 28 31 26.300 31.500 24.500 31 24.800 28 24.500 27Z',RED)+L('M20 45V47M28 45V47',ORANGE,2.200),
+  menorah:n=>L('M24 14V42M4 18C4 40 44 40 44 18M9 18C9 34 39 34 39 18M14 18C14 28 34 28 34 18M19 18C19 22 29 22 29 18','#e0a100',2.200)+S('M14 45C14 41 34 41 34 45Z','#e0a100')+candle(24,15,6,BLUE)+[4,9,14,19,29,34,39,44].map((x,i)=>candle(x,18,5,'#7db8fb',i>=8-n)).join(''),
+  stocking:S('M15 11H33V28C33 31 36 32 39 34 44 37 42 44 36 44 26 44 15 41 15 33Z',RED)+S('M33 28C33 31 36 32 39 34 44 37 42 44 36 44 32 44 33 36 28 34 29 31 31 29 33 28Z','#2fb457')+`<rect x="12" y="4" width="24" height="9" rx="4.500" fill="#fff" class="edge"/>`+star(23,23,4.500,GOLD),
+  tree:`<rect x="20.500" y="38" width="7" height="8" fill="${BROWN}"/>`+S('M24 20L41 40H7Z','#249b48')+S('M24 13L37.500 30H10.500Z',GREEN)+S('M24 6L33 20H15Z','#4cc973')+star(24,6,5.500,GOLD)+O(20,17,1.700,RED)+O(27.500,25.500,1.900,BLUE)+O(17.500,27,1.900,GOLD)+O(14.500,36.500,2,PINK)+O(24,34.500,2,RED)+O(33,36.500,2,GOLD),
+  kinara:[[6,11,RED],[12,12.500,RED],[18,14,RED],[30,14,GREEN],[36,12.500,GREEN],[42,11,GREEN]].map(([x,h,c])=>candle(x,34,h-1,c,false)).join('')+candle(24,33,16,DARK).replace('<rect','<rect class="k"')+S('M2 33H46V37H34L31 41H36V45H12V41H17L14 37H2Z',BROWN),
+};
+/* Which holidays fall on a day. Lunar holidays come from the browser's own calendars, so nothing needs updating;
+   Diwali has no such calendar, so its dates are listed (2031 on: add them here). */
+const DIWALI=['2026-11-08','2027-10-29','2028-10-17','2029-11-05','2030-10-26'],YEARS={};
+function yearOf(y){
+  const out={},put=(k,art,name,n)=>{(out[k]??=[]).push({art,name,n})},on=(m,d,...h)=>put(iso(new Date(y,m-1,d)),...h);
+  const nth=(m,wd,n,...h)=>on(m,n>0?1+(wd-new Date(y,m-1,1).getDay()+7)%7+(n-1)*7:new Date(y,m,0).getDate()-(new Date(y,m,0).getDay()-wd+7)%7,...h);
+  on(1,1,'hat','New Year’s Day');nth(1,1,3,'dove','Martin Luther King Jr. Day');on(2,2,'groundhog','Groundhog Day');on(2,14,'hearts','Valentine’s Day');nth(2,1,3,'tophat','Presidents’ Day');
+  on(3,17,'shamrock','St. Patrick’s Day');on(4,22,'earth','Earth Day');on(5,5,'banner','Cinco de Mayo');nth(5,0,2,'tulips','Mother’s Day');nth(5,1,-1,'flag','Memorial Day');
+  on(6,19,'burst','Juneteenth');nth(6,0,3,'tie','Father’s Day');on(7,4,'fireworks','Independence Day');nth(9,1,1,'hardhat','Labor Day');on(10,31,'pumpkin','Halloween');
+  on(11,2,'marigold','Día de los Muertos');on(11,11,'medal','Veterans Day');nth(11,4,4,'turkey','Thanksgiving');on(12,24,'stocking','Christmas Eve');on(12,25,'tree','Christmas Day');on(12,26,'kinara','Kwanzaa begins');on(12,31,'clock','New Year’s Eve');
+  const a=y%19,b=y/100|0,c=y%100,h=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c>>2)-h-c%4)%7,m=(a+11*h+22*l)/451|0,e=h+l-7*m+114;
+  on(e/31|0,e%31+1,'egg','Easter');
+  for(const k of DIWALI)if(+k.slice(0,4)===y)put(k,'diya','Diwali');
+  const cal=(id,month)=>{try{const f=new Intl.DateTimeFormat('en-u-ca-'+id,{month,day:'numeric',timeZone:'UTC'});return t=>{const p=f.formatToParts(t),g=x=>p.find(q=>q.type===x)?.value;return g('month')+' '+g('day')}}catch{return()=>''}};
+  const hebrew=cal('hebrew','long'),chinese=cal('chinese','numeric'),islamic=cal('islamic-umalqura','numeric');
+  for(let d=1;d<=366;d++){
+    const t=Date.UTC(y,0,d,12),k=new Date(t).toISOString().slice(0,10),j=hebrew(t);if(+k.slice(0,4)!==y)break;
+    if(j==='Tishri 1')put(k,'apple','Rosh Hashanah');
+    if(j==='Nisan 14')put(k,'matzah','Passover begins');
+    if(j==='Kislev 24')for(let n=0;n<8;n++)put(plus(k,n),'menorah',n?`Hanukkah, night ${n+1}`:'First night of Hanukkah',n+1);
+    if(chinese(t)==='1 1')put({'2027-02-07':'2027-02-06','2030-02-02':'2030-02-03'}[k]||k, // some browsers are a day off in these years
+      'lantern','Lunar New Year');
+    if(islamic(t)==='10 1')put(k,'crescent','Eid al-Fitr');
+  }
+  return out;
+}
+const kind=h=>h.name.replace(/^First night of |,.*| begins$/g,'');
+let unwanted=new Set(store.get('noholidays',[]));
+function holidays(k,all){
+  const y=+k.slice(0,4),h=[y-1,y].flatMap(y=>(YEARS[y]??=yearOf(y))[k]||[]); // last year's Hanukkah can reach into January
+  return all?h:h.filter(h=>!unwanted.has(kind(h)));
+}
+function picture(h){const t=document.createElement('template'),a=ART[h.art];t.innerHTML=`<svg class="hol" viewBox="0 0 48 48" aria-hidden="true">${typeof a==='function'?a(h.n):a}</svg>`;return t.content.firstChild}
+/* Google's own holiday calendar may already say the name */
+const named=(h,evs)=>{const w=t=>t.toLowerCase().replace(/[^a-z]/g,''),n=w(kind(h)).replace(/day$/,'');return evs.some(e=>w(e.summary).includes(n))};
+
+/* ---------- drawing the days ---------- */
+let D=null, hidden=new Set(store.get('hidden',[]));
 const colorsOf=(e,d)=>d.calendars.filter(c=>e.calendars.includes(c.id)).map(c=>c.color);
 const colorOf=(e,d=D)=>colorsOf(e,d)[0]||'#5f6368';
 /* an event on two calendars gets a stripe in both colours */
 const stripe=(e,d=D)=>{const c=colorsOf(e,d);return c.length<2?colorOf(e,d):`linear-gradient(${c.map((x,i)=>`${x} ${i*100/c.length}% ${(i+1)*100/c.length}%`).join(',')})`};
 const shown=d=>d.events.filter(e=>e.bin||!e.calendars.length||e.calendars.some(c=>!hidden.has(c)));
 const timed=(evs,k)=>evs.filter(e=>!e.bin&&!e.bar&&e.first<=k&&k<=e.last);
-function lanes(evs,first){
-  const last=plus(first,6), ends=[], out=[];
+function lanes(evs,first,cols=7){
+  const last=plus(first,cols-1), ends=[], out=[];
   for(const e of evs.filter(e=>e.bar&&!e.bin&&e.last>=first&&e.first<=last)
-      .map(e=>({e,a:Math.max(0,gap(first,e.first)),b:Math.min(6,gap(first,e.last)),l:e.first<first,r:e.last>last}))
+      .map(e=>({e,a:Math.max(0,gap(first,e.first)),b:Math.min(cols-1,gap(first,e.last)),l:e.first<first,r:e.last>last}))
       .sort((x,y)=>x.a-y.a||(y.b-y.a)-(x.b-x.a)||x.e.summary.localeCompare(y.e.summary))){
     let i=ends.findIndex(end=>end<e.a);if(i<0)i=ends.length;ends[i]=e.b;out.push({...e,lane:i});
   }
@@ -301,20 +409,24 @@ function topRow(k,d,first){
     (dt.getDate()===1||first)&&el('em',{},fmt(dt,{month:'short'})),el('b',{},String(dt.getDate())),bins.map(b=>icon(b,'bin')),
     f&&k>=d.today&&el('span',{class:'wx'},icon(f.icon),temps(f,'/'),f.pop>=20&&el('small',{},f.pop+'%')));
 }
-function weeksOf(d,{ink,maxLanes=3,tap}={}){
-  const evs=shown(d),box=document.createDocumentFragment();
-  box.append(el('div',{class:'dow'},[0,1,2,3,4,5,6].map(i=>{const n=fmt(day(plus(d.start,i)),{weekday:'short'});return el('span',{},ink?n.toUpperCase():n)})));
-  for(let w=0;w<d.weeks;w++){
-    const first=plus(d.start,w*7),row=el('div',{class:'week'}),segs=lanes(evs,first);
-    for(let i=0;i<7;i++){
-      const k=plus(first,i),past=k<d.today;
-      row.append(tap?el('button',{class:`cell${i?'':' first'}${k===d.today?' today':''}`,css:`grid-column:${i+1}`,'aria-label':fmt(day(k),{weekday:'long',month:'long',day:'numeric'}),onclick:()=>tap(k)})
+/* rows of days: the weeks, or with big one row of 3 to 7 roomy days */
+function weeksOf(d,{ink,maxLanes=3,tap,from=d.start,cols=7,rows=d.weeks,big}={}){
+  const evs=shown(d),box=document.createDocumentFragment(),n=[...Array(cols).keys()];
+  box.append(el('div',{class:'dow'},n.map(i=>{const t=fmt(day(plus(from,i)),{weekday:big&&cols<6?'long':'short'});return el('span',{},ink&&!big?t.toUpperCase():t)})));
+  for(let w=0;w<rows;w++){
+    const first=plus(from,w*cols),row=el('div',{class:'week','--lanes':maxLanes+1}),segs=lanes(evs,first,cols);
+    for(const i of n){
+      const k=plus(first,i),past=k<d.today,hol=tap?holidays(k):[],all=evs.filter(e=>e.first<=k&&k<=e.last);
+      row.append(tap?el('button',{class:`cell${i?'':' first'}${k===d.today?' today':''}`,css:`grid-column:${i+1}`,'aria-label':[fmt(day(k),{weekday:'long',month:'long',day:'numeric'}),...hol.map(h=>h.name)].join(', '),onclick:()=>tap(k)})
         :el('div',{class:`cell${i?'':' first'}${k===d.today?' today':''}`,css:`grid-column:${i+1}`}));
       const top=topRow(k,d,!w&&!i);top.style.gridColumn=i+1;row.append(top);
       const mine=segs.filter(s=>s.a<=i&&i<=s.b),extra=mine.filter(s=>s.lane>=maxLanes).length,below=Math.max(0,...mine.filter(s=>s.lane<maxLanes).map(s=>s.lane+1));
-      const list=el('div',{class:'list'+(past?' past':''),css:`grid-column:${i+1};grid-row:${2+below}/-1`,'data-extra':extra},
-        timed(evs,k).map(e=>el('div',{class:'ev',...paint(colorOf(e,d),stripe(e,d))},chips(e,ink),el('b',{},when(e,k,d)),' '+e.summary)));
+      const today=timed(evs,k),list=el('div',{class:'list'+(past?' past':''),css:`grid-column:${i+1};grid-row:${2+below}/-1`,'data-extra':extra},
+        big&&hol.map(h=>el('div',{class:'holiday'},picture(h),!named(h,all)&&el('b',{},h.name))),
+        today.map(e=>big?card(e,k,d,ink,cols<6):el('div',{class:'ev',...paint(colorOf(e,d),stripe(e,d))},chips(e,ink),el('b',{},when(e,k,d)),' '+e.summary)),
+        big&&!all.length&&!hol.length&&el('div',{class:'more'},'Nothing planned'));
       row.append(list);
+      if(!big&&hol.length)row.append(el('div',{class:'corner'+(past?' past':''),css:`grid-column:${i+1}`},hol.slice(0,2).map(picture)));
     }
     for(const s of segs)if(s.lane<maxLanes){const c=colorOf(s.e,d);
       row.append(el('div',{class:`bar${s.l?' l':''}${s.r?' r':''}${s.e.last<d.today?' past':''}`,css:`grid-row:${2+s.lane};grid-column:${s.a+1}/${s.b+2}`,...paint(c)},chips(s.e,ink),(s.l?'‹ ':'')+s.e.summary))}
@@ -322,6 +434,7 @@ function weeksOf(d,{ink,maxLanes=3,tap}={}){
   }
   return box;
 }
+const card=(e,k,d,ink,full)=>el('div',{class:'ev',...paint(colorOf(e,d),stripe(e,d))},el('b',{},chips(e,ink),when(e,k,d,full)),el('span',{},e.summary),e.location&&el('small',{},plain(e.location).split('\n')[0]));
 /* make a full day fit: first shorten titles to one line, then hide the rest and say how many */
 function fit(root){
   const lists=[...root.querySelectorAll('.week')].flatMap(row=>{const limit=row.getBoundingClientRect().bottom-3;return[...row.querySelectorAll('.list')].filter(l=>l.children.length||+l.dataset.extra).map(list=>({list,limit}))});
@@ -333,9 +446,20 @@ function fit(root){
   });
   measure().forEach(({list,items,n,extra})=>{if(n<items.length||(!n&&extra))list.classList.add('tight')});
   measure().forEach(({list,items,n,extra})=>{if(n<items.length||extra){items.slice(n).forEach(i=>i.remove());list.append(el('div',{class:'more'},`+${items.length-n+extra} more`))}});
+  /* a holiday picture sits in the corner of its day, or beside the date when events need the space */
+  root.querySelectorAll('.corner').forEach(c=>{const col=c.style.gridColumnStart,row=c.parentNode,list=[...row.querySelectorAll('.list')].find(l=>l.style.gridColumnStart===col),end=list.lastElementChild?.getBoundingClientRect().bottom??list.getBoundingClientRect().top;
+    if(end>c.getBoundingClientRect().top)[...row.querySelectorAll('.top')].find(t=>t.style.gridColumnStart===col).querySelector('b').after(c.firstChild),c.remove()});
 }
 
 /* ---------- touch view ---------- */
+/* span: how many days to show, or 0 for all the weeks. at: the day chosen with the arrows, or null to follow today.
+   The weeks start on their own first day; fewer days start today, so the past never takes up the screen. */
+let span=store.get('span',0),at=null,from='',home=null;
+const covers=(w,k,n)=>w&&k>=w.start&&plus(k,n-1)<=plus(w.start,w.weeks*7-1);
+const ask=()=>at===null||(span&&covers(home,at,span))?null:at;
+function days(n){span=n;store.set('span',n);if(!n&&covers(home,at??'',1))at=null;draw();load()}
+const step=()=>span||Math.max(1,D.weeks-1)*7;
+const go=n=>{at=n?plus(from,n*step()):null;draw();load()};
 const narrow=matchMedia('(max-width:760px)');
 let offline=null,busy=false,linkBroken='';
 /* the switch between colour and e-ink black and white; each screen remembers its own */
@@ -346,21 +470,24 @@ function look(on){
 }
 function draw(){
   if(!D)return;
-  const today=day(D.today);
+  const today=day(D.today),want=at??D.today;
+  if(!span)from=D.start;else if(covers(D,want,span))from=want;else if(!covers(D,from,span))from=covers(D,D.today,span)?D.today:D.start;
+  $('days').replaceChildren(...[[3,'3'],[4,'4'],[5,'5 days'],[7,'Week'],[0,D.weeks+' weeks']].map(([n,t])=>el('button',{'aria-label':n===3||n===4?n+' days':null,'aria-pressed':String(n===span),onclick:()=>days(n)},t)));
   $('date').textContent=fmt(today,narrow.matches?{weekday:'short',month:'long',day:'numeric'}:{weekday:'long',month:'long',day:'numeric'});
+  $('date').append(...holidays(D.today).map(picture));
   const f=D.forecast.find(f=>f.day===D.today);
   $('now').replaceChildren(...f?[icon(f.icon),el('span',{},temps(f,' / ')),el('small',{},f.short+(f.pop?` · ${f.pop}% precip`:''))]:[]);
   $('add').hidden=!D.calendars.some(c=>c.can_add);
   $('cals').replaceChildren(...D.calendars.map(c=>el('button',{class:'cal',...paint(c.color),'aria-pressed':String(!hidden.has(c.id)),onclick(){hidden.has(c.id)?hidden.delete(c.id):hidden.add(c.id);store.set('hidden',[...hidden]);draw()}},mono&&c.tag?chips(c,true):el('i'),c.name)));
   $('grid').hidden=narrow.matches;$('agenda').hidden=!narrow.matches;
   if(narrow.matches){
-    const evs=shown(D),end=plus(D.start,D.weeks*7-1),out=[];
-    for(let k=D.start<D.today&&D.today<=end?D.today:D.start;k<=end;k=plus(k,1)){const key=k,bars=evs.filter(e=>e.bar&&!e.bin&&e.first<=k&&k<=e.last),t=timed(evs,k),wx=D.forecast.some(f=>f.day===k);
-      if(!bars.length&&!t.length&&!wx&&k!==D.today)continue;
+    const evs=shown(D),end=span?plus(from,span-1):plus(D.start,D.weeks*7-1),out=[];
+    for(let k=from<D.today&&D.today<=end&&!span?D.today:from;k<=end;k=plus(k,1)){const key=k,bars=evs.filter(e=>e.bar&&!e.bin&&e.first<=k&&k<=e.last),t=timed(evs,k),wx=D.forecast.some(f=>f.day===k),hol=holidays(k);
+      if(!span&&!bars.length&&!t.length&&!wx&&!hol.length&&k!==D.today)continue;
       const top=topRow(k,D,true);top.querySelector('b').after(el('span',{class:'more'},fmt(day(k),{weekday:'long'})));
-      out.push(el('button',{class:'day',onclick:()=>openDay(key)},top,bars.map(e=>{const c=colorOf(e);return el('div',{class:'bar',...paint(c)},chips(e,mono),e.summary)}),t.map(e=>el('div',{class:'ev',...paint(colorOf(e),stripe(e))},chips(e,mono),el('b',{},when(e,k,D)),' '+e.summary))))}
+      out.push(el('button',{class:'day',onclick:()=>openDay(key)},top,hol.map(h=>el('div',{class:'holiday'},picture(h),el('b',{},h.name))),bars.map(e=>{const c=colorOf(e);return el('div',{class:'bar',...paint(c)},chips(e,mono),e.summary)}),t.map(e=>el('div',{class:'ev',...paint(colorOf(e),stripe(e))},chips(e,mono),el('b',{},when(e,k,D)),' '+e.summary))))}
     $('agenda').replaceChildren(...out);
-  }else{$('grid').replaceChildren(weeksOf(D,{tap:openDay,ink:mono}));fit($('grid'))}
+  }else{const g=$('grid');g.className=span?`big d${span}`:'';g.replaceChildren(weeksOf(D,{tap:openDay,ink:mono,...(span&&{from,cols:span,rows:1,big:true,maxLanes:6})}));fit(g)}
   tell();
 }
 function tell(){
@@ -369,23 +496,26 @@ function tell(){
   s.className=linkBroken||offline||bad?.length?'bad':'';
   s.textContent=linkBroken||(offline?`Can't reach the calendar. Showing ${long(offline)}.`:busy?'Syncing…':bad?.length?(D.all_failing?'Google isn’t answering. Showing the last events received.':`Not syncing: ${bad.join(', ')}`):D?.note||(at&&`Synced ${at}${D.aside||''}`));
 }
+let seq=0;
 async function load({sync}={}){
   if(busy)return;
+  const mine=++seq,start=ask();
   busy=!!sync;if(sync)tell();
   try{
-    const d=await src.data(start,sync);brighten(d.calendars);
+    const d=await src.data(start,sync);if(mine!==seq)return; // a newer request is on its way
+    brighten(d.calendars);
     const same=D&&D.version===d.version&&!offline;
-    D=d;offline=null;linkBroken='';if(!start)store.set('last',{at:Date.now(),token:TOKEN,d});
-    busy=false;same?tell():draw();
+    D=d;offline=null;linkBroken='';if(!start){home={start:d.start,weeks:d.weeks};store.set('last',{at:Date.now(),token:TOKEN,d})}
+    busy=false;same?tell():draw();if(ask()!==start)load(); // the arrows were used while this was syncing
   }catch(e){
+    if(mine!==seq)return;
     busy=false;if(e instanceof LinkError)linkBroken=e.message;
     const old=store.get('last');
-    if(!D&&old?.token===TOKEN&&old.d){D=old.d;offline=new Date(old.at)}else offline??=new Date(D?.synced||Date.now());
+    if(!D&&old?.token===TOKEN&&old.d){D=old.d;home={start:D.start,weeks:D.weeks};offline=new Date(old.at)}else offline??=new Date(D?.synced||Date.now());
     if(e.userMessage){linkBroken=e.userMessage}
     D&&draw();tell();
   }
 }
-const go=n=>{start=n===0?null:plus(D.start,n*7);load()};
 
 /* ---------- a day, and adding an event ---------- */
 const dlg=$('dlg');
@@ -395,6 +525,7 @@ function openDay(k){
   dlg.replaceChildren(el('div',{class:'sheet'},
     el('h2',{},fmt(day(k),{weekday:'long',month:'long',day:'numeric'})),
     f&&el('div',{class:'now'},icon(f.icon),el('span',{},temps(f,' / ')),el('small',{},f.short+(f.pop?` · ${f.pop}% precip`:''))),
+    holidays(k,true).map(h=>{const n=kind(h),box=el('input',{type:'checkbox',checked:!unwanted.has(n),onchange(){box.checked?unwanted.delete(n):unwanted.add(n);store.set('noholidays',[...unwanted]);draw()}});return el('div',{class:'holiday'},picture(h),el('b',{},h.name),el('label',{class:'check'},box,'Show picture'))}),
     evs.length?evs.map(e=>el('div',{class:'item',...paint(colorOf(e))},el('b',{},e.summary),
       el('span',{class:'fine'},[e.all_day?(e.first===e.last?'All day':`${fmt(day(e.first),{month:'short',day:'numeric'})} – ${fmt(day(e.last),{month:'short',day:'numeric'})}`):when(e,null,D,true),...e.calendars.map(c=>D.calendars.find(x=>x.id===c)?.name).filter(Boolean),plain(e.location)].filter(Boolean).join(' · ')),
       e.description&&el('p',{},plain(e.description)))):el('span',{class:'fine'},'Nothing planned.'),
@@ -486,11 +617,12 @@ function saver(mode){
   if(mode===saving)return;
   saving=mode;clearTimeout(shotTimer);$('saver').hidden=!mode;$('saver').classList.toggle('night',mode==='night');
   if(!mode){$('saver').querySelectorAll('.shot').forEach(s=>s.classList.remove('on'));return}
-  if(dlg.open)dlg.close();if(start){start=null;load()}
+  if(dlg.open)dlg.close();if(at!==null)go(0);
   caption('');if(mode==='photos')nextPhoto();
 }
 function idle(){
   const quietFor=(Date.now()-touched)/6e4;
+  if(at!==null&&D&&!dlg.open&&quietFor>=(D.idle_minutes||5))go(0); // left on another week: come back to today
   if(wantSaver)return saver('photos');
   if(night()&&quietFor>=1)return saver('night');
   saver(quietFor>=(D?.idle_minutes??5)&&(D?.photos||0)>0?'photos':'');
@@ -501,9 +633,9 @@ let lastSaved=0;new MutationObserver(()=>{if($('saver').hidden)lastSaved=Date.no
 
 /* ---------- start ---------- */
 $('prev').append(icon('left'));$('next').append(icon('right'));$('sync').append(icon('sync'));
-$('prev').onclick=()=>D&&go(-Math.max(1,D.weeks-1));$('next').onclick=()=>D&&go(Math.max(1,D.weeks-1));$('home').onclick=()=>go(0);
+$('prev').onclick=()=>D&&go(-1);$('next').onclick=()=>D&&go(1);$('home').onclick=()=>go(0);
 $('color').onclick=()=>look(false);$('inky').onclick=()=>look(true);look(mono);
-$('sync').onclick=()=>load({sync:true});$('add').onclick=()=>openAdd(start&&D.start>D.today?D.start:D.today);
+$('sync').onclick=()=>load({sync:true});$('add').onclick=()=>openAdd(from>D.today?from:D.today);
 let sx=0,sy=0;$('app').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 $('app').addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(D&&!narrow.matches&&Math.abs(x)>90&&Math.abs(x)>2*Math.abs(y))go(x<0?1:-1)},{passive:true});
 const tick=()=>{$('clock').textContent=long(new Date());if(saving){caption();if(saving==='night'&&new Date().getSeconds()<2){const s=$('saver').style;s.setProperty('--x',5+Math.random()*55+'vw');s.setProperty('--y',8+Math.random()*65+'vh')}}};
@@ -519,7 +651,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){touched=D
 document.fonts?.ready.then(()=>view==='touch'&&draw());
 /* a fresh page each night keeps a screen that never closes tidy; skipped if Home Assistant is down */
 if(src===homeAssistant)setInterval(()=>{const n=new Date();if(n.getHours()===3&&n.getMinutes()===30&&!offline)location.reload()},60000);
-window.wallCalendar={show,load,weeksOf,wake,get data(){return D},screensaver(){wantSaver=1;saver('photos')},el,plus,iso,icon};
+window.wallCalendar={show,load,weeksOf,holidays,wake,get data(){return D},screensaver(){wantSaver=1;saver('photos')},el,plus,iso,icon};
 if(src.init)src.init(window.wallCalendar);
 show(Q.get('view')==='eink'||location.hash==='#eink'?'eink':'touch');
 }

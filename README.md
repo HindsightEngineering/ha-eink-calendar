@@ -1,17 +1,21 @@
 # Wall calendar for Home Assistant
 
 A family calendar for the wall. Home Assistant reads your Google calendars and the NOAA
-forecast, and shows the same five weeks on any of these:
+forecast, and shows them on any of these:
 
 | Screen | What you get |
 | --- | --- |
 | **Battery e-paper** (Seeed reTerminal E1003, 10.3") | Black and white, months per charge, updates every 30 minutes |
-| **Touchscreen** (Raspberry Pi and any touch monitor) | Bright colours on white with an E-ink black-and-white switch, tap for details, add events, photo screensaver from a NAS folder |
+| **Touchscreen** (Raspberry Pi and any touch monitor) | Bright colours on white with an E-ink black-and-white switch, 3, 4 or 5 days, a week or 5 weeks, holiday pictures, tap for details, add events, photo screensaver from a NAS folder |
 | **iPad and phone** | The same calendar, in Home Assistant's sidebar or full screen from its link |
 
 | Color | E-ink switch |
 | --- | --- |
 | ![The calendar in colour](docs/images/touch.png) | ![The same calendar in black and white](docs/images/touch-eink.png) |
+
+| 3 days | Week |
+| --- | --- |
+| ![Three days with a card for each event](docs/images/three-days.png) | ![One week](docs/images/week.png) |
 
 (Sample data.)
 
@@ -53,6 +57,19 @@ Open **Wall calendar** in Home Assistant's sidebar. To leave an iPad on the cale
 Raspberry Pi** link in Safari instead, then Share, Add to Home Screen. Each screen remembers its own Color or E-ink choice.
 
 If you're thinking about the e-paper display, the preview link shows the exact picture it would draw.
+
+### Views and holidays
+
+The buttons at the top switch between 3, 4 and 5 days, a week, and all the weeks. The day views and the week start today;
+the arrows move by that many days, and a screen left on other days returns to today by itself. Each screen remembers its own view.
+
+Holidays get a small picture, in colour or as a line drawing in the E-ink look: New Year's Eve and Day, Martin Luther King Jr. Day,
+Groundhog Day, Lunar New Year, Valentine's Day, Presidents' Day, St. Patrick's Day, Eid al-Fitr, Passover, Easter, Earth Day,
+Cinco de Mayo, Mother's Day, Memorial Day, Juneteenth, Father's Day, Independence Day, Labor Day, Rosh Hashanah, Halloween,
+Día de los Muertos, Diwali, Veterans Day, Thanksgiving, all eight nights of Hanukkah, Christmas Eve and Day, and Kwanzaa. To leave
+one out on a screen, tap its day and turn off **Show picture**. The dates are worked out on the screen, except Diwali's, which are
+listed through 2030 in `web/index.html`. Eid can differ by a day, because it depends on sighting the moon. The battery e-paper
+picture doesn't show these.
 
 ### Raspberry Pi touchscreen
 
@@ -103,4 +120,4 @@ What has and hasn't been tested is in [docs/AUDIT.md](docs/AUDIT.md).
 
 ## License
 
-MIT for the code. Bundled fonts (Inter, Caladea) are under the SIL Open Font License 1.1.
+MIT for the code. Bundled fonts (Inter, Nunito, Caladea) are under the SIL Open Font License 1.1.
