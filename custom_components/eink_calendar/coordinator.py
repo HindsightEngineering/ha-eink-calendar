@@ -584,6 +584,14 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
             self.recipe = recipe
         return recipe is not None
 
+    def _recipe_dict(self, recipe: Recipe) -> dict[str, Any]:
+        tips = tips_for(recipe, self.render_config().temp_unit)
+        return recipe.as_dict() | {"tips": [t.as_dict() for t in tips]}
+
+    def planned_recipe(self, meal_id: str) -> dict[str, Any] | None:
+        recipe = self.kitchen.open_recipe(meal_id, dt_util.now()) if self.kitchen else None
+        return self._recipe_dict(recipe) if recipe else None
+
     def _event_dict(self, event: CalEvent) -> dict[str, Any]:
         trip = self.travel.for_event(event) if self.travel else None
         return event.as_dict() | ({"leave": trip.as_dict()} if trip else {})
@@ -632,9 +640,7 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
             "hours": self.hours,
             "alerts": self.alerts,
             "sun": self._sun(),
-            "recipe": self.recipe.as_dict() | {"tips": [t.as_dict() for t in tips_for(self.recipe, cfg.temp_unit)]}
-            if self.recipe
-            else None,
+            "recipe": self._recipe_dict(self.recipe) if self.recipe else None,
             "kitchen": self.kitchen.as_dict(self.today) if self.kitchen else None,
             "problems": [s.name if (s := self.hass.states.get(c)) else c for c in self.problems],
             "all_failing": bool(self.problems) and len(self.problems) == len(self.calendar_ids),

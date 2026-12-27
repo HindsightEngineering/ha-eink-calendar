@@ -389,6 +389,13 @@ async def test_meals_leftovers_and_shopping_from_coriander(
     assert [m["title"] for m in got["meals"]] == ["Tacos"] and [i["name"] for i in got["shopping"]] == ["Milk", "2 onions"]
     assert [x["id"] for x in got["leftovers"]] == ["c1"]
 
+    # A screen can read a planned recipe without putting it on the others.
+    assert (await screen.get(device + "/meal/m1")).status == 404  # no token
+    assert (await screen.get(device + "/meal/nope", headers=head)).status == 404
+    mine = await (await screen.get(device + "/meal/m1", headers=head)).json()
+    assert mine["title"] == "Tacos" and mine["tips"][0]["temp"] == "160°F"
+    assert (await shown())["recipe"] is None
+
     # Opening a planned meal shows its recipe, with its safety tip.
     assert (await screen.post(device + "/meal/m1/cook")).status == 404  # no token
     assert (await screen.post(device + "/meal/nope/cook", headers=head)).status == 404

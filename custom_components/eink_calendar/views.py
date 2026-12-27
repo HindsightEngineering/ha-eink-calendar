@@ -13,6 +13,7 @@ For the iPad / Raspberry Pi page:
   GET  /api/eink_calendar/<device>/recipe/<id>/<page>                           -> JPEG
   POST /api/eink_calendar/<device>/recipe/<id>/done                             -> put the recipe away
   POST /api/eink_calendar/<device>/meal/<id>/cook                               -> open a planned meal's recipe
+  GET  /api/eink_calendar/<device>/meal/<id>                                    -> that recipe, for this screen only
   POST /api/eink_calendar/<device>/leftover/<id>/gone                           -> stop showing these leftovers
 
 For other apps, such as Coriander's "Make This Now" button. This one does use Home Assistant's
@@ -236,6 +237,19 @@ class KitchenActionView(_DeviceView):
         return self.json({"ok": True})
 
 
+class MealView(_DeviceView):
+    """A planned meal's recipe, without putting it on the other screens. The Apple TV app uses it."""
+
+    url = API_BASE_PATH + "/{device_id}/meal/{item_id}"
+    name = "api:eink_calendar:meal"
+
+    async def get(self, request: web.Request, device_id: str, item_id: str) -> web.Response:
+        recipe = self.coordinator(request, device_id).planned_recipe(item_id)
+        if recipe is None:
+            return self.json_message("That recipe isn't here any more", HTTPStatus.NOT_FOUND)
+        return self.json(recipe)
+
+
 async def _pair_key(hass: HomeAssistant) -> str:
     """Made once and kept, so an app that has it can recognize this Home Assistant."""
     data = hass.data.setdefault(DOMAIN, {})
@@ -350,6 +364,7 @@ async def async_register_views(hass: HomeAssistant) -> None:
         PhotoView,
         RecipePageView,
         KitchenActionView,
+        MealView,
         HelloView,
         KitchenView,
         RecipeView,

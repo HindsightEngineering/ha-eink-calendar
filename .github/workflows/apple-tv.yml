@@ -1,0 +1,55 @@
+name: Apple TV
+
+on:
+  push:
+    paths: ["apple-tv/**", ".github/workflows/apple-tv.yml"]
+  pull_request:
+    paths: ["apple-tv/**", ".github/workflows/apple-tv.yml"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: apple-tv
+    steps:
+      - uses: actions/checkout@v6
+      - name: Pick a simulator
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | grep -A12 tvOS || true
+          id=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          print(next(x['udid'] for k in sorted(d,reverse=True) if 'tvOS' in k for x in d[k]))")
+          echo "TV=$id" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test -project WallCalendar.xcodeproj -scheme WallCalendar \
+            -destination "platform=tvOS Simulator,id=$TV" -resultBundlePath out.xcresult \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: |passed|failed|Executed|\*\*" 
+      - name: Collect the pictures
+        if: always()
+        run: |
+          mkdir -p shots && xcrun xcresulttool export attachments --path out.xcresult --output-path shots || true
+          ls shots | head -50
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: apple-tv/shots
+      # Temporary, while the app is being built: results where they can be read.
+      - name: Save the results
+        if: always()
+        run: |
+          mkdir -p /tmp/r && cp -R shots /tmp/r/ 2>/dev/null || true
+          grep -nE "error:|warning:|failed|passed|Executed|\*\* |Expectation" build.log | tail -400 > /tmp/r/summary.txt || true
+          tail -c 200000 build.log > /tmp/r/tail.txt || true
+          cd /tmp/r && git init -q && git checkout -qb apple-tv-results && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Results for ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" apple-tv-results
