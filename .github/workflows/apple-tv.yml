@@ -9,7 +9,11 @@ on:
 
 jobs:
   test:
-    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [xcode-27, macos-26]     # this year's Xcode and last year's
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     permissions:
       contents: write
@@ -45,7 +49,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pictures
+          name: pictures-${{ matrix.mac }}
           path: apple-tv/shots
       # Temporary, while the app is being built: results where they can be read.
       - name: Save the results
@@ -54,6 +58,6 @@ jobs:
           mkdir -p /tmp/r && cp -R shots /tmp/r/ 2>/dev/null || true
           grep -nE "error:|warning:|failed|passed|Executed|\*\* |Expectation" build.log | tail -400 > /tmp/r/summary.txt || true
           tail -c 200000 build.log > /tmp/r/tail.txt || true
-          cd /tmp/r && git init -q && git checkout -qb apple-tv-results && git add -A
+          cd /tmp/r && git init -q && git checkout -qb apple-tv-results-${{ matrix.mac }} && git add -A
           git -c user.name=ci -c user.email=ci@localhost commit -qm "Results for ${GITHUB_SHA}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" apple-tv-results
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" apple-tv-results-${{ matrix.mac }}
