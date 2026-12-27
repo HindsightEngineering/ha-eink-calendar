@@ -1,0 +1,5 @@
+Query chain:
+ →Find: Target Application 'Radiance-Studio.WallCalendar'
+  ↪︎Find: Descendants matching type Button
+    ↪︎Find: Elements matching predicate 'hasFocus == 1'
+      ↪︎Find: First Match
