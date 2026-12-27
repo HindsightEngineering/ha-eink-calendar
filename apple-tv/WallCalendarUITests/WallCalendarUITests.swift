@@ -65,14 +65,14 @@ final class WallCalendarUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 0.6)
         let label = label
         // Sometimes the system names no highlighted element although the
-        // recording shows one. Then a step to the next day and back tells.
-        guard label == "nothing", button != .right else { return label }
-        remote.press(.right)
-        Thread.sleep(forTimeInterval: 0.6)
-        guard let next = date(self.label) else { return label }
-        remote.press(.left)
-        Thread.sleep(forTimeInterval: 0.6)
-        return next.addingTimeInterval(-86_400 + 3_600).formatted(.dateTime.weekday(.wide).month(.wide).day().locale(Locale(identifier: "en_US")))
+        // recording shows one. Then click it, and see which day opens.
+        guard label == "nothing" else { return label }
+        remote.press(.select)
+        XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 5), "Nothing was highlighted")
+        let title = app.staticTexts.allElementsBoundByIndex.map(\.label).first { date($0) != nil } ?? "no day"
+        remote.press(.menu)
+        Thread.sleep(forTimeInterval: 1)
+        return title
     }
 
     /// The day a cell stands for, from "Sunday, December 27, Farmers market…".
