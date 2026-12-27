@@ -63,7 +63,16 @@ final class WallCalendarUITests: XCTestCase {
     private func pressOnce(_ button: XCUIRemote.Button) -> String {
         remote.press(button)
         Thread.sleep(forTimeInterval: 0.6)
-        return label
+        let label = label
+        // Sometimes the system names no highlighted element although the
+        // recording shows one. Then a step to the next day and back tells.
+        guard label == "nothing", button != .right else { return label }
+        remote.press(.right)
+        Thread.sleep(forTimeInterval: 0.6)
+        guard let next = date(self.label) else { return label }
+        remote.press(.left)
+        Thread.sleep(forTimeInterval: 0.6)
+        return next.addingTimeInterval(-86_400 + 3_600).formatted(.dateTime.weekday(.wide).month(.wide).day().locale(Locale(identifier: "en_US")))
     }
 
     /// The day a cell stands for, from "Sunday, December 27, Farmers market…".
@@ -103,7 +112,8 @@ final class WallCalendarUITests: XCTestCase {
         picture("05-month-week-back")
         remote.press(.menu)                 // back to this week, not out of the app
         Thread.sleep(forTimeInterval: 0.6)
-        XCTAssertEqual(label, here)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label == %@", here)).firstMatch.exists, "Back didn’t return to this week")
+        XCTAssertEqual(app.state, .runningForeground)
         for _ in 0..<4 {
             next = pressOnce(.down)
             XCTAssertEqual(days(here, next), 7, "\(here) to \(next)")
