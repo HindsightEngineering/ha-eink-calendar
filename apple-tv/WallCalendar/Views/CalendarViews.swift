@@ -215,7 +215,7 @@ private struct DayColumn: View {
                 ForEach(holidays, id: \.self) { h in
                     Text("\(h.emoji) \(h.name)").font(.round(24, .medium)).lineLimit(2).foregroundStyle(Theme.rose)
                 }
-                if let b {
+                if let b, !b.events.filter({ $0.covers(day) }).isEmpty || model.briefing(for: day) != nil {
                     Fitting(items: b.bars(day) + b.timed(day)) { e in chip(e) }.frame(maxHeight: .infinity, alignment: .top)
                     ForEach(b.meals(day)) { meal in
                         Label(meal.title, systemImage: "fork.knife").font(.round(24, .medium)).foregroundStyle(Theme.leaf).lineLimit(2)

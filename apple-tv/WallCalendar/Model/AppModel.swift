@@ -272,15 +272,20 @@ final class AppModel {
         return home.start.adding(Int((Double(n) / 7).rounded(.down)) * 7)
     }
 
-    /// The events for what's on screen. nil while they're still loading.
+    /// The events for what's on screen. While other weeks load, that's what
+    /// is already known of them, so days that stay on screen don't blink.
     var shown: Briefing? {
-        guard let start = pageStart, let page = start == home?.start ? home : pages[start] else { return nil }
+        guard let start = pageStart, let home else { return nil }
+        if let page = start == home.start ? home : pages[start] { return Briefing(page: page, now: now, hidden: hiddenCalendars) }
+        var page = home, known = Set(home.events.map(\.id))
+        page.start = start
+        for event in pages.values.flatMap(\.events) where known.insert(event.id).inserted { page.events.append(event) }
         return Briefing(page: page, now: now, hidden: hiddenCalendars)
     }
 
     /// Any page already here that covers a day. The current one is the freshest.
     func briefing(for day: Day) -> Briefing? {
-        let all = [home, shown?.page].compactMap { $0 } + pages.values
+        let all = (home.map { [$0] } ?? []) + pages.values
         return all.first { $0.start <= day && day < $0.start.adding($0.weeks * 7) }
             .map { Briefing(page: $0, now: now, hidden: hiddenCalendars) }
     }
