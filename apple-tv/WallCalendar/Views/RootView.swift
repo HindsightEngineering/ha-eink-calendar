@@ -137,6 +137,7 @@ private struct Connecting: View {
 
 struct LeavingBanner: View {
     @Environment(AppModel.self) private var model
+    @FocusState private var isOnOK: Bool
 
     var body: some View {
         if let event = model.leaving.first, let briefing = model.briefing {
@@ -149,13 +150,19 @@ struct LeavingBanner: View {
                         .font(.round(26)).lineLimit(1)
                 }
                 Spacer()
+                // The highlight comes here by itself. The worst a stray click
+                // can then do is put this reminder away.
                 Button("OK") { model.dismissLeaving(event) }
-                    .font(.round(30, .semibold)).buttonStyle(TVButton(isOn: true))
+                    .font(.round(30, .semibold)).buttonStyle(TVButton(isOn: true)).focused($isOnOK)
             }
             .foregroundStyle(.black)
             .padding(.horizontal, 40).padding(.vertical, 20)
             .background(Theme.sun, in: .rect(cornerRadius: 30))
             .focusSection()
+            .task(id: event.id) {
+                try? await Task.sleep(for: .milliseconds(200))      // it can't take the highlight before it's on screen
+                isOnOK = true
+            }
         }
     }
 }

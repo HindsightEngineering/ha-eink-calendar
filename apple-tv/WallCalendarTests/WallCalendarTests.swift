@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 @testable import WallCalendar
 
 @Suite struct DayTests {
@@ -187,5 +188,45 @@ import Testing
 
     @Test func plainText() {
         #expect(CalendarEvent.plain("Bring <b>snacks</b><br>Tom &amp; Jo") == "Bring snacks\nTom & Jo")
+    }
+}
+
+/// Against TestServer/server.py, at the addresses the workflow passes in: this
+/// computer's own, and its address on the network, because Apple's rules for
+/// plain http differ between the two.
+@Suite(.enabled(if: !ConnectionTests.links.isEmpty)) struct ConnectionTests {
+    static let links = (ProcessInfo.processInfo.environment["CALENDAR_LINKS"] ?? "").split(separator: ",").map(String.init)
+
+    @Test(arguments: links) func reads(_ text: String) async throws {
+        let source = HomeAssistantSource(link: try CalendarLink(text))
+        let page = try await source.page(start: Day("2026-12-27"))
+        #expect(page.name == "Kitchen Calendar")
+        #expect(page.events.count == 43)
+        #expect(page.hours.count == 72 && page.forecast.count == 7 && page.sun.count == 4)
+        #expect(page.events.contains { $0.leave != nil })
+        #expect(page.kitchen?.shopping.count == 16)
+        let recipe = try await source.recipe(meal: "p1")
+        #expect(recipe.title == "Honey Garlic Chicken" && recipe.steps.count == 3 && !recipe.tips.isEmpty)
+        let ids = try await source.photoIDs()
+        #expect(ids.count == 6)
+        #expect(UIImage(data: try await source.photo(ids[0], width: 1920, height: 1080)) != nil)
+        try await source.gone(leftover: "c12026-12-27T18:33:20Z")
+        try await source.putAway(recipe: recipe.id)
+    }
+
+    @Test func saysWhatWentWrong() async throws {
+        let wrong = Self.links[0].replacingOccurrences(of: "test-token", with: "old-token")
+        await #expect(throws: SourceError.refused) { try await HomeAssistantSource(link: CalendarLink(wrong)).page(start: nil) }
+        await #expect(throws: SourceError.noRecipe) { try await HomeAssistantSource(link: CalendarLink(Self.links[0])).recipe(meal: "none") }
+        let nobody = try CalendarLink("http://127.0.0.1:9/eink_calendar/k?token=x")
+        await #expect(throws: SourceError.unreachable) { try await HomeAssistantSource(link: nobody).page(start: nil) }
+    }
+
+    @Test func keepsTheLink() throws {
+        let link = try CalendarLink(Self.links[0])
+        #expect(LinkStore.save(link))
+        #expect(LinkStore.load() == link)
+        LinkStore.remove()
+        #expect(LinkStore.load() == nil)
     }
 }

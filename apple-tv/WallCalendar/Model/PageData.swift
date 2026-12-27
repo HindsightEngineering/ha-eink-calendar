@@ -25,13 +25,12 @@ struct PageData: Decodable, Equatable {
     var photoSeconds = 20.0
     var idleMinutes = 5.0
     var quiet: [String]?
-    var version = ""
 
     init() {}
 
     enum CodingKeys: String, CodingKey {
         case name, today, start, weeks, unit, calendars, events, forecast, hours, alerts, sun
-        case recipe, kitchen, problems, photos, quiet, version
+        case recipe, kitchen, problems, photos, quiet
         case showEnd = "show_end", photoSeconds = "photo_seconds", idleMinutes = "idle_minutes"
     }
 
@@ -58,7 +57,6 @@ struct PageData: Decodable, Equatable {
         photoSeconds = max(4, c.get(.photoSeconds, 20))
         idleMinutes = c.get(.idleMinutes, 5)
         quiet = c.maybe(.quiet)
-        version = c.get(.version, "")
     }
 }
 

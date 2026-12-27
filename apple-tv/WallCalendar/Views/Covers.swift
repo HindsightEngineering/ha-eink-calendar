@@ -283,9 +283,6 @@ struct SettingsView: View {
                         "rectangle.portrait.and.arrow.right") {
                         if isLeaving { model.disconnect() } else { isLeaving = true }
                     }
-                    if let version = model.home?.version, !version.isEmpty {
-                        Text("Calendar version \(version)").font(.round(24)).foregroundStyle(Theme.quiet).padding(14)
-                    }
                 }
             }
         }

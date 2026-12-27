@@ -53,30 +53,108 @@ final class WallCalendarUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Coming up"].waitForExistence(timeout: 5))
     }
 
+    private func press(_ button: XCUIRemote.Button, until found: @autoclosure () -> Bool, most: Int = 10) {
+        for _ in 0..<most where !found() { remote.press(button); Thread.sleep(forTimeInterval: 0.3) }
+        XCTAssertTrue(found())
+    }
+
+    private func pressOnce(_ button: XCUIRemote.Button) -> String {
+        remote.press(button)
+        Thread.sleep(forTimeInterval: 0.6)
+        return focused.label
+    }
+
+    /// The day a cell stands for, from "Sunday, December 27, Farmers market…".
+    private func date(_ label: String) -> Date? {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US")
+        format.dateFormat = "EEEE, MMMM d yyyy"
+        let day = label.components(separatedBy: ", ").prefix(2).joined(separator: ", ")
+        let year = Calendar.current.component(.year, from: Date())
+        return [year, year + 1].lazy.compactMap { y -> Date? in
+            guard let date = format.date(from: "\(day) \(y)"), format.string(from: date) == "\(day) \(y)" else { return nil }
+            return date
+        }.first
+    }
+
+    private func days(_ a: String, _ b: String) -> Int? {
+        guard let a = date(a), let b = date(b) else { return nil }
+        return Int((b.timeIntervalSince(a) / 86_400).rounded())
+    }
+
     func testCalendar() {
         start("-sample")
         header("Month")
         Thread.sleep(forTimeInterval: 1)
         picture("04-month")
-        let before = app.staticTexts.allElementsBoundByIndex.prefix(3).map(\.label)
-        remote.press(.down)
-        for _ in 0..<7 { remote.press(.left) }
+        press(.down, until: date(focused.label) != nil)
+        // To the left edge, one day per press and no more.
+        var here = focused.label
+        for _ in 0..<6 where !here.hasPrefix("Sunday") {
+            let next = pressOnce(.left)
+            XCTAssertEqual(days(here, next), -1, "\(here) to \(next)")
+            here = next
+        }
+        // One more goes back a week, and the highlight stays in its place.
+        var next = pressOnce(.left)
+        XCTAssertEqual(days(here, next), -7, "\(here) to \(next)")
         picture("05-month-week-back")
-        XCTAssertNotEqual(before, app.staticTexts.allElementsBoundByIndex.prefix(3).map(\.label), "Left past the edge didn’t move a week")
-        remote.press(.menu)
-        for _ in 0..<5 { remote.press(.down) }
+        remote.press(.menu)                 // back to this week, not out of the app
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(focused.label, here)
+        for _ in 0..<4 {
+            next = pressOnce(.down)
+            XCTAssertEqual(days(here, next), 7, "\(here) to \(next)")
+            here = next
+        }
+        next = pressOnce(.down)
+        XCTAssertEqual(days(here, next), 28, "\(here) to \(next)")
         picture("06-month-later")
-        remote.press(.menu)
-        remote.press(.select)
-        picture("07-day")
         remote.press(.menu)
         header("Week")
         picture("08-week")
         header("3 days")
         picture("09-three-days")
-        remote.press(.down)
-        for _ in 0..<3 { remote.press(.right) }
+        press(.down, until: date(focused.label) != nil)
+        press(.left, until: date(focused.label).map(Calendar.current.isDateInToday) == true)
+        here = focused.label
+        for step in [1, 1, 3] {
+            next = pressOnce(.right)
+            XCTAssertEqual(days(here, next), step, "\(here) to \(next)")
+            here = next
+        }
         picture("10-three-days-later")
+        remote.press(.menu)
+        Thread.sleep(forTimeInterval: 0.6)
+        press(.left, until: date(focused.label).map(Calendar.current.isDateInToday) == true)
+        remote.press(.select)
+        picture("07-day")
+    }
+
+    /// Setting it up the way a person does, against TestServer/server.py.
+    func testConnect() throws {
+        let links = ProcessInfo.processInfo.environment["CALENDAR_LINKS"] ?? ""
+        guard let link = links.split(separator: ",").last.map(String.init) else { throw XCTSkip("No test server") }
+        start("-empty")
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 20))
+        for _ in 0..<4 where !field.hasFocus { remote.press(.up) }
+        remote.press(.select)
+        Thread.sleep(forTimeInterval: 2)
+        app.typeText(link)
+        picture("20-typing")
+        app.typeText("\n")
+        Thread.sleep(forTimeInterval: 2)
+        if app.buttons["Connect"].exists, !app.staticTexts["Coming up"].exists {
+            for _ in 0..<3 where !app.buttons["Connect"].hasFocus { remote.press(.down) }
+            remote.press(.select)
+        }
+        XCTAssertTrue(app.staticTexts["Coming up"].waitForExistence(timeout: 20), "Didn’t connect")
+        Thread.sleep(forTimeInterval: 3)
+        picture("21-connected")
+        app.terminate()
+        start()     // the link is remembered
+        XCTAssertTrue(app.staticTexts["Coming up"].waitForExistence(timeout: 20), "Forgot the link")
     }
 
     func testRecipeShoppingSettings() {
@@ -96,8 +174,13 @@ final class WallCalendarUITests: XCTestCase {
         picture("15-leftover")
         app.terminate()
         start("-sample", "-open", "leaving")
+        let ok = app.buttons["OK"]
+        XCTAssertTrue(ok.waitForExistence(timeout: 10))
         picture("16-leaving")
-        remote.press(.down); remote.press(.down)
+        XCTAssertTrue(ok.hasFocus, "The reminder can’t be put away with one click")
+        remote.press(.select)
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(ok.exists)
     }
 
     func testSlideshowWakesWithoutClicking() {

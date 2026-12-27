@@ -13,13 +13,13 @@ protocol PageSource: Sendable {
 }
 
 enum SourceError: LocalizedError, Equatable {
-    case unreachable, refused, tooOld, unexpected(Int)
+    case unreachable, refused, noRecipe, unexpected(Int)
 
     var errorDescription: String? {
         switch self {
         case .unreachable: "Can’t reach Home Assistant. Check that it’s running and that this Apple TV is on the same network."
         case .refused: "Home Assistant doesn’t recognize this link. Its token may have been replaced: copy the link again."
-        case .tooOld: "Update the wall calendar in Home Assistant to version 0.8.0 to open recipes from here."
+        case .noRecipe: "That recipe isn’t there. If none of them open, update the calendar in Home Assistant to 0.8.0."
         case .unexpected(let code): "Home Assistant gave an answer this app doesn’t understand (\(code))."
         }
     }
@@ -70,7 +70,7 @@ struct HomeAssistantSource: PageSource {
             return try JSONDecoder().decode(Recipe.self, from: try await call("meal/\(meal)"))
         } catch SourceError.refused {
             // The page works with this link, so it's not the token.
-            throw SourceError.tooOld
+            throw SourceError.noRecipe
         }
     }
 

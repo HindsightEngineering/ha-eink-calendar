@@ -37,7 +37,7 @@ struct DashboardView: View {
                             }
                             if shows(.shopping), !kitchen.shopping.isEmpty { ShoppingPanel(items: kitchen.shopping) }
                         }
-                        if shows(.countdown) { CountdownPanel(b: b) }
+                        if shows(.countdown) { CountdownPanel(b: b).layoutPriority(1) }
                         if showsPhoto, let photo = model.slides.current {
                             Color.clear.overlay { Image(uiImage: photo).resizable().scaledToFill() }
                                 .clipShape(.rect(cornerRadius: 20)).frame(minHeight: 150)

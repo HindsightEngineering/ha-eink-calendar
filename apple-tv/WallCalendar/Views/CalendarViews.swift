@@ -5,6 +5,7 @@ import SwiftUI
 struct MonthView: View {
     @Environment(AppModel.self) private var model
     @FocusState private var focused: Int?
+    @State private var settled: Int?
 
     static let lane: CGFloat = 30
     static let top: CGFloat = 40
@@ -47,17 +48,31 @@ struct MonthView: View {
             }
         }
         .onMoveCommand { move($0, weeks: weeks) }
+        .settling(focused, in: $settled)
         .focusSection()
     }
 
     /// Past the side is the next or previous week, past the bottom the next month.
     private func move(_ direction: MoveCommandDirection, weeks: Int) {
-        guard let focused else { return }
+        guard let focused, focused == settled else { return }
         switch direction {
         case .left where focused % 7 == 0: model.move(days: -7)
         case .right where focused % 7 == 6: model.move(days: 7)
         case .down where focused / 7 == weeks - 1: model.go(1)
         default: break
+        }
+    }
+}
+
+private extension View {
+    /// tvOS reports a press after it has moved the highlight, so the press
+    /// that arrives at the edge looks just like one that goes past it. The
+    /// difference is whether the highlight was already there: this keeps
+    /// where it was until a moment after it moves.
+    func settling(_ focused: Int?, in settled: Binding<Int?>) -> some View {
+        task(id: focused) {
+            try? await Task.sleep(for: .milliseconds(80))
+            if !Task.isCancelled { settled.wrappedValue = focused }
         }
     }
 }
@@ -130,6 +145,7 @@ struct BarView: View {
     var body: some View {
         let colors = model.color(of: bar.event)
         Text(bar.event.summary).font(.round(22, .medium)).lineLimit(1)
+            .foregroundStyle(.black)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .background(LinearGradient(stops: stripes(colors), startPoint: .leading, endPoint: .trailing),
@@ -141,8 +157,8 @@ struct BarView: View {
     /// Hard edges between the colors of a shared event, not a blend.
     private func stripes(_ colors: [Color]) -> [Gradient.Stop] {
         colors.enumerated().flatMap { i, c in
-            [Gradient.Stop(color: c.deep, location: Double(i) / Double(colors.count)),
-             Gradient.Stop(color: c.deep, location: Double(i + 1) / Double(colors.count))]
+            [Gradient.Stop(color: c.bright, location: Double(i) / Double(colors.count)),
+             Gradient.Stop(color: c.bright, location: Double(i + 1) / Double(colors.count))]
         }
     }
 }
@@ -151,6 +167,7 @@ struct BarView: View {
 struct DaysView: View {
     @Environment(AppModel.self) private var model
     @FocusState private var focused: Int?
+    @State private var settled: Int?
 
     var body: some View {
         let count = model.mode.days, first = model.firstDay
@@ -160,9 +177,11 @@ struct DaysView: View {
             }
         }
         .onMoveCommand { direction in
+            guard focused == settled else { return }
             if direction == .left, focused == 0 { model.go(-1) }
             if direction == .right, focused == count - 1 { model.go(1) }
         }
+        .settling(focused, in: $settled)
         .focusSection()
     }
 }
@@ -177,14 +196,14 @@ private struct DayColumn: View {
         let isToday = day == model.home?.today, holidays = Holidays.on(day)
         Button { model.cover = .day(day) } label: {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(day.text(isWide ? .dateTime.weekday(.wide) : .dateTime.weekday(.abbreviated)))
-                        .font(.round(isWide ? 34 : 28, .semibold))
-                    Text("\(day.number)").font(.round(isWide ? 44 : 36, .bold))
+                        .font(.round(isWide ? 34 : 28, .semibold)).fixedSize()
+                    Text("\(day.number)").font(.round(isWide ? 44 : 36, .bold)).fixedSize()
                         .foregroundStyle(isToday ? .black : .white).padding(.horizontal, isToday ? 12 : 0)
                         .background { if isToday { Capsule().fill(Theme.sun) } }
                     Spacer(minLength: 0)
-                    ForEach(b?.bins(day) ?? [], id: \.self) { BinIcon(kind: $0).font(.round(24)) }
+                    ForEach(b?.bins(day) ?? [], id: \.self) { BinIcon(kind: $0).font(.round(22)) }
                 }
                 if let f = b?.page.forecast.first(where: { $0.day == day }) {
                     HStack(spacing: 10) {
@@ -214,13 +233,14 @@ private struct DayColumn: View {
 
     private func chip(_ e: CalendarEvent) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !e.bar { Text(isWide ? Briefing.when(e, on: day) : e.first == day ? e.start.clock : "All day").font(.round(22)).opacity(0.85).lineLimit(1) }
-            Text(e.summary).font(.round(isWide ? 28 : 25, .medium)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-            if isWide, !e.place.isEmpty { Text(e.place).font(.round(22)).opacity(0.85).lineLimit(1) }
+            if !e.bar { Text(isWide ? Briefing.when(e, on: day) : e.first == day ? e.start.clock : "All day").font(.round(isWide ? 24 : 22)).lineLimit(1) }
+            Text(e.summary).font(.round(isWide ? 32 : 27, .semibold)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            if isWide, !e.place.isEmpty { Text(e.place).font(.round(24)).lineLimit(1) }
         }
         .padding(.horizontal, 12).padding(.vertical, 7)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(model.color(of: e)[0].deep, in: .rect(cornerRadius: 10))
+        .foregroundStyle(.black)
+        .background(model.color(of: e)[0].bright, in: .rect(cornerRadius: 10))
         .overlay(alignment: .topTrailing) {
             let colors = model.color(of: e)
             if colors.count > 1 { Dots(colors: colors, size: 14).padding(8) }

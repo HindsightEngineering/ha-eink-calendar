@@ -30,9 +30,13 @@ jobs:
       - name: Build and test
         run: |
           set -o pipefail
+          python3 TestServer/server.py & sleep 2
+          ip=$(ipconfig getifaddr en0 || ipconfig getifaddr en1); echo "address: $ip"
+          path="eink_calendar/kitchen_calendar?token=test-token&view=touch"
+          export TEST_RUNNER_CALENDAR_LINKS="http://127.0.0.1:8099/$path,http://$ip:8099/$path"
           xcodebuild test -project WallCalendar.xcodeproj -scheme WallCalendar \
             -destination "platform=tvOS Simulator,id=$TV" -resultBundlePath out.xcresult \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: |passed|failed|Executed|\*\*" 
+            CODE_SIGN_IDENTITY=- 2>&1 | tee build.log | grep -E "error:|warning: |passed|failed|Executed|\*\*" 
       - name: Collect the pictures
         if: always()
         run: |

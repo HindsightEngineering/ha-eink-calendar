@@ -6,10 +6,9 @@ extension Color {
         self.init(red: Double(n >> 16 & 255) / 255, green: Double(n >> 8 & 255) / 255, blue: Double(n & 255) / 255)
     }
 
-    /// An event's fill: its calendar's color, dark enough for white text.
-    var deep: Color { mix(with: .black, by: 0.52) }
-    /// The same color for text and small marks on black.
-    var bright: Color { mix(with: .white, by: 0.28) }
+    /// A calendar's color on this black page: lighter, so black text reads
+    /// well on it and small marks stand out.
+    var bright: Color { mix(with: .white, by: 0.3) }
 }
 
 enum Theme {
