@@ -327,7 +327,7 @@ async def test_recipe_from_another_app(hass: HomeAssistant, hass_client, hass_cl
     # Only someone signed in to Home Assistant can send. The screen's own link isn't enough.
     assert (await screen.post(url, json=chili)).status == 401
     assert (await screen.post(url, json=chili, headers=head)).status == 401
-    assert (await (await app.get(url)).json()) == {"screens": ["Kitchen Calendar"]}
+    assert (await (await app.get(url)).json()) ["screens"] == ["Kitchen Calendar"]
     assert (await app.post(url, json={"title": "Empty"})).status == 400
     assert (await app.post(url + "?device=garage", json=chili)).status == 404
     assert (await app.post(url, json=chili)).status == 200
@@ -337,6 +337,7 @@ async def test_recipe_from_another_app(hass: HomeAssistant, hass_client, hass_cl
 
     first = await shown()
     assert first["title"] == "Chili" and first["pages"] == 1
+    assert [t["temp"] for t in first["tips"]] == ["145°F", ""]  # beef, then leftovers
     page = f"{device}/recipe/{first['id']}"
     assert await (await screen.get(page + "/0", headers=head)).read() == jpeg
     assert (await screen.get(page + "/0")).status == 404  # no token
@@ -349,3 +350,126 @@ async def test_recipe_from_another_app(hass: HomeAssistant, hass_client, hass_cl
     assert second["title"] == "Soup"
     await screen.post(f"{device}/recipe/{second['id']}/done", headers=head)
     assert await shown() is None
+
+
+async def test_meals_leftovers_and_shopping_from_coriander(
+    hass: HomeAssistant, hass_client, hass_client_no_auth, world
+) -> None:
+    import hashlib
+    import hmac
+
+    entry = await _setup(hass, world)
+    app, screen = await hass_client(), await hass_client_no_auth()
+    head, device = {"X-Eink-Token": TOKEN}, "/api/eink_calendar/kitchen_calendar"
+    now = dt_util.now()
+    kitchen = {
+        "meals": [{"id": "m1", "title": "Tacos", "date": (now + timedelta(days=1)).isoformat(),
+                   "recipe": {"ingredients": ["1 lb ground beef"], "steps": ["Brown the beef."]}}],
+        "cooked": [{"id": "c1", "title": "Chili", "date": (now - timedelta(days=1)).isoformat()}],
+        "shopping": [{"name": "Milk"}, {"name": "2 onions", "recipe": "Tacos"}],
+    }  # fmt: skip
+
+    async def shown():
+        return await (await screen.get(device + "/data", headers=head)).json()
+
+    assert (await shown())["kitchen"] is None
+    url = "/api/eink_calendar/kitchen"
+    assert (await screen.post(url, json=kitchen, headers=head)).status == 401
+    assert (await app.post(url, json={"what": 1})).status == 400
+    answer = await app.post(url, json=kitchen)
+    assert answer.status == 200
+    key = (await answer.json())["pair"]
+
+    # The app can check who it's talking to without sending anything secret.
+    proof = await (await screen.get("/api/eink_calendar/hello?nonce=0123456789abcdef")).json()
+    assert proof == {"proof": hmac.new(key.encode(), b"hello:0123456789abcdef", hashlib.sha256).hexdigest()}
+    assert (await screen.get("/api/eink_calendar/hello?nonce=short")).status == 400
+
+    got = (await shown())["kitchen"]
+    assert [m["title"] for m in got["meals"]] == ["Tacos"] and [i["name"] for i in got["shopping"]] == ["Milk", "2 onions"]
+    assert [x["id"] for x in got["leftovers"]] == ["c1"]
+
+    # Opening a planned meal shows its recipe, with its safety tip.
+    assert (await screen.post(device + "/meal/m1/cook")).status == 404  # no token
+    assert (await screen.post(device + "/meal/nope/cook", headers=head)).status == 404
+    assert (await screen.post(device + "/meal/m1/cook", headers=head)).status == 200
+    recipe = (await shown())["recipe"]
+    assert recipe["title"] == "Tacos" and recipe["tips"][0]["temp"] == "160°F"
+
+    # "All gone" survives a restart, and Coriander sending the same log again.
+    assert (await screen.post(device + "/leftover/c1/gone", headers=head)).status == 200
+    assert (await screen.post(device + "/leftover/c1/cook", headers=head)).status == 404
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    await app.post(url, json=kitchen)
+    got = (await shown())["kitchen"]
+    assert got["leftovers"] == [] and got["meals"][0]["id"] == "m1"
+    assert (await app.post(url, json={"off": True})).status == 200
+    assert (await shown())["kitchen"] is None
+
+
+async def test_leave_by_uses_waze_and_tells_the_phone_once(hass: HomeAssistant, hass_client_no_auth, world) -> None:
+    from types import SimpleNamespace
+
+    asked, told = [], []
+
+    class Waze:
+        def __init__(self, region, client) -> None:
+            assert region == "US"
+
+        async def calc_routes(self, start, end, time_delta):
+            asked.append((start, end, time_delta))
+            if "Nowhere" in end:
+                raise RuntimeError("Cannot get coords")
+            return [SimpleNamespace(duration=31.0), SimpleNamespace(duration=24.4)]
+
+    now = dt_util.now()
+    start = now + timedelta(minutes=40)
+
+    def ev(name, at, place):
+        return {"summary": name, "start": at.isoformat(), "end": (at + timedelta(hours=1)).isoformat(), "location": place}
+
+    world["events"]["calendar.family"] = [
+        ev("Swim", start, "200 Saxony Rd, Encinitas, CA 92024"),
+        ev("Lunch", now + timedelta(hours=5), "1 Nowhere St"),
+        ev("Skating", now + timedelta(hours=5), "Ice rink, side door"),
+    ]
+    hass.config.latitude, hass.config.longitude = 33.2, -117.24
+
+    async def notify(call: ServiceCall):
+        told.append(call.data["message"])
+
+    hass.services.async_register("notify", "mobile_app_kyle", notify)
+    with patch("custom_components.eink_calendar.travel.TravelPlanner._waze", autospec=True) as waze:
+        waze.return_value = Waze("US", None)
+        entry = await _setup(hass, world, leave_on=True, leave_buffer=5, leave_notify=["mobile_app_kyle"])
+        await hass.async_block_till_done(wait_background_tasks=True)
+        travel = entry.runtime_data.travel
+        await travel.async_refresh()  # nothing new to ask yet
+        await travel.async_remind()
+        await travel.async_remind()
+        await hass.async_block_till_done()
+    assert asked[0] == ("33.20000,-117.24000", "200 Saxony Rd, Encinitas, CA 92024", 4) and len(asked) == 2
+    assert len(told) == 1 and "for Swim. It's a 24 minute drive." in told[0]
+
+    screen = await hass_client_no_auth()
+    data = await (await screen.get("/api/eink_calendar/kitchen_calendar/data", headers={"X-Eink-Token": TOKEN})).json()
+    leave = {e["summary"]: e.get("leave") for e in data["events"]}
+    assert leave["Swim"]["minutes"] == 24 and leave["Lunch"] is None and leave["Skating"] is None
+
+
+async def test_leave_by_is_off_until_turned_on(hass: HomeAssistant, world) -> None:
+    entry = await _setup(hass, world)
+    assert entry.runtime_data.travel is None
+    hass.services.async_register("notify", "mobile_app_kyles_iphone", lambda call: None)
+    hass.services.async_register("notify", "persistent_notification", lambda call: None)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "leave"})
+    phones = next(v for k, v in result["data_schema"].schema.items() if k == "leave_notify")
+    assert [o["label"] for o in phones.config["options"]] == ["Kyles Iphone"]
+    form = {"leave_on": True, "leave_buffer": 15, "leave_notify": ["mobile_app_kyles_iphone"]}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], form)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.runtime_data.travel and entry.options["leave_buffer"] == 15
+    assert entry.options["calendars"] == ["calendar.family"]  # the other settings stay

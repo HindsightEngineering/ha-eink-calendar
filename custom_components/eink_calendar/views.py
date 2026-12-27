@@ -12,11 +12,18 @@ For the iPad / Raspberry Pi page:
   GET  /api/eink_calendar/<device>/photo/<id>?w=&h=                             -> JPEG
   GET  /api/eink_calendar/<device>/recipe/<id>/<page>                           -> JPEG
   POST /api/eink_calendar/<device>/recipe/<id>/done                             -> put the recipe away
+  POST /api/eink_calendar/<device>/meal/<id>/cook                               -> open a planned meal's recipe
+  POST /api/eink_calendar/<device>/leftover/<id>/gone                           -> stop showing these leftovers
 
 For other apps, such as Coriander's "Make This Now" button. This one does use Home Assistant's
 login: send a long-lived access token as "Authorization: Bearer <token>":
   GET  /api/eink_calendar/recipe                                                -> names of the screens
   POST /api/eink_calendar/recipe[?device=<device>]                              -> show a recipe on them
+  POST /api/eink_calendar/kitchen[?device=<device>]                             -> meals, leftovers, shopping list
+Their answers include "pair", a key that proves nothing by itself. An app that sends things on its
+own uses it first, because the address of this Home Assistant (say 192.168.0.182) can belong to a
+stranger's device on another network, and the token must not go there:
+  GET  /api/eink_calendar/hello?nonce=<random>                                  -> HMAC-SHA256(pair, "hello:" + nonce)
 
 The others don't use Home Assistant's login (an ESP32 can't do OAuth, and a wall
 screen shouldn't hold an account). Each of those /api calls needs the random per-device
@@ -25,18 +32,22 @@ token instead, in the query or an X-Eink-Token header; anything else gets a 404.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import random
+import re
 import secrets
 from datetime import date
 from http import HTTPStatus
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from aiohttp import web
 from homeassistant.components.http import KEY_HASS, HomeAssistantView, StaticPathConfig
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -207,11 +218,55 @@ class RecipePageView(_DeviceView):
         return self.json({"ok": True})
 
 
-class RecipeView(HomeAssistantView):
-    """Receives a recipe from someone signed in to Home Assistant."""
+class KitchenActionView(_DeviceView):
+    """Taps on the meals and leftovers."""
 
-    url = API_BASE_PATH + "/recipe"
-    name = "api:eink_calendar:recipe"
+    url = API_BASE_PATH + "/{device_id}/{kind:meal|leftover}/{item_id}/{action:cook|gone}"
+    name = "api:eink_calendar:kitchen_action"
+
+    async def post(self, request: web.Request, device_id: str, kind: str, item_id: str, action: str) -> web.Response:
+        coordinator = self.coordinator(request, device_id)
+        if (kind, action) == ("meal", "cook"):
+            if not coordinator.cook_planned(item_id):
+                return self.json_message("That recipe isn't here any more", HTTPStatus.NOT_FOUND)
+        elif (kind, action) == ("leftover", "gone"):
+            await coordinator.async_leftover_gone(item_id)
+        else:
+            raise web.HTTPNotFound
+        return self.json({"ok": True})
+
+
+async def _pair_key(hass: HomeAssistant) -> str:
+    """Made once and kept, so an app that has it can recognize this Home Assistant."""
+    data = hass.data.setdefault(DOMAIN, {})
+    if "pair" not in data:
+        store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.pair", private=True)
+        saved = await store.async_load()
+        if "pair" not in data:  # another request may have got here first
+            if not saved:
+                saved = {"key": secrets.token_hex(32)}
+                await store.async_save(saved)
+            data.setdefault("pair", saved["key"])
+    return data["pair"]
+
+
+class HelloView(HomeAssistantView):
+    """Proves to an app which Home Assistant this is, before the app sends its token."""
+
+    url = API_BASE_PATH + "/hello"
+    name = "api:eink_calendar:hello"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.Response:
+        nonce = request.query.get("nonce", "")
+        if not re.fullmatch(r"[0-9a-zA-Z-]{16,64}", nonce):
+            return self.json_message("Bad request", HTTPStatus.BAD_REQUEST)
+        key = await _pair_key(request.app[KEY_HASS])
+        return self.json({"proof": hmac.new(key.encode(), f"hello:{nonce}".encode(), hashlib.sha256).hexdigest()})
+
+
+class _AppView(HomeAssistantView):
+    """For apps signed in to Home Assistant."""
 
     def screens(self, request: web.Request) -> list[EinkCalendarCoordinator]:
         device = request.query.get("device")
@@ -221,8 +276,41 @@ class RecipeView(HomeAssistantView):
             if entry.state is ConfigEntryState.LOADED and device in (None, entry.data.get(CONF_DEVICE_ID))
         ]
 
+    async def answer(self, request: web.Request, screens: list[EinkCalendarCoordinator]) -> web.Response:
+        if not screens:
+            return self.json_message("No wall calendar is set up", HTTPStatus.NOT_FOUND)
+        names = [c.config_entry.title for c in screens]
+        return self.json({"screens": names, "pair": await _pair_key(request.app[KEY_HASS])})
+
+
+class KitchenView(_AppView):
+    """Receives the meal plan, what was cooked, and the shopping list."""
+
+    url = API_BASE_PATH + "/kitchen"
+    name = "api:eink_calendar:kitchen"
+
+    async def post(self, request: web.Request) -> web.Response:
+        screens = self.screens(request)
+        try:
+            payload = await request.json()
+            for coordinator in screens:
+                await coordinator.async_set_kitchen(payload)
+        except json.JSONDecodeError:
+            return self.json_message("Bad request", HTTPStatus.BAD_REQUEST)
+        except ValueError as err:
+            return self.json_message(str(err), HTTPStatus.BAD_REQUEST)
+        return await self.answer(request, screens)
+
+
+class RecipeView(_AppView):
+    """Receives a recipe."""
+
+    url = API_BASE_PATH + "/recipe"
+    name = "api:eink_calendar:recipe"
+
     async def get(self, request: web.Request) -> web.Response:
-        return self.json({"screens": [c.config_entry.title for c in self.screens(request)]})
+        screens = self.screens(request)
+        return await self.answer(request, screens) if screens else self.json({"screens": []})
 
     async def post(self, request: web.Request) -> web.Response:
         try:
@@ -232,11 +320,9 @@ class RecipeView(HomeAssistantView):
         except ValueError as err:
             return self.json_message(str(err), HTTPStatus.BAD_REQUEST)
         screens = self.screens(request)
-        if not screens:
-            return self.json_message("No wall calendar is set up", HTTPStatus.NOT_FOUND)
         for coordinator in screens:
             coordinator.recipe = recipe
-        return self.json({"screens": [c.config_entry.title for c in screens]})
+        return await self.answer(request, screens)
 
 
 class PageView(HomeAssistantView):
@@ -263,6 +349,9 @@ async def async_register_views(hass: HomeAssistant) -> None:
         PhotosView,
         PhotoView,
         RecipePageView,
+        KitchenActionView,
+        HelloView,
+        KitchenView,
         RecipeView,
         PageView,
     ):

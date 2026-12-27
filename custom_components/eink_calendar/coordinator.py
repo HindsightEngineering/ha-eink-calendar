@@ -40,6 +40,7 @@ from .const import (
     CONF_HEIGHT,
     CONF_IDLE_MINUTES,
     CONF_LATITUDE,
+    CONF_LEAVE_ON,
     CONF_LONGITUDE,
     CONF_PHOTO_FOLDER,
     CONF_PHOTO_SECONDS,
@@ -66,6 +67,7 @@ from .const import (
     WEATHER_RETRY_MINUTES,
     WEATHER_STALE_HOURS,
 )
+from .core.kitchen import Kitchen, parse_kitchen
 from .core.layout import grid_days, parse_ha_events
 from .core.model import CalEvent, DayForecast, RenderConfig, RenderData
 from .core.noaa import (
@@ -87,6 +89,8 @@ from .core.policy import (
 )
 from .core.recipe import KEEP_FOR, Recipe
 from .core.render import render_png
+from .core.tips import tips_for
+from .travel import TravelPlanner
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -118,6 +122,10 @@ def _parse_time(value: Any, fallback: str) -> time:
 
 def store_for(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
     return Store(hass, 1, f"{DOMAIN}.{entry_id}", private=True)
+
+
+def kitchen_store_for(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
+    return Store(hass, 1, f"{DOMAIN}.{entry_id}.kitchen", private=True)
 
 
 class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
@@ -159,6 +167,9 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
         self.photos: PhotoLibrary | None = None
         self._recipe: Recipe | None = None
         self._store = store_for(hass, entry.entry_id)
+        self.kitchen: Kitchen | None = None
+        self._kitchen_store = kitchen_store_for(hass, entry.entry_id)
+        self.travel = TravelPlanner(self) if self.opt_static(entry, CONF_LEAVE_ON) else None
         self._force_publish = False
         self._pull_everything = False
         self._lock = asyncio.Lock()
@@ -203,6 +214,12 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
     # ----- saved state: a restart must not blank or redraw the display -----
 
     async def async_load_saved(self) -> None:
+        if kitchen := await self._kitchen_store.async_load():
+            try:
+                received = datetime.fromisoformat(kitchen["received"]).astimezone(dt_util.get_default_time_zone())
+                self.kitchen = parse_kitchen(kitchen["raw"], received, kitchen.get("gone", []))
+            except (KeyError, TypeError, ValueError):
+                _LOGGER.warning("Ignoring unreadable meals and shopping list; Coriander will send them again")
         raw = await self._store.async_load()
         if not raw:
             return
@@ -268,6 +285,10 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
             await self.async_request_refresh()
 
         entry.async_on_unload(async_at_started(self.hass, _started))
+        if self.travel:
+            entry.async_on_unload(
+                async_track_time_interval(self.hass, self.travel.async_remind, timedelta(minutes=1))
+            )
         if self.opt(CONF_PHOTO_FOLDER):
             entry.async_create_background_task(self.hass, self._load_photos(), "eink_calendar photos")
 
@@ -334,6 +355,8 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
             )
             force, self._force_publish = self._force_publish, False
             await self._maybe_publish(data, cfg, now, force)
+        if self.travel:  # its own task: Waze can be slow, and the calendar shouldn't wait
+            self.config_entry.async_create_background_task(self.hass, self.travel.async_refresh(), "eink_calendar drive times")
 
     @property
     def current_forecast(self) -> dict[date, DayForecast]:
@@ -540,6 +563,31 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
     def recipe(self, recipe: Recipe | None) -> None:
         self._recipe = recipe
 
+    async def async_set_kitchen(self, payload: Any) -> None:
+        """Meals, leftovers and shopping from Coriander. Raises ValueError with a message for the app."""
+        if isinstance(payload, dict) and payload.get("off") is True:  # sharing was turned off in the app
+            self.kitchen = None
+            await self._kitchen_store.async_remove()
+            return
+        self.kitchen = parse_kitchen(payload, dt_util.now(), self.kitchen.gone if self.kitchen else ())
+        await self._kitchen_store.async_save(self.kitchen.saved())
+
+    async def async_leftover_gone(self, cooked_id: str) -> None:
+        if self.kitchen and any(c.id == cooked_id for c in self.kitchen.cooked):
+            self.kitchen.gone.add(cooked_id)
+            await self._kitchen_store.async_save(self.kitchen.saved())
+
+    def cook_planned(self, meal_id: str) -> bool:
+        """Open a planned meal's recipe from the screen, without the phone."""
+        recipe = self.kitchen.open_recipe(meal_id, dt_util.now()) if self.kitchen else None
+        if recipe:
+            self.recipe = recipe
+        return recipe is not None
+
+    def _event_dict(self, event: CalEvent) -> dict[str, Any]:
+        trip = self.travel.for_event(event) if self.travel else None
+        return event.as_dict() | ({"leave": trip.as_dict()} if trip else {})
+
     def _calendar_info(self) -> list[dict[str, Any]]:
         registry = er.async_get(self.hass)
         tags = self.opt(CONF_TAGS) or {}
@@ -579,12 +627,15 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
             "show_end": cfg.show_end_time,
             "unit": cfg.temp_unit,
             "calendars": self._calendar_info(),
-            "events": [e.as_dict() for e in events],
+            "events": [self._event_dict(e) for e in events],
             "forecast": [f.as_dict() for f in self.current_forecast.values()],
             "hours": self.hours,
             "alerts": self.alerts,
             "sun": self._sun(),
-            "recipe": self.recipe.as_dict() if self.recipe else None,
+            "recipe": self.recipe.as_dict() | {"tips": [t.as_dict() for t in tips_for(self.recipe, cfg.temp_unit)]}
+            if self.recipe
+            else None,
+            "kitchen": self.kitchen.as_dict(self.today) if self.kitchen else None,
             "problems": [s.name if (s := self.hass.states.get(c)) else c for c in self.problems],
             "all_failing": bool(self.problems) and len(self.problems) == len(self.calendar_ids),
             "photos": len(self.photos.files) if self.photos else 0,

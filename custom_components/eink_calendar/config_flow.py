@@ -31,6 +31,9 @@ from .const import (
     CONF_HEIGHT,
     CONF_IDLE_MINUTES,
     CONF_LATITUDE,
+    CONF_LEAVE_BUFFER,
+    CONF_LEAVE_NOTIFY,
+    CONF_LEAVE_ON,
     CONF_LONGITUDE,
     CONF_PHOTO_FOLDER,
     CONF_PHOTO_SECONDS,
@@ -59,6 +62,7 @@ INTEGERS = {
     CONF_WIDTH,
     CONF_HEIGHT,
     CONF_PHOTO_SECONDS,
+    CONF_LEAVE_BUFFER,
 }
 # Optional fields come back missing, not empty, when the user clears them.
 CLEARABLE = {CONF_WASTE_CALENDAR, CONF_TITLE, CONF_LATITUDE, CONF_LONGITUDE, CONF_PHOTO_FOLDER}
@@ -110,6 +114,11 @@ SECTIONS: dict[str, dict[str, Any]] = {
         CONF_PHOTO_SECONDS: _num(5, 600, unit="s"),
         CONF_IDLE_MINUTES: _num(0.5, 120, 0.5, "min"),
     },
+    "leave": {
+        CONF_LEAVE_ON: selector.BooleanSelector(),
+        CONF_LEAVE_BUFFER: _num(0, 60, unit="min"),
+        CONF_LEAVE_NOTIFY: None,  # the phones, filled in by _fields
+    },
     "eink": {
         CONF_WAKE_MINUTES: _num(5, 240, unit="min"),
         CONF_QUIET_START: selector.TimeSelector(),
@@ -125,6 +134,24 @@ SETUP_FIELDS = {
     CONF_ALLOW_ADD: SECTIONS["touchscreen"][CONF_ALLOW_ADD],
     CONF_PHOTO_FOLDER: SECTIONS["touchscreen"][CONF_PHOTO_FOLDER],
 }
+
+
+def _fields(hass: HomeAssistant, step: str, current: dict[str, Any]) -> dict[str, Any]:
+    fields = SECTIONS[step]
+    if CONF_LEAVE_NOTIFY not in fields:
+        return fields
+    # Phones with the Home Assistant app, and any other notifier that takes a plain message.
+    skip = {"notify", "send_message", "persistent_notification"}
+    found = sorted(set(hass.services.async_services_for_domain("notify")) - skip)
+    chosen = [n for n in current.get(CONF_LEAVE_NOTIFY) or [] if n not in found]
+    options = [
+        selector.SelectOptionDict(value=n, label=n.removeprefix("mobile_app_").replace("_", " ").title())
+        for n in [*found, *chosen]
+    ]
+    phones = selector.SelectSelector(
+        selector.SelectSelectorConfig(options=options, multiple=True, mode=selector.SelectSelectorMode.LIST)
+    )
+    return {**fields, CONF_LEAVE_NOTIFY: phones}
 
 
 def _schema(fields: dict[str, Any], current: dict[str, Any]) -> vol.Schema:
@@ -257,11 +284,12 @@ class EinkCalendarConfigFlow(ConfigFlow, domain=DOMAIN):
 class EinkCalendarOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(
-            step_id="init", menu_options=["links", "calendars", "tags", "layout", "touchscreen", "eink"]
+            step_id="init", menu_options=["links", "calendars", "tags", "layout", "touchscreen", "leave", "eink"]
         )
 
     async def _section(self, step: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
-        fields, current = SECTIONS[step], dict(self.config_entry.options)
+        current = dict(self.config_entry.options)
+        fields = _fields(self.hass, step, current)
         errors: dict[str, str] = {}
         if user_input is not None:
             values = _normalise(fields, user_input)
@@ -279,6 +307,9 @@ class EinkCalendarOptionsFlow(OptionsFlow):
 
     async def async_step_touchscreen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return await self._section("touchscreen", user_input)
+
+    async def async_step_leave(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self._section("leave", user_input)
 
     async def async_step_eink(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return await self._section("eink", user_input)

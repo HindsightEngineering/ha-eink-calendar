@@ -32,6 +32,10 @@ CONF_ALLOW_ADD = "allow_add"
 CONF_PHOTO_FOLDER = "photo_folder"
 CONF_PHOTO_SECONDS = "photo_seconds"
 CONF_IDLE_MINUTES = "idle_minutes"
+# leave-by reminders
+CONF_LEAVE_ON = "leave_on"
+CONF_LEAVE_BUFFER = "leave_buffer"
+CONF_LEAVE_NOTIFY = "leave_notify"
 
 DEFAULTS = {
     CONF_CALENDARS: [],
@@ -53,6 +57,9 @@ DEFAULTS = {
     CONF_PHOTO_FOLDER: "",
     CONF_PHOTO_SECONDS: 20,
     CONF_IDLE_MINUTES: 5,
+    CONF_LEAVE_ON: False,
+    CONF_LEAVE_BUFFER: 10,
+    CONF_LEAVE_NOTIFY: [],
 }
 
 WEATHER_REFRESH_MINUTES = 60  # NWS updates forecasts roughly hourly

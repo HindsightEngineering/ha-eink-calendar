@@ -7,7 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from .const import CONF_DEVICE_ID, CONF_TOKEN, DOMAIN, PAGE_PATH, PLATFORMS
-from .coordinator import EinkCalendarCoordinator, store_for
+from .coordinator import EinkCalendarCoordinator, kitchen_store_for, store_for
 from .views import async_register_views
 
 type EinkCalendarConfigEntry = ConfigEntry[EinkCalendarCoordinator]
@@ -52,6 +52,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: EinkCalendarConfigEntry
 
 async def async_remove_entry(hass: HomeAssistant, entry: EinkCalendarConfigEntry) -> None:
     await store_for(hass, entry.entry_id).async_remove()
+    await kitchen_store_for(hass, entry.entry_id).async_remove()
 
 
 async def _async_reload(hass: HomeAssistant, entry: EinkCalendarConfigEntry) -> None:

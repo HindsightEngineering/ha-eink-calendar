@@ -85,3 +85,12 @@ the `ephem` library. Not tested: the live NOAA service, or Safari on a real iPad
 Checked in Chrome against the same Home Assistant setup, with "Street Sweeping" on an ordinary calendar: the broom and the dashboard
 card at iPad, portrait, monitor and phone sizes, and a day with trash, recycling and sweeping together on the page and on the
 e-paper picture. Dates with several icons used to push the rain chance into the next day; now it is left out when there is no room.
+
+## 0.7.0, December 27, 2026: meals, leftovers, shopping, leave-by, timers, tips, dashboard switches
+
+Checked in Chrome against the same Home Assistant setup: meals and shopping sent the way Coriander sends them; leftovers marked gone,
+across a restart and a resend; the leave-by reminder; timers through pause, reload and ringing; tips on recipes opened from the meal
+plan. All 1,024 combinations of dashboard panels were laid out at three sizes, and two of them again with a reminder and timers
+showing, with no overlaps, holes or cut-off text. Home Assistant installed the Waze library by itself. Waze's own service couldn't be
+reached from the test setup, so drive times were checked against a stand-in that answers in its format, and with Waze unreachable the
+calendar keeps working without them. Not tested: live Waze, Safari on a real iPad, or Coriander on a real phone.

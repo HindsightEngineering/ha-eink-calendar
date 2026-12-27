@@ -46,6 +46,7 @@
           "tags": "Calendar tags",
           "layout": "Layout and weather",
           "touchscreen": "Touchscreen and photos",
+          "leave": "Leave-by reminders",
           "eink": "E-paper display and quiet hours"
         }
       },
@@ -98,6 +99,19 @@
         "data_description": {
           "allow_add": "Anyone who can touch the screen can then add events to calendars you can edit.",
           "photo_folder": "For a NAS folder, first add it under Settings > System > Storage with usage Media. It then appears as /media/NAME."
+        }
+      },
+      "leave": {
+        "title": "Leave-by reminders",
+        "description": "For events with a street address and a start time, the screens show when to leave home, using live traffic. This sends your home location and the event's address to Waze.",
+        "data": {
+          "leave_on": "Show when to leave",
+          "leave_buffer": "Extra minutes to get out the door",
+          "leave_notify": "Also send a notification to"
+        },
+        "data_description": {
+          "leave_buffer": "Added to the drive time.",
+          "leave_notify": "Sent 15 minutes before it's time to go. Phones appear here once they have the Home Assistant app."
         }
       },
       "eink": {

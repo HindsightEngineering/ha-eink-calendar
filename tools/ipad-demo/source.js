@@ -57,14 +57,23 @@ function sampleEvents(from){
   const A=(n,len,summary,c,x={})=>out.push({summary,start:plus(from,n),end:plus(from,n+len),all_day:true,first:plus(from,n),last:plus(from,n+len-1),bar:true,tag:(c||' ')[0].toUpperCase().trim(),calendars:c?[c]:[],bin:null,location:'',description:'',...x});
   for(let w=0;w<WEEKS;w++){const b=w*7;T(b+1,18,30,60,'Yoga','alex');T(b+2,16,0,45,'Piano lesson','sam');T(b+2,18,0,90,'Hockey practice','sam',{location:'Ice rink, side door'});A(b+3,1,'Trash','',{bin:'trash',bar:true});if(!(w%2))A(b+3,1,'Recycling','',{bin:'recycle'});T(b+5,18,30,60,'Pizza night','family')}
   for(const n of[2,16,30])T(n,8,0,240,'Street sweeping',' ',{bin:'sweep',calendars:[],tag:''});
-  T(0,10,0,90,'Farmers market','family');T(3,9,0,60,'Oil change','alex');T(6,9,0,75,'Soccer game','sam');T(6,18,30,150,'Dinner with friends','family');A(9,4,'Family trip','family');T(15,13,0,45,'Haircut','alex');T(17,15,30,30,'Parent-teacher conference','family');T(24,9,0,120,'Furnace service','alex');A(29,1,'No school','family');
+  T(0,10,0,90,'Farmers market','family');for(let n=0;n<7;n++)if(n===new Date().getDay()||n===new Date().getDay()+1)T(n,17,30,45,'Swim lesson','sam',{location:'Aquatic Center, 200 Saxony Rd, Encinitas, CA 92024'});T(3,9,0,60,'Oil change','alex');T(6,9,0,75,'Soccer game','sam');T(6,18,30,150,'Dinner with friends','family');A(9,4,'Family trip','family');T(15,13,0,45,'Haircut','alex');T(17,15,30,30,'Parent-teacher conference','family');T(24,9,0,120,'Furnace service','alex');A(29,1,'No school','family');
   return out;
 }
+/* what Coriander would send */
+let gone=new Set();
+function sampleKitchen(today){
+  const at=(n,h)=>{const a=day(plus(today,n));a.setHours(h,0);return a.toISOString()},meal=(n,title,h=18)=>({id:'m'+n+h,day:plus(today,n),at:at(n,h),title,open:true}),left=(n,title)=>({id:'c'+n,title,made:plus(today,-n),by:plus(today,4-n)});
+  return{meals:[meal(0,'Weeknight Turkey Chili'),meal(1,'Sheet-Pan Salmon'),meal(2,'Breakfast Burritos',8),meal(2,'Pesto Pasta'),meal(4,'Tacos')],leftovers:[left(4,'Chicken Soup'),left(1,'Baked Ziti')].filter(c=>!gone.has(c.id)),received:new Date().toISOString(),
+    shopping:[['Milk'],['Eggs'],['2 onions','Weeknight Turkey Chili'],['1 lb salmon','Sheet-Pan Salmon'],['Lemons','Sheet-Pan Salmon'],['Tortillas','Tacos'],['Basil','Pesto Pasta'],['Greek yogurt'],['Bananas'],['Paper towels'],['Coffee'],['Shredded cheese','Tacos']].map(([name,recipe=''])=>({name,recipe}))};
+}
+/* drive times, for events with an address */
+const withLeave=e=>{const start=+new Date(e.start),min=/Saxony/.test(e.location)?22:0;if(!min||e.all_day||start<Date.now()||start>Date.now()+864e5)return e;return{...e,leave:{at:new Date(Math.floor((start-(min+10)*6e4)/3e5)*3e5).toISOString(),minutes:min}}};
 async function build(start){
   const today=iso(new Date()),base=day(start||today);base.setDate(base.getDate()-base.getDay());const from=iso(base),to=plus(from,WEEKS*7);
-  const d={name:'Demo',title:'',today,start:from,weeks:WEEKS,show_end:false,unit:'F',problems:[],photos:pictures.length||3,photo_error:'',photo_seconds:8,idle_minutes:5,quiet:null,battery:null,forecast:sampleWeather(today),hours:sampleHours(today),sun:sampleSun(today),alerts:[],recipe:cook};
+  const d={name:'Demo',title:'',today,start:from,weeks:WEEKS,show_end:false,unit:'F',problems:[],photos:pictures.length||3,photo_error:'',photo_seconds:8,idle_minutes:5,quiet:null,battery:null,forecast:sampleWeather(today),hours:sampleHours(today),sun:sampleSun(today),alerts:[],recipe:cook,kitchen:sampleKitchen(today)};
   await ready;
-  if(!mcp){Object.assign(d,{calendars:[['family','Family'],['alex','Alex'],['sam','Sam']].map(([id,name],i)=>({id,name,tag:name[0],color:PALETTE[i],can_add:true})),events:merge([[...sampleEvents(from),...added]]),note:'Sample events and weather'})}
+  if(!mcp){Object.assign(d,{calendars:[['family','Family'],['alex','Alex'],['sam','Sam']].map(([id,name],i)=>({id,name,tag:name[0],color:PALETTE[i],can_add:true})),events:merge([[...sampleEvents(from),...added]]).map(withLeave),note:'Sample events and weather'})}
   else{
     const chosen=saved.get('chosen',[]),list=(await calendars()).filter(c=>saved.get('chosen',chosen).includes(c.id));
     const got=await Promise.all(list.map(c=>eventsOf(c,from,to).then(r=>(cache[c.id]=r,r)).catch(e=>{d.problems.push(c.name);if(!cache[c.id])cache[c.id]={role:'',events:[]};last=e;return cache[c.id]})));
@@ -76,7 +85,8 @@ async function build(start){
 let cook=null,last=null,added=[],pictures=[],turn=0,panelData=null;
 const RECIPE=id=>({id:'r'+id,title:'Weeknight Turkey Chili',note:'Double batch',text:'',pages:0,
   ingredients:['2 tablespoons olive oil','2 onions, chopped','4 cloves garlic, minced','2 pounds ground turkey','3 tablespoons chili powder','2 teaspoons cumin','2 (28 oz) cans crushed tomatoes','4 (15 oz) cans beans, drained','2 cups chicken broth','Salt, to taste'],
-  steps:['Warm the oil in a large pot over medium heat. Cook the onions until soft, about 6 minutes, then stir in the garlic for 1 minute.','Add the turkey. Break it up with a spoon and cook until no pink is left, about 8 minutes.','Stir in the chili powder and cumin and cook for 1 minute.','Add the tomatoes, beans and broth. Bring to a boil, then lower the heat and simmer for 30 minutes, stirring now and then.','Taste, add salt, and serve with your favorite toppings.']});
+  steps:['Warm the oil in a large pot over medium heat. Cook the onions until soft, about 6 minutes, then stir in the garlic for 1 minute.','Add the turkey. Break it up with a spoon and cook until no pink is left, about 8 minutes.','Stir in the chili powder and cumin and cook for 1 minute.','Add the tomatoes, beans and broth. Bring to a boil, then lower the heat and simmer for 30 minutes, stirring now and then.','Taste, add salt, and serve with your favorite toppings.'],
+  tips:[{kind:'temp',title:'Turkey',temp:'165°F',text:'Check the thickest part, away from the bone. Don’t rinse it raw: that spreads germs.'},{kind:'safety',title:'Leftovers',temp:'',text:'In the fridge within 2 hours. Eat within 4 days, reheated to 165°F.'},{kind:'cook',title:'Watch the garlic',temp:'',text:'It burns quickly and turns bitter. Thirty seconds to a minute is plenty.'}]});
 /* sample pictures, drawn here, until the person picks their own */
 function scene(n){
   const S=[['#263c6e','#f7b078',['#786082','#52426a','#2c2848','#141428']],['#78bee1','#ecf4f0',['#96bebe','#60968c','#366c5c','#183e34']],['#facd96','#fcecd2',['#dea078','#ba6c54','#82423c','#4a2428']]][n%3],c=document.createElement('canvas'),w=c.width=1600,h=c.height=1067,x=c.getContext('2d');
@@ -96,6 +106,8 @@ window.calendarSource={
   photo:async id=>{const i=+id.slice(1),f=pictures[i];return{url:URL.createObjectURL(f||await scene(i)),taken:f?iso(new Date(f.lastModified)):''}},
   recipePage:async()=>URL.createObjectURL(await scene(1)),
   async recipeDone(){cook=null},
+  async cookMeal(){cook=RECIPE(Date.now())},
+  async leftoverGone(id){gone.add(id)},
   async wake(kind,shown){panelData=await build(null);return{hash:panelData.version,redraw:panelData.version!==shown,sleep_s:1800}},
   panel(){
     const{el,weeksOf,icon}=app,d=panelData,f=d.forecast[0];
@@ -109,7 +121,7 @@ window.calendarSource={
       const dlg=document.getElementById('dlg'),chosen=new Set(saved.get('chosen',[])),row=(t,fn)=>el('button',{onclick:()=>{dlg.close();fn()}},t);
       dlg.replaceChildren(el('div',{class:'sheet'},el('h2',{},'Demo options'),
         el('span',{class:'fine'},mcp?'Showing your own Google calendars. New events show here within 30 seconds. The weather is a sample; the real NOAA forecast needs Home Assistant.':'Showing sample events. '+(why||'To see your own, open this page signed in to Claude with Google Calendar connected.')),
-        el('div',{class:'row'},row('Photo screensaver',a.screensaver),row('Use my photos',()=>pick.click()),row('Send a sample recipe',()=>{cook=RECIPE(Date.now());a.load()})),
+        el('div',{class:'row'},row('Photo screensaver',a.screensaver),row('Use my photos',()=>pick.click()),row('Send a sample recipe',()=>{cook=RECIPE(Date.now());a.load()}),row('Try a leave-by reminder',()=>{const d=new Date(Date.now()+42*6e4),e=new Date(+d+36e5);added.push({summary:'Dentist',start:d.toISOString(),end:e.toISOString(),all_day:false,first:iso(d),last:iso(e),bar:false,tag:'F',calendars:['family'],bin:null,location:'200 Saxony Rd, Encinitas, CA 92024',description:''});a.load()}),row('Finish a timer now',()=>a.startClock('egg',3000))),
         ...(mcp&&all?[el('b',{},'Calendars to show'),...all.map(c=>{const box=el('input',{type:'checkbox',checked:chosen.has(c.id)});box.addEventListener('change',()=>{box.checked?chosen.add(c.id):chosen.delete(c.id);saved.set('chosen',[...chosen])});return el('label',{class:'check'},box,c.name)})]:[]),
         el('div',{class:'row'},el('button',{class:'main',onclick:()=>{dlg.close();a.load()}},'Done'))));
       dlg.showModal();
