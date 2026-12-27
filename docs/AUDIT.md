@@ -102,4 +102,5 @@ what the highlight lands on, and take the pictures: paging past each edge, retur
 settings, a leave-by reminder put away with one click, and the slideshow waking without also clicking something. The connection was
 checked against answers recorded from a real Home Assistant with made-up calendars, over plain http at a local and a home-network
 address, with a wrong token, and with nothing answering. Typing the link in and finding it again after a restart work too. Holiday
-dates and moon phases match known ones. Not tested: a real Apple TV, pasting from an iPhone, sleep and screen burn-in on a real TV.
+dates and moon phases match known ones. Not tested: a real Apple TV, pasting from an iPhone, sleep and screen burn-in on a real TV. The paging check was reworked at the end because the
+test tool lost track of the highlight; its last version hasn't run yet, as GitHub had no Mac free.
