@@ -191,13 +191,13 @@ import UIKit
     }
 }
 
+private let testLinks = (ProcessInfo.processInfo.environment["CALENDAR_LINKS"] ?? "").split(separator: ",").map(String.init)
+
 /// Against TestServer/server.py, at the addresses the workflow passes in: this
 /// computer's own, and its address on the network, because Apple's rules for
 /// plain http differ between the two.
-@Suite(.enabled(if: !ConnectionTests.links.isEmpty)) struct ConnectionTests {
-    static let links = (ProcessInfo.processInfo.environment["CALENDAR_LINKS"] ?? "").split(separator: ",").map(String.init)
-
-    @Test(arguments: links) func reads(_ text: String) async throws {
+@Suite(.enabled(if: !testLinks.isEmpty)) struct ConnectionTests {
+    @Test(arguments: testLinks) func reads(_ text: String) async throws {
         let source = HomeAssistantSource(link: try CalendarLink(text))
         let page = try await source.page(start: Day("2026-12-27"))
         #expect(page.name == "Kitchen Calendar")
@@ -215,15 +215,15 @@ import UIKit
     }
 
     @Test func saysWhatWentWrong() async throws {
-        let wrong = Self.links[0].replacingOccurrences(of: "test-token", with: "old-token")
+        let wrong = testLinks[0].replacingOccurrences(of: "test-token", with: "old-token")
         await #expect(throws: SourceError.refused) { try await HomeAssistantSource(link: CalendarLink(wrong)).page(start: nil) }
-        await #expect(throws: SourceError.noRecipe) { try await HomeAssistantSource(link: CalendarLink(Self.links[0])).recipe(meal: "none") }
+        await #expect(throws: SourceError.noRecipe) { try await HomeAssistantSource(link: CalendarLink(testLinks[0])).recipe(meal: "none") }
         let nobody = try CalendarLink("http://127.0.0.1:9/eink_calendar/k?token=x")
         await #expect(throws: SourceError.unreachable) { try await HomeAssistantSource(link: nobody).page(start: nil) }
     }
 
     @Test func keepsTheLink() throws {
-        let link = try CalendarLink(Self.links[0])
+        let link = try CalendarLink(testLinks[0])
         #expect(LinkStore.save(link))
         #expect(LinkStore.load() == link)
         LinkStore.remove()
