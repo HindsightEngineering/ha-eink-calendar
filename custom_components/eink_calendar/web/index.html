@@ -49,7 +49,8 @@ h1{font:var(--head);margin:0;letter-spacing:-.01em}
 .now{display:flex;align-items:center;gap:calc(var(--u)*.7);font-weight:var(--wb);font-size:calc(var(--u)*1.9)}
 .now svg{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8)}
 .now small{font-weight:var(--w);font-size:calc(var(--u)*1.15);color:var(--dim);overflow:hidden;text-overflow:ellipsis}
-#clock{margin-left:auto;font-weight:var(--wb);font-size:calc(var(--u)*2.6);font-variant-numeric:tabular-nums}
+#boards{margin-left:auto;font-size:calc(var(--u)*1.24)}
+#clock{font-weight:var(--wb);font-size:calc(var(--u)*2.6);font-variant-numeric:tabular-nums}
 nav{display:flex;align-items:center;gap:calc(var(--u)*.6);flex-wrap:wrap}
 nav .icon{padding:0;width:44px;display:grid;place-items:center}
 nav .icon svg{width:20px;height:20px}
@@ -64,7 +65,7 @@ nav .icon svg{width:20px;height:20px}
 nav .end{margin-left:auto;display:flex;align-items:center;gap:calc(var(--u)*.6)}
 #status{color:var(--dim)}
 #status.bad{color:var(--warn);font-weight:600}
-#grid{flex:1;min-height:0;display:flex;flex-direction:column}
+#grid{touch-action:none;overscroll-behavior:none;flex:1;min-height:0;display:flex;flex-direction:column}
 .dow{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;text-align:center;font-weight:var(--wb);padding-bottom:calc(var(--u)*.4)}
 .week{flex:1 1 0;min-height:0;display:grid;grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(var(--lanes),auto) 1fr;position:relative;border-top:var(--rule) solid var(--line)}
 .week:last-child{border-bottom:var(--rule) solid var(--line)}
@@ -95,16 +96,16 @@ nav .end{margin-left:auto;display:flex;align-items:center;gap:calc(var(--u)*.6)}
 .past{color:var(--past)}.past .ev{background:var(--soft)}.past .ev::before{opacity:.45}.bar.past{background:var(--p);color:var(--past)}
 .off{color:var(--past)}
 
-/* ---- 3 to 7 days: one row, bigger type, a card for each event ---- */
+/* ---- 3 or 7 days: one row, bigger type, a card for each event ---- */
 #grid.big{font-size:calc(var(--u)*1.24)}
-#grid.d3{--u:calc(var(--u0)*1.5)}#grid.d4{--u:calc(var(--u0)*1.35)}#grid.d5{--u:calc(var(--u0)*1.22)}#grid.d7{--u:calc(var(--u0)*1.06)}
+#grid.d3{--u:calc(var(--u0)*1.5)}#grid.d7{--u:calc(var(--u0)*1.06)}
 .big .ev{display:block;padding:calc(var(--u)*.4) calc(var(--u)*.6) calc(var(--u)*.45) calc(var(--u)*1);margin-bottom:calc(var(--u)*.5)}
 .big .ev b{display:block;font-size:.92em}
 .big .ev span:not(.chip){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .big .ev small{display:block;font-size:.88em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .big .tight .ev{padding-block:calc(var(--u)*.1);margin-bottom:calc(var(--u)*.22)}.big .tight .ev span:not(.chip){-webkit-line-clamp:1}.big .tight .ev small{display:none}
 .big .list{padding-top:calc(var(--u)*.3)}
-@media (orientation:portrait) and (min-width:761px){:is(.d3,.d4) .wx small{display:inline}.d7 .today-n em,#grid:not(.big) .today-n em{display:none}.d7 .top{gap:calc(var(--u)*.2);padding-inline:calc(var(--u)*.4)}}
+@media (orientation:portrait) and (min-width:761px){.d3 .wx small{display:inline}.d7 .today-n em,#grid:not(.big) .today-n em{display:none}.d7 .top{gap:calc(var(--u)*.2);padding-inline:calc(var(--u)*.4)}}
 
 /* ---- holiday pictures ---- */
 svg.hol{stroke:none;overflow:visible}.hol .edge{stroke:#b9c4d2;stroke-width:1.2}
@@ -114,25 +115,81 @@ h1 .hol{width:1.35em;height:1.35em;vertical-align:-.22em;margin:-.3em 0 -.2em .3
 .corner .hol{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4)}
 .holiday{display:flex;align-items:center;gap:calc(var(--u)*.7);padding:calc(var(--u)*.2) calc(var(--u)*.3) calc(var(--u)*.6);font-weight:var(--wb);line-height:1.15}
 .holiday .hol{width:calc(var(--u)*5);height:calc(var(--u)*5)}
-:is(.d5,.d7) .holiday{flex-direction:column;text-align:center;gap:calc(var(--u)*.3)}
+.d7 .holiday{flex-direction:column;text-align:center;gap:calc(var(--u)*.3)}
 .sheet .holiday{padding:0;gap:14px}.sheet .holiday .hol{width:64px;height:64px}.sheet .holiday label{margin-left:auto;font-weight:var(--w)}
 .day .holiday .hol{width:44px;height:44px}
 
 /* ---- weather and bin colours ---- */
 .i-sun,.i-partly path:first-child,.i-thunder path:last-child{color:#f0a000;stroke:#f0a000}
 .i-sun circle{fill:#ffd95a}
-.i-partly,.i-cloudy,.i-rain,.i-thunder,.i-snow,.i-fog,.i-wind{color:#7189a6}
+.i-moon path,.i-mooncloud path:first-child{color:#8f83d8;stroke:#8f83d8;fill:#e4defb}.i-mooncloud path:last-child{fill:#e9f0f8}
+.i-mooncloud,.i-partly,.i-cloudy,.i-rain,.i-thunder,.i-snow,.i-fog,.i-wind{color:#7189a6}
 .i-partly path:last-child,.i-cloudy path,.i-rain path:first-child,.i-thunder path:first-child,.i-snow path:first-child{fill:#e9f0f8}
 .i-rain path:last-child{stroke:#1688ee}.i-snow path:last-child{stroke:#35b5e8}
 .i-recycle,.i-green{color:#169a45}.i-trash{color:#59626d}
 .past svg{opacity:.55}
+
+/* ---- dashboard: each panel has its own pale colour ---- */
+#alerts{display:flex;gap:8px;flex-wrap:wrap}
+#alerts button{background:#ffe1dc;border-radius:12px;display:flex;align-items:center;gap:10px;text-align:left}
+#alerts svg{width:22px;height:22px;color:var(--warn)}
+#dash{flex:1;min-height:0;display:grid;gap:calc(var(--u)*1);grid-template:minmax(0,1.75fr) minmax(0,1fr)/repeat(3,minmax(0,1fr)) minmax(0,1.45fr);grid-template-areas:"wx wx wx up" "count sky side up"}
+#dash.photos{grid-template-areas:"wx wx wx up" "count sky side photo"}
+#dash>*{border-radius:calc(var(--u)*1.5);padding:calc(var(--u)*1.1) calc(var(--u)*1.3);overflow:hidden;display:flex;flex-direction:column;gap:calc(var(--u)*.6)}
+#dash h2{font:var(--head);font-size:calc(var(--u)*1.65);margin:0}
+#dash button.link{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%}
+#dash button.link:focus-visible{outline:3px solid #2c5aa0;outline-offset:-3px;border-radius:calc(var(--u)*.5)}
+.d-wx{grid-area:wx;background:#eaf4ff}.d-up{grid-area:up;padding-inline:calc(var(--u)*.3)!important}.d-count{grid-area:count;background:#ffeef4}.d-sky{grid-area:sky;background:#f0ecff}.d-side{grid-area:side;padding:0!important;border-radius:0!important;gap:calc(var(--u)*1)!important}
+.d-side>*{border-radius:calc(var(--u)*1.5);padding:calc(var(--u)*1.1) calc(var(--u)*1.3);display:flex;flex-direction:column;gap:calc(var(--u)*.4)}
+.d-bins{background:#e6f8ea}.d-ask{background:#fff0e0;flex:1;min-height:0;overflow:hidden}.d-ask p{margin:0;font-size:calc(var(--u)*1.45);line-height:1.25;font-weight:var(--wb)}
+.d-photo{grid-area:photo;padding:0!important;background:#eef1f4;position:relative;min-height:calc(var(--u)*16)}.d-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mono .d-photo img{filter:grayscale(1)}
+.wdays{display:flex;gap:calc(var(--u)*1.4)}
+.wdays>div{flex:1 1 0;display:grid;grid-template-columns:auto 1fr;column-gap:calc(var(--u)*.7);align-items:center;line-height:1.15}
+.wdays svg{width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);grid-row:1/3}
+.wdays span{color:var(--dim)}.wdays b{font-size:calc(var(--u)*1.95);font-weight:var(--wb);white-space:nowrap}.wdays b small{font-size:.62em;color:var(--dim);font-weight:700}
+.wdays small.t{grid-column:1/3;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:calc(var(--u)*.2)}
+#chart{flex:1;min-height:calc(var(--u)*9);position:relative}#chart svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;overflow:visible}
+#chart text{font:700 calc(var(--u)*1.12) var(--face);fill:var(--ink)}#chart .deg,#chart .wet{paint-order:stroke;stroke:#eaf4ff;stroke-width:4px;stroke-linejoin:round}#chart .dim{font-weight:var(--w);fill:var(--dim)}#chart .wet{fill:#0b66c3}
+#chart svg svg{position:static;width:auto;height:auto;stroke:currentColor}
+.tips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.2) calc(var(--u)*2)}.tips b{font-weight:var(--wb)}
+.up{overflow:hidden;flex:1;min-height:0}.up h3{font:var(--wb) calc(var(--u)*1.2)/1.2 var(--face);color:var(--dim);margin:calc(var(--u)*.7) 0 calc(var(--u)*.35)}.up h3:first-child{margin-top:0}
+.up .ev{display:block;padding:calc(var(--u)*.4) calc(var(--u)*.7) calc(var(--u)*.45) calc(var(--u)*1.1);margin-bottom:calc(var(--u)*.45)}
+.up .ev span:not(.chip){display:block;font-size:1.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.up .ev small{color:var(--dim);font-size:.9em}
+.rows{display:flex;flex-direction:column;gap:calc(var(--u)*.55);overflow:hidden;flex:1;min-height:0}
+.rows>div{display:grid;grid-template-columns:calc(var(--u)*4.4) 1fr calc(var(--u)*2.8);gap:calc(var(--u)*.7);align-items:center;line-height:1.15;flex:none}
+.rows .n{text-align:center;line-height:1}.rows .n b{display:block;font-size:calc(var(--u)*2.3);font-weight:var(--wb)}.rows .n small{color:var(--dim)}
+.rows .hol{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8)}.rows i{width:calc(var(--u)*1.2);height:calc(var(--u)*1.2);border-radius:50%;background:var(--c);justify-self:center}
+.rows .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.d-sky .pair{display:flex;gap:calc(var(--u)*1.2);align-items:center;line-height:1.3}.d-sky .pair svg{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6)}.d-sky b{font-weight:var(--wb)}
+svg.moon{stroke:none}.moon .dark{fill:#4b4580}.moon .lit{fill:#ffe7a3}.d-sky span{color:var(--dim)}
+.d-bins .bin{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2)}.d-bins div{display:flex;align-items:center;gap:calc(var(--u)*.6)}
+@media (orientation:portrait) and (min-width:761px){.d-up{height:0;min-height:100%}#dash,#dash.photos{grid-template:minmax(0,1fr) auto auto auto/minmax(0,1.15fr) minmax(0,1fr)}#dash{grid-template-areas:"wx wx" "up count" "up sky" "up side"}#dash.photos{grid-template-rows:minmax(0,1.1fr) auto auto auto minmax(0,1fr);grid-template-areas:"wx wx" "up count" "up sky" "up side" "photo photo"}}
+@media (max-width:760px){#dash,#dash.photos{display:flex;flex-direction:column;overflow-y:auto;touch-action:pan-y;gap:12px}#dash>*{flex:none}#dash .d-up{order:1}#dash>:not(.d-wx,.d-up){order:2}.d-photo{height:56vw}#chart{flex:none;height:190px}.wdays{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wdays b{font-size:21px}.d-up .up{overflow:visible}.rows{overflow:visible}}
+
+/* ---- a recipe sent from another app: big enough to read from the stove ---- */
+#cook{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.1)}
+.c-head{display:flex;align-items:center;gap:calc(var(--u)*1)}.c-head h2{font:var(--head);font-size:calc(var(--u)*2.7);margin:0;flex:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.c-head small{margin-left:calc(var(--u)*.8);color:var(--dim);font-size:calc(var(--u)*1.3)}
+.c-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:calc(var(--u)*1.4)}.c-body.one{grid-template-columns:minmax(0,1fr)}
+.c-body>*{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;border-radius:calc(var(--u)*1.5);padding:calc(var(--u)*1.2) calc(var(--u)*1.4)}
+.c-body h3{font:var(--head);font-size:calc(var(--u)*1.75);margin:0 0 calc(var(--u)*.6)}
+.c-ing{background:#e6f8ea}.c-steps{background:#fff6e8}.c-text{background:#fff6e8;white-space:pre-wrap;font-size:calc(var(--u)*1.75);line-height:1.4}
+#cook button.line{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;gap:calc(var(--u)*.9);padding:calc(var(--u)*.55) 0;line-height:1.3}
+#cook button.line:focus-visible{outline:3px solid #2c5aa0;border-radius:8px}
+#cook .c-ing .line{font-size:calc(var(--u)*1.75)}#cook .c-steps .line{font-size:calc(var(--u)*2.15);padding:calc(var(--u)*.85) 0}
+.c-ing .line::before{content:"";flex:none;width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);margin-top:.12em;border:calc(var(--u)*.22) solid #169a45;border-radius:50%}.c-ing .line[aria-pressed=true]::before{background:#169a45}
+.c-steps .line b{flex:none;width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:.85em;font-weight:var(--wb)}
+#cook .line[aria-pressed=true]{color:var(--past)}#cook .c-ing .line[aria-pressed=true]{text-decoration:line-through}.c-steps .line[aria-pressed=true] b{background:var(--line)}
+.c-pages{display:flex;flex-direction:column;gap:14px;align-items:center;background:var(--soft)}.c-pages img{max-width:100%;border-radius:8px;display:block}
+@media (orientation:portrait) and (min-width:761px){.c-body:not(.one){grid-template:minmax(0,auto) minmax(0,1fr)/minmax(0,1fr)}.c-ing{max-height:38vh}}
+@media (max-width:760px){#cook .c-steps .line{font-size:20px}#cook .c-ing .line{font-size:18px}#cook{overflow-y:auto;touch-action:pan-y}.c-head{flex-wrap:wrap}.c-head h2{flex-basis:100%;font-size:26px}.c-body{display:flex;flex-direction:column;flex:none}.c-body>*{overflow:visible}}
 
 /* ---- phones: a plain list of days ---- */
 #agenda{flex:1;overflow-y:auto;touch-action:pan-y}
 .day{border-top:var(--rule) solid var(--line);padding:10px 0;display:block;width:100%;text-align:left;background:none;border-radius:0;font-weight:400}
 .day .top{padding:0 0 6px;height:auto}
 .day .bar{margin:0 0 5px;padding:3px 10px}.day .ev{margin-bottom:5px;padding:3px 10px 3px 14px}.day .more{font-weight:var(--wb)}
-@media (max-width:760px){header{flex-wrap:wrap;gap:4px 14px}h1{font-size:27px}#clock{font-size:20px}.now{font-size:19px}#status{margin-left:0;flex:1 1 80px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){header{flex-wrap:wrap;gap:4px 14px}#boards{order:9;width:100%;margin:4px 0 0}#boards button{flex:1}#clock{margin-left:auto}h1{font-size:27px}#clock{font-size:20px}.now{font-size:19px}#status{margin-left:0;flex:1 1 80px;overflow:hidden;text-overflow:ellipsis}
   #cals{order:9;display:flex!important;gap:8px;width:100%;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.cal{flex:none}nav{gap:8px}nav .end{display:contents}.seg{order:1}.seg button{padding:0 12px;font-size:17px}#sync{order:2}#status{order:3}
   .day .today-n b{margin-left:0}}
 
@@ -182,6 +239,12 @@ body.mono{font:400 calc(var(--u)*1.2)/1.28 var(--face)}
 :is(.mono,.ink) svg.hol *{fill:#fff!important;stroke:#000!important;stroke-width:1.3px;vector-effect:non-scaling-stroke}
 :is(.mono,.ink) svg.hol .l{fill:none!important}:is(.mono,.ink) svg.hol .k{fill:#000!important}:is(.mono,.ink) svg.hol .x{display:none}
 .mono .big .ev{border:2px solid #000;padding:calc(var(--u)*.35) calc(var(--u)*.55)}.mono .big .past .ev{border-color:#999}
+.mono #dash>:not(.d-side,.d-up),.mono .d-side>*,.mono #alerts button{background:#fff;border:2px solid #000}
+.mono .c-body>*{background:#fff;border:2px solid #000}.mono .c-ing .line::before{border-color:#000}.mono .c-ing .line[aria-pressed=true]::before{background:#000}
+.mono .c-steps .line b{color:#fff}.mono .c-steps .line[aria-pressed=true] b{background:#999}.mono .c-pages img{filter:grayscale(1)}
+.mono .up .ev{border:2px solid #000;padding:calc(var(--u)*.35) calc(var(--u)*.6)}.mono .rows i{background:#000}
+.mono svg.moon .dark{fill:#000!important}.mono svg.moon .lit{fill:#fff!important}
+.mono #chart *{color:#000!important}.mono #chart text{fill:#000!important;stroke:none!important}.mono #chart :is(.deg,.wet){stroke:#fff!important}.mono #chart .temp{stroke:#000!important}.mono #chart .rain{fill:#bbb!important;stroke:none!important}.mono #chart .night{fill:#ededed!important;stroke:none!important}.mono #chart .grid{stroke:#aaa!important}.mono #chart .dot{fill:#000!important}
 .mono .item{border-left-color:#000;background:none;border-radius:0}
 .chip{display:inline-block;background:#000;color:#fff;border-radius:calc(var(--u)*.25);padding:0 calc(var(--u)*.35);font-weight:700;font-size:.8em;line-height:1.4;margin-right:calc(var(--u)*.35)}
 .cal .chip{margin:0;font-size:14px;border-radius:4px;padding:0 5px}
@@ -205,10 +268,11 @@ body.mono{font:400 calc(var(--u)*1.2)/1.28 var(--face)}
 </head>
 <body>
 <main id="app" hidden>
-  <header><h1 id="date"></h1><div class="now" id="now"></div><div id="clock"></div></header>
-  <nav>
-    <button class="icon" id="prev" aria-label="Earlier"></button><button id="home">Today</button><button class="icon" id="next" aria-label="Later"></button>
-    <div class="seg" id="days" role="group" aria-label="Days to show"></div>
+  <header><h1 id="date"></h1><div class="now" id="now"></div>
+    <div class="seg" id="boards" role="group" aria-label="Screen"><button id="tocal">Calendar</button><button id="todash">Dashboard</button><button id="tocook" hidden>Recipe</button></div><div id="clock"></div></header>
+  <nav id="tools">
+    <span id="moves" style="display:contents"><button class="icon" id="prev" aria-label="Earlier"></button><button id="home">Today</button><button class="icon" id="next" aria-label="Later"></button>
+    <div class="seg" id="days" role="group" aria-label="Days to show"></div></span>
     <button class="main" id="add" hidden>Add event</button>
     <span id="cals" style="display:contents"></span>
     <span id="extra" style="display:contents"></span>
@@ -216,8 +280,11 @@ body.mono{font:400 calc(var(--u)*1.2)/1.28 var(--face)}
     <div class="seg" role="group" aria-label="Look"><button id="color">Color</button><button id="inky">E-ink</button></div>
     <button class="icon" id="sync" aria-label="Sync now"></button></div>
   </nav>
+  <div id="alerts" hidden></div>
   <section id="grid" aria-label="Calendar"></section>
+  <section id="dash" aria-label="Dashboard" hidden></section>
   <section id="agenda" hidden></section>
+  <section id="cook" aria-label="Recipe" hidden></section>
 </main>
 <main id="eink" hidden>
   <div class="panel"><div class="glass" id="glass"></div></div>
@@ -243,11 +310,13 @@ async function call(path,opt={}){
   return r;
 }
 const homeAssistant={
-  poll:15000,
+  poll:5000, // quick enough that a recipe sent from a phone seems to arrive at once
   data:async(start,sync)=>(await call('/data?'+new URLSearchParams({...(start&&{start}),...(sync&&{sync:1})}))).json(),
   add:ev=>call('/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ev)}),
   photos:async()=>(await call('/photos')).json(),
   async photo(id,w,h){const r=await call(`/photo/${id}?w=${w}&h=${h}`);return{url:URL.createObjectURL(await r.blob()),taken:r.headers.get('X-Photo-Date')||''}},
+  async recipePage(id,n){return URL.createObjectURL(await(await call(`/recipe/${id}/${n}`)).blob())},
+  recipeDone:id=>call(`/recipe/${id}/done`,{method:'POST'}),
   async wake(kind,hash){return(await call('/status?'+new URLSearchParams({sim:1,wake:kind,hash}))).json()},
   async panel(){const i=new Image();i.src=URL.createObjectURL(await(await call('/image.png',{cache:'no-store'})).blob());i.alt='Calendar as the e-paper display shows it';await i.decode();return i},
 };
@@ -298,6 +367,9 @@ const ICON={
   trash:'<path d="M4 6.500h16M9 6.500V4h6v2.500M6 6.500l1 14h10l1-14z"/><path d="M10 10.500v6M14 10.500v6"/>',
   recycle:'<path d="M8.500 8.500L12 3l3.500 5.500M12 3l4.500 7.500M20 13l2 4h-8M22 17l-2.500 3.500H14M6 20.500l-4-4 4.500-6M2 16.500h7"/>',
   green:'<path d="M5 20C5 10 10 4 20 4c0 10-5 15-12 14.500M5 20l8-9"/>',
+  moon:'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',
+  mooncloud:'<path d="M13.500 6.500A4.600 4.600 0 1 1 7.500 2.500a3.900 3.900 0 0 0 6 4z"/><path d="M8.500 20h8.500a3.600 3.600 0 0 0 .5-7.150 5 5 0 0 0-9.600 1.150A3 3 0 0 0 8.500 20z"/>',
+  alert:'<path d="M12 3.500L22 20.500H2zM12 10v4.500M12 17.500v.01"/>',
   left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',sync:'<path d="M20 11a8 8 0 0 0-14.500-3.500L4 9M4 4v5h5M4 13a8 8 0 0 0 14.500 3.500L20 15M20 20v-5h-5"/>',
 };
 const icon=(name,cls)=>{const t=document.createElement('template');t.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[name]||ICON.cloudy}</svg>`;const s=t.content.firstChild;s.setAttribute('class',`i-${name}${cls?' '+cls:''}`);return s};
@@ -409,7 +481,7 @@ function topRow(k,d,first){
     (dt.getDate()===1||first)&&el('em',{},fmt(dt,{month:'short'})),el('b',{},String(dt.getDate())),bins.map(b=>icon(b,'bin')),
     f&&k>=d.today&&el('span',{class:'wx'},icon(f.icon),temps(f,'/'),f.pop>=20&&el('small',{},f.pop+'%')));
 }
-/* rows of days: the weeks, or with big one row of 3 to 7 roomy days */
+/* rows of days: the weeks, or with big one row of 3 or 7 roomy days */
 function weeksOf(d,{ink,maxLanes=3,tap,from=d.start,cols=7,rows=d.weeks,big}={}){
   const evs=shown(d),box=document.createDocumentFragment(),n=[...Array(cols).keys()];
   box.append(el('div',{class:'dow'},n.map(i=>{const t=fmt(day(plus(from,i)),{weekday:big&&cols<6?'long':'short'});return el('span',{},ink&&!big?t.toUpperCase():t)})));
@@ -451,15 +523,179 @@ function fit(root){
     if(end>c.getBoundingClientRect().top)[...row.querySelectorAll('.top')].find(t=>t.style.gridColumnStart===col).querySelector('b').after(c.firstChild),c.remove()});
 }
 
+/* ---------- dashboard ---------- */
+/* Quarter times of the moon from Meeus, Astronomical Algorithms, chapter 49: good to a few minutes. */
+function moonAt(k){ // k: whole number = new moon, +.5 = full moon
+  const T=k/1236.85,R=Math.PI/180,M=(2.5534+29.1053567*k)*R,N=(201.5643+385.81693528*k+.0107582*T*T)*R,F=(160.7108+390.67050284*k-.0016118*T*T)*R,s=Math.sin,E=1-.002516*T,
+    c=k%1?[-.40614,.17302,.01614,.01043,.00734,-.00515,.00209]:[-.4072,.17241,.01608,.01039,.00739,-.00514,.00208];
+  return(2451550.09766+29.530588861*k+.00015437*T*T+c[0]*s(N)+c[1]*E*s(M)+c[2]*s(2*N)+c[3]*s(2*F)+c[4]*E*s(N-M)+c[5]*E*s(N+M)+c[6]*E*E*s(2*M)-2440587.5)*864e5-69e3;
+}
+function moon(t){
+  let k=Math.floor((t-moonAt(0))/(29.530588861*864e5));while(moonAt(k+1)<=t)k++;while(moonAt(k)>t)k--;
+  const a=moonAt(k),p=(t-a)/(moonAt(k+1)-a),full=moonAt(k+.5)>=t||iso(new Date(moonAt(k+.5)))===iso(new Date(t))?moonAt(k+.5):moonAt(k+1.5);
+  const name=[[.034,'New moon'],[.216,'Waxing crescent'],[.284,'First quarter'],[.466,'Waxing gibbous'],[.534,'Full moon'],[.716,'Waning gibbous'],[.784,'Last quarter'],[.966,'Waning crescent'],[2,'New moon']].find(([x])=>p<x)[1];
+  return{p,name,full:new Date(full)};
+}
+function moonPicture(p){
+  const q=p<.5?p:1-p,x=Math.abs(Math.cos(2*Math.PI*q))*20,t=document.createElement('template');
+  t.innerHTML=`<svg class="moon" viewBox="0 0 48 48" aria-hidden="true"><circle class="dark" cx="24" cy="24" r="21"/><path class="lit" ${p<.5?'':'transform="translate(48 0) scale(-1 1)"'} d="M24 4A20 20 0 0 1 24 44A${x.toFixed(2)} 20 0 0 ${q<.25?0:1} 24 4Z"/></svg>`;return t.content.firstChild;
+}
+const ASK=['What made you laugh today?','If our family had a flag, what would be on it?','What was the best thing you ate this week?','If you could talk to one animal, which one?','What is something kind you saw today?','Where should our next adventure be?','What song is stuck in your head?','What would you build with a mountain of cardboard?','What is your favorite sound?','If today were a color, which one would it be?','What is one thing you learned this week?','What superpower would help you most today?','Who would you like to call this week?','What is the best smell in the world?','What would you name a pet dragon?','What are you looking forward to?','What was hard today, and what helped?','What should we cook together next?','If you were tiny, where in the house would you live?','What makes a good friend?','What is your favorite thing about this time of year?','What would you put in a time capsule?','What made you feel proud lately?','If our car could talk, what would it say?','What is the silliest dance move you know?','Which story could you hear again and again?','What do clouds feel like?','What would you do with one extra hour a day?','What is something you want to try?','Who helped you today?','What is a small thing that makes you happy?'];
+const dayName=k=>{const n=gap(D.today,k);return n===0?'Today':n===1?'Tomorrow':n<7?fmt(day(k),{weekday:'long'}):fmt(day(k),{weekday:'short',month:'short',day:'numeric'})};
+const hourName=d=>{const h=d.getHours();return h===0?'midnight':h===12?'noon':fmt(d,{hour:'numeric'})};
+const dark=(d,t)=>!!d.sun?.length&&!d.sun.some(s=>t>=new Date(s.rise)&&t<new Date(s.set));
+const hoursAhead=(d,now)=>(d.hours||[]).map(h=>{const at=new Date(h.start);return{...h,at,icon:dark(d,at)?{sun:'moon',partly:'mooncloud'}[h.icon]||h.icon:h.icon}}).filter(h=>+h.at+36e5>now).slice(0,48);
+/* the nicest three dry hours in daylight, today if there still are any, otherwise tomorrow */
+function outside(d,hours){
+  const f=t=>d.unit==='C'?t*9/5+32:t;
+  for(const k of[d.today,plus(d.today,1)]){
+    const sun=d.sun?.find(s=>s.day===k);if(!sun)continue;let best=null;
+    for(let i=0;i+3<=hours.length;i++){
+      const w=hours.slice(i,i+3);if(iso(w[0].at)!==k||w[0].at<new Date(sun.rise)||+w[2].at+36e5>+new Date(sun.set))continue;
+      const t=w.reduce((a,h)=>a+f(h.temp),0)/3,pop=Math.max(...w.map(h=>h.pop)),wind=Math.max(...w.map(h=>h.wind));
+      if(pop>=30||t<45||t>92||wind>25)continue;
+      const score=Math.abs(t-70)+pop*.4+Math.max(0,wind-10);if(!best||score<best.score)best={score,a:w[0].at,b:new Date(+w[2].at+36e5),t:Math.round(w.reduce((a,h)=>a+h.temp,0)/3)};
+    }
+    if(best)return`${dayName(k)}, ${hourName(best.a)} to ${hourName(best.b)}, about ${best.t}°`;
+  }
+  return'';
+}
+function rainTip(hours){
+  if(hours.length<24)return'';
+  const h=hours.find(h=>h.pop>=50),top=Math.max(...hours.map(h=>h.pop));
+  if(h)return h===hours[0]?`Likely now (${h.pop}%)`:`Likely from ${dayName(iso(h.at)).replace(/^To/,'to')} ${hourName(h.at)} (${h.pop}%)`;
+  return top<20?'None expected in the next two days':`Up to a ${top}% chance in the next two days`;
+}
+function chart(box,hours,d){
+  const W=box.clientWidth,H=box.clientHeight;if(!W||!H||hours.length<6)return;
+  const u=parseFloat(getComputedStyle(box).fontSize)/1.24,n=hours.length,x=i=>(i+.5)*W/n,ts=hours.map(h=>h.temp),lo=Math.min(...ts),hi=Math.max(...ts),
+    top=u*4.7,base=H-u*1.7,low=base-u*2.6,y=t=>hi===lo?(top+low)/2:low-(t-lo)/(hi-lo)*(low-top),g=[];
+  const t0=+hours[0].at,px=t=>Math.max(0,Math.min(W,(t-t0)/(n*36e5)*W));
+  const S=d.sun||[];S.forEach((s,i)=>{const a=px(+new Date(s.set)),b=px(S[i+1]?+new Date(S[i+1].rise):+new Date(s.set)+13*36e5);if(b>a)g.push(`<rect class="night" x="${a}" y="0" width="${b-a}" height="${base}" fill="#d5e4f7"/>`)});
+  hours.forEach((h,i)=>{if(h.pop>=10){const b=(h.pop/100)*(base-top)*.62;g.push(`<rect class="rain" x="${x(i)-W/n*.38}" y="${base-b}" width="${W/n*.76}" height="${b}" rx="${Math.min(3,W/n*.2)}" fill="#7cb8f5"/>`)}});
+  const marks=hours.map((h,i)=>[h,i]).filter(([h])=>h.at.getHours()%(W/n*6<u*5.2?12:6)===0);
+  for(const[h,i]of marks)g.push(`<path class="grid" d="M${x(i)} ${top-u*.6}V${base}" stroke="#b9cbe0" stroke-dasharray="2 4"/>`);
+  g.push(`<path class="grid" d="M0 ${base}H${W}" stroke="#b9cbe0"/>`,`<path class="temp" d="M${ts.map((t,i)=>x(i).toFixed(1)+' '+y(t).toFixed(1)).join('L')}" fill="none" stroke="#f57c00" stroke-width="${u*.32}" stroke-linejoin="round" stroke-linecap="round"/>`);
+  const lean=i=>{const v=(ts[Math.min(n-1,i+1)]-ts[Math.max(0,i-1)]);return Math.abs(v)<2?0:v>0?-u*1.3:u*1.3},side=i=>x(i)<u*2.2?'start':x(i)>W-u*2.2?'end':'middle',tx=i=>x(i)<u*2.2?0:x(i)>W-u*2.2?W:x(i);
+  for(const[h,i]of marks){
+    const hr=h.at.getHours();
+    g.push(`<circle class="dot" cx="${x(i)}" cy="${y(h.temp)}" r="${u*.42}" fill="#f57c00"/><text class="deg" x="${tx(i)+(side(i)==='middle'?lean(i):0)}" y="${y(h.temp)-u*.95}" text-anchor="${side(i)}">${h.temp}°</text>`,
+      `<text class="dim" x="${tx(i)}" y="${H-u*.25}" text-anchor="${side(i)}">${hr===0?fmt(h.at,{weekday:'short'}):hr===12?'Noon':fmt(h.at,{hour:'numeric'})}</text>`,
+      `<svg x="${Math.max(0,Math.min(W-u*2.3,x(i)-u*1.15))}" y="${u*.2}" width="${u*2.3}" height="${u*2.3}" viewBox="0 0 24 24" class="i-${h.icon}" stroke-width="2" fill="none">${ICON[h.icon]||ICON.cloudy}</svg>`);
+  }
+  /* the chance of rain, once for each wet spell */
+  for(let i=0;i<n;i++)if(hours[i].pop>=30){let j=i,m=i;while(j<n&&hours[j].pop>=30){if(hours[j].pop>hours[m].pop)m=j;j++}
+    g.push(`<text class="wet" x="${tx(m)}" y="${base-(hours[m].pop/100)*(base-top)*.62-u*.45}" text-anchor="${side(m)}">${hours[m].pop}%</text>`);i=j}
+  const t=document.createElement('template');t.innerHTML=`<svg role="img" aria-label="Temperature and chance of rain for the next ${n} hours">${g.join('')}</svg>`;box.replaceChildren(t.content.firstChild);
+}
+let board=store.get('board',false),homeData=null,shot=null,shotAt=0;
+function toBoard(on){cooking=false;board=on;store.set('board',on);at=null;draw();load()}
+/* one photo from the photo folder, changed every minute; tap it for the slideshow */
+async function photoTile(){
+  if(!shot||!board||cooking||saving||document.hidden||Date.now()-shotAt<6e4)return;
+  shotAt=Date.now();
+  try{if(!queue.length)queue=await src.photos();const id=queue.pop();if(!id)return;const p=await src.photo(id,900,700),i=new Image();i.alt='';i.src=p.url;await i.decode();const old=shot.querySelector('img');shot.replaceChildren(i);if(old)URL.revokeObjectURL(old.src)}catch{shotAt=Date.now()-5e4}
+}
+function dashboard(d){
+  const now=new Date(),evs=shown(d),hours=hoursAhead(d,+now),out=[],n0=hours[0],days=[0,1,2].map(i=>d.forecast.find(f=>f.day===plus(d.today,i))).filter(Boolean);
+  /* weather */
+  const walk=outside(d,hours),rain=rainTip(hours);
+  out.push(el('div',{class:'d-wx'},days.length||n0?[
+    el('div',{class:'wdays'},n0&&el('div',{},icon(n0.icon),el('span',{},'This hour'),el('b',{},`${n0.temp}°`),el('small',{class:'t'},`${n0.short}${n0.wind?`, wind ${n0.wind} mph`:''}`)),
+      days.map(f=>el('div',{},icon(f.icon),el('span',{},dayName(f.day)),el('b',{},temps(f,'/'),f.pop>=10&&el('small',{},` ${f.pop}%`)),el('small',{class:'t'},f.short)))),
+    hours.length>5&&el('div',{id:'chart'}),
+    (walk||rain)&&el('div',{class:'tips'},walk&&el('span',{},el('b',{},'Best time outside: '),walk),rain&&el('span',{},el('b',{},'Rain: '),rain))]
+    :[el('h2',{},'Weather'),el('span',{class:'more'},'The NOAA forecast isn’t available right now.')]));
+  /* coming up */
+  const end=plus(d.start,d.weeks*7-1),list=el('div',{class:'up'});
+  for(let k=d.today;k<=end&&list.children.length<40;k=plus(k,1)){
+    const key=k,bars=evs.filter(e=>e.bar&&!e.bin&&(e.first===k||(k===d.today&&e.first<k&&e.last>=k))),t=timed(evs,k).filter(e=>e.first===k?new Date(e.end)>now:k===d.today&&new Date(e.end)>now);
+    if(!bars.length&&!t.length){if(k===d.today)list.append(el('h3',{},'Today'),el('div',{class:'more'},timed(evs,k).length?'Nothing more today':'Nothing planned'));continue}
+    const row=(e,when)=>el('button',{class:'link',onclick:()=>openDay(key)},el('div',{class:'ev',...paint(colorOf(e,d),stripe(e,d))},el('b',{},chips(e,mono),when),el('span',{},e.summary),e.location&&el('small',{},plain(e.location).split('\n')[0])));
+    list.append(el('h3',{},dayName(k)),...bars.map(e=>row(e,e.first===e.last?'All day':`${e.first<k?'Now until':'Until'} ${fmt(day(e.last),{weekday:'short',month:'short',day:'numeric'})}`)),...t.map(e=>row(e,when(e,k,d,true))));
+  }
+  out.push(el('div',{class:'d-up'},el('h2',{},'Coming up'),list));
+  /* countdowns: the next two holidays, trips of two days or more, and birthdays and the like */
+  const count=[];
+  for(let i=1,h=0;i<=60&&h<2;i++){const k=plus(d.today,i),x=holidays(k).find(x=>!count.some(c=>c.h&&kind(c.h)===kind(x)));if(x){count.push({k,name:x.name,h:x});h++}}
+  for(const e of evs)if(!e.bin&&e.first>d.today&&((e.bar&&e.last>e.first)||/birthday|party|trip|vacation|visit|concert|wedding|camp|recital|flight/i.test(e.summary))&&!count.some(c=>c.name===e.summary))count.push({k:e.first,name:e.summary,c:colorOf(e,d)});
+  count.sort((a,b)=>a.k.localeCompare(b.k));
+  if(count.length)out.push(el('div',{class:'d-count'},el('h2',{},'Counting down'),el('div',{class:'rows'},count.slice(0,6).map(c=>{const n=gap(d.today,c.k);return el('div',{},el('div',{class:'n'},el('b',{},String(n)),el('small',{},n===1?'day':'days')),el('span',{class:'t'},c.name),c.h?picture(c.h):el('i',{'--c':c.c}))}))));
+  /* sun and moon */
+  const [y,t]=['-1','0'].map(i=>d.sun?.find(s=>s.day===plus(d.today,+i))),m=moon(+now),len=s=>new Date(s.set)-new Date(s.rise);
+  let light='';if(y&&t){const s=Math.round((len(t)-len(y))/6e4);light=s?`${Math.abs(s)} min ${s>0?'more':'less'} light than yesterday`:'As much light as yesterday'}
+  out.push(el('div',{class:'d-sky'},el('h2',{},'Sun and moon'),
+    t&&el('div',{class:'pair'},icon('sun'),el('div',{},el('b',{},`Sunrise ${long(new Date(t.rise))}`),el('br'),el('b',{},`Sunset ${long(new Date(t.set))}`),el('br'),el('span',{},light))),
+    el('div',{class:'pair'},moonPicture(m.p),el('div',{},el('b',{},m.name),el('br'),el('span',{},iso(m.full)===d.today?'Full moon tonight':`Next full moon ${fmt(m.full,{weekday:'short',month:'short',day:'numeric'})}`)))));
+  /* bins, and a question for dinner */
+  const bins=d.events.filter(e=>e.bin&&e.first>=d.today).sort((a,b)=>a.first.localeCompare(b.first)),bk=bins[0]?.first,NAMES={trash:'trash',recycle:'recycling',green:'yard waste'};
+  const kinds=[...new Set(bins.filter(e=>e.first===bk).map(e=>e.bin))],words=kinds.map(b=>NAMES[b]).join(' and ');
+  out.push(el('div',{class:'d-side'},bk&&el('div',{class:'d-bins'},el('h2',{},bk===d.today?'Bins today':bk===plus(d.today,1)?'Bins out tonight':`Bins ${dayName(bk)}`),el('div',{},kinds.map(b=>icon(b,'bin')),el('span',{},words[0].toUpperCase()+words.slice(1)))),
+    el('div',{class:'d-ask'},el('h2',{},'Ask at dinner'),el('p',{},ASK[(gap('2026-01-01',d.today)%ASK.length+ASK.length)%ASK.length]))));
+  if(d.photos>0){shot??=el('button',{class:'link','aria-label':'Start the photo slideshow',css:'position:absolute;inset:0',onclick:()=>{wantSaver=1;saver('photos')}});out.push(el('div',{class:'d-photo'},shot))}else shot=null;
+  const box=$('dash');box.className=d.photos>0?'photos':'';box.replaceChildren(...out);
+  const c=$('chart');if(c)chart(c,hours,d);
+  if(!narrow.matches){for(const l of box.querySelectorAll('.up,.rows'))while(l.lastElementChild&&l.scrollHeight>l.clientHeight+1)l.lastElementChild.remove();
+    const u=box.querySelector('.up');while(u.lastElementChild?.tagName==='H3')u.lastElementChild.remove()}
+  photoTile();
+}
+/* watches and warnings from the National Weather Service, in both views while they last */
+function warnings(d){
+  const live=(d.alerts||[]).filter(a=>!a.until||new Date(a.until)>new Date());$('alerts').hidden=!live.length;
+  const until=a=>a.until?`until ${dayName(iso(new Date(a.until))).replace(/^To/,'to')} ${long(new Date(a.until))}`:'';
+  $('alerts').replaceChildren(...live.slice(0,3).map(a=>el('button',{onclick(){dlg.replaceChildren(el('div',{class:'sheet'},el('h2',{},a.event),el('span',{class:'fine'},['National Weather Service',until(a)].filter(Boolean).join(', ')),el('p',{css:'white-space:pre-wrap;margin:0;max-height:55vh;overflow:auto'},a.text||''),el('div',{class:'row'},el('button',{onclick:()=>dlg.close()},'Close'))));dlg.showModal()}},icon('alert'),`${a.event} ${until(a)}`)));
+}
+
+/* ---------- recipe ---------- */
+/* A new recipe opens by itself, also over the screensaver, and stays until someone taps Done cooking. */
+let cooking=false,cookKey='',cookTab='',pagesOf={};
+function noticeRecipe(){
+  const r=D.recipe;
+  if(!r){cooking=false;cookKey='';return}
+  if(store.get('cook')?.id===r.id)return;
+  store.set('cook',{id:r.id,done:[]});for(const u of Object.values(pagesOf))URL.revokeObjectURL(u);pagesOf={};
+  cooking=true;cookTab='';touched=Date.now();wantSaver=0;saver('');if(dlg.open)dlg.close();
+}
+function recipe(r){
+  const parts=r.ingredients.length>0||r.steps.length>0,tab=cookTab||(parts||r.text?'read':'pages'),key=[r.id,tab,mono].join();
+  if(key===cookKey)return; // redrawing would lose the place in the steps
+  cookKey=key;const kept=store.get('cook',{id:r.id,done:[]}),done=new Set(kept.done);
+  const line=(id,...kids)=>el('button',{class:'line','aria-pressed':String(done.has(id)),onclick(e){const b=e.currentTarget,on=!done.has(id);on?done.add(id):done.delete(id);b.setAttribute('aria-pressed',String(on));store.set('cook',{id:r.id,done:[...done]})}},...kids);
+  const pick=(t,name)=>el('button',{'aria-pressed':String(t===tab),onclick(){cookTab=t;draw()}},name);
+  const ing=r.ingredients.length>0&&el('div',{class:'c-ing'},el('h3',{},'Ingredients'),r.ingredients.map((t,i)=>line('i'+i,el('span',{},t))));
+  const steps=r.steps.length>0&&el('div',{class:'c-steps'},el('h3',{},'Steps'),r.steps.map((t,i)=>line('s'+i,el('b',{},String(i+1)),el('span',{},t))));
+  const text=!steps&&r.text&&el('div',{class:'c-text'},r.text);
+  const pages=el('div',{class:'c-pages'});
+  if(tab==='pages')for(let n=0;n<r.pages;n++){const i=el('img',{alt:`Page ${n+1} of the recipe`});pages.append(i);(async()=>{try{i.src=pagesOf[n]??=await src.recipePage(r.id,n)}catch{i.replaceWith(el('span',{},`Page ${n+1} couldn’t be loaded.`))}})()}
+  const cols=[ing,steps||text].filter(Boolean);
+  $('cook').replaceChildren(el('div',{class:'c-head'},el('h2',{},r.title,r.note&&el('small',{},r.note)),
+      r.pages>0&&(parts||r.text)&&el('div',{class:'seg'},pick('read','Large text'),pick('pages','Original')),
+      el('button',{class:'main',async onclick(){cooking=false;D.recipe=null;draw();try{await src.recipeDone(r.id)}catch{}load()}},'Done cooking')),
+    tab==='pages'?el('div',{class:'c-body one'},pages):el('div',{class:'c-body'+(cols.length<2?' one':'')},cols));
+}
+
 /* ---------- touch view ---------- */
-/* span: how many days to show, or 0 for all the weeks. at: the day chosen with the arrows, or null to follow today.
-   The weeks start on their own first day; fewer days start today, so the past never takes up the screen. */
-let span=store.get('span',0),at=null,from='',home=null;
+/* span: how many days to show, or 0 for Month, which is all the weeks starting with this one. at: the day chosen with the arrows, or null to follow today.
+   Month starts on its week's first day; fewer days start today, so the past never takes up the screen. */
+let span=[3,7].includes(store.get('span'))?store.get('span'):0,at=null,from='',home=null;
 const covers=(w,k,n)=>w&&k>=w.start&&plus(k,n-1)<=plus(w.start,w.weeks*7-1);
 const ask=()=>at===null||(span&&covers(home,at,span))?null:at;
 function days(n){span=n;store.set('span',n);if(!n&&covers(home,at??'',1))at=null;draw();load()}
-const step=()=>span||Math.max(1,D.weeks-1)*7;
-const go=n=>{at=n?plus(from,n*step()):null;draw();load()};
+/* where the screen is, even when its events are still on their way; Month always starts on the first day of a week */
+const weekOf=k=>plus(k,-((gap(D.start,k)%7+7)%7));
+const here=()=>at===null?(span?D.today:home?.start??D.start):span?at:weekOf(at);
+let slide=null;
+function moveTo(k,dx,dy){
+  at=k===null||(span?k===D.today:home&&weekOf(k)===home.start)?null:k;
+  slide=at===null&&k===null?null:[dx,dy];draw();load();
+}
+const byDays=n=>moveTo(plus(here(),n),Math.sign(n),0);
+function byMonths(n){
+  const k=day(span?here():plus(here(),6)),d=k.getDate();k.setDate(1);k.setMonth(k.getMonth()+n); // 6 days on: the month the first week mostly belongs to
+  if(span)k.setDate(Math.min(d,new Date(k.getFullYear(),k.getMonth()+1,0).getDate()));
+  moveTo(iso(k),0,Math.sign(n));
+}
+const go=n=>n===0?moveTo(null):span?byDays(n*span):byMonths(n);
 const narrow=matchMedia('(max-width:760px)');
 let offline=null,busy=false,linkBroken='';
 /* the switch between colour and e-ink black and white; each screen remembers its own */
@@ -470,24 +706,32 @@ function look(on){
 }
 function draw(){
   if(!D)return;
+  noticeRecipe();
   const today=day(D.today),want=at??D.today;
   if(!span)from=D.start;else if(covers(D,want,span))from=want;else if(!covers(D,from,span))from=covers(D,D.today,span)?D.today:D.start;
-  $('days').replaceChildren(...[[3,'3'],[4,'4'],[5,'5 days'],[7,'Week'],[0,D.weeks+' weeks']].map(([n,t])=>el('button',{'aria-label':n===3||n===4?n+' days':null,'aria-pressed':String(n===span),onclick:()=>days(n)},t)));
+  $('days').replaceChildren(...[[3,'3 days'],[7,'Week'],[0,'Month']].map(([n,t])=>el('button',{'aria-pressed':String(n===span),onclick:()=>days(n)},t)));
   $('date').textContent=fmt(today,narrow.matches?{weekday:'short',month:'long',day:'numeric'}:{weekday:'long',month:'long',day:'numeric'});
   $('date').append(...holidays(D.today).map(picture));
   const f=D.forecast.find(f=>f.day===D.today);
-  $('now').replaceChildren(...f?[icon(f.icon),el('span',{},temps(f,' / ')),el('small',{},f.short+(f.pop?` · ${f.pop}% precip`:''))]:[]);
+  $('now').hidden=board||cooking;
+  /* away from today, the header says which month this is instead of today's weather */
+  $('now').replaceChildren(...at!==null?[el('span',{},'Showing '+fmt(day(span?here():plus(here(),6)),{month:'long',year:'numeric'}))]:f?[icon(f.icon),el('span',{},temps(f,' / ')),el('small',{},f.short+(f.pop?` · ${f.pop}% precip`:''))]:[]);
   $('add').hidden=!D.calendars.some(c=>c.can_add);
   $('cals').replaceChildren(...D.calendars.map(c=>el('button',{class:'cal',...paint(c.color),'aria-pressed':String(!hidden.has(c.id)),onclick(){hidden.has(c.id)?hidden.delete(c.id):hidden.add(c.id);store.set('hidden',[...hidden]);draw()}},mono&&c.tag?chips(c,true):el('i'),c.name)));
-  $('grid').hidden=narrow.matches;$('agenda').hidden=!narrow.matches;
-  if(narrow.matches){
+  $('tocal').setAttribute('aria-pressed',String(!board&&!cooking));$('todash').setAttribute('aria-pressed',String(board&&!cooking));$('tocook').setAttribute('aria-pressed',String(cooking));$('tocook').hidden=!D.recipe;$('tools').hidden=cooking;$('moves').style.display=board?'none':'contents';
+  warnings(D);
+  $('cook').hidden=!cooking;$('dash').hidden=cooking||!board;$('grid').hidden=cooking||board||narrow.matches;$('agenda').hidden=cooking||board||!narrow.matches;
+  if(cooking)recipe(D.recipe);
+  else if(board)dashboard(homeData||D);
+  else if(narrow.matches){
     const evs=shown(D),end=span?plus(from,span-1):plus(D.start,D.weeks*7-1),out=[];
     for(let k=from<D.today&&D.today<=end&&!span?D.today:from;k<=end;k=plus(k,1)){const key=k,bars=evs.filter(e=>e.bar&&!e.bin&&e.first<=k&&k<=e.last),t=timed(evs,k),wx=D.forecast.some(f=>f.day===k),hol=holidays(k);
       if(!span&&!bars.length&&!t.length&&!wx&&!hol.length&&k!==D.today)continue;
       const top=topRow(k,D,true);top.querySelector('b').after(el('span',{class:'more'},fmt(day(k),{weekday:'long'})));
       out.push(el('button',{class:'day',onclick:()=>openDay(key)},top,hol.map(h=>el('div',{class:'holiday'},picture(h),el('b',{},h.name))),bars.map(e=>{const c=colorOf(e);return el('div',{class:'bar',...paint(c)},chips(e,mono),e.summary)}),t.map(e=>el('div',{class:'ev',...paint(colorOf(e),stripe(e))},chips(e,mono),el('b',{},when(e,k,D)),' '+e.summary))))}
     $('agenda').replaceChildren(...out);
-  }else{const g=$('grid');g.className=span?`big d${span}`:'';g.replaceChildren(weeksOf(D,{tap:openDay,ink:mono,...(span&&{from,cols:span,rows:1,big:true,maxLanes:6})}));fit(g)}
+  }else{const g=$('grid');g.className=span?`big d${span}`:'';g.replaceChildren(weeksOf(D,{tap:openDay,ink:mono,...(span&&{from,cols:span,rows:1,big:true,maxLanes:6})}));fit(g);
+    if(slide&&from===here()){const[x,y]=slide;slide=null;if(!mono&&!matchMedia('(prefers-reduced-motion:reduce)').matches)g.animate?.([{transform:`translate(${x*7}%,${y*9}%)`,opacity:.2},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.7,.2,1)'})}}
   tell();
 }
 function tell(){
@@ -505,13 +749,13 @@ async function load({sync}={}){
     const d=await src.data(start,sync);if(mine!==seq)return; // a newer request is on its way
     brighten(d.calendars);
     const same=D&&D.version===d.version&&!offline;
-    D=d;offline=null;linkBroken='';if(!start){home={start:d.start,weeks:d.weeks};store.set('last',{at:Date.now(),token:TOKEN,d})}
+    D=d;offline=null;linkBroken='';if(!start){homeData=d;home={start:d.start,weeks:d.weeks};if(!same)store.set('last',{at:Date.now(),token:TOKEN,d})}
     busy=false;same?tell():draw();if(ask()!==start)load(); // the arrows were used while this was syncing
   }catch(e){
     if(mine!==seq)return;
     busy=false;if(e instanceof LinkError)linkBroken=e.message;
     const old=store.get('last');
-    if(!D&&old?.token===TOKEN&&old.d){D=old.d;home={start:D.start,weeks:D.weeks};offline=new Date(old.at)}else offline??=new Date(D?.synced||Date.now());
+    if(!D&&old?.token===TOKEN&&old.d){D=homeData=old.d;home={start:D.start,weeks:D.weeks};offline=new Date(old.at)}else offline??=new Date(D?.synced||Date.now());
     if(e.userMessage){linkBroken=e.userMessage}
     D&&draw();tell();
   }
@@ -622,6 +866,7 @@ function saver(mode){
 }
 function idle(){
   const quietFor=(Date.now()-touched)/6e4;
+  if(cooking&&quietFor<180)return; // hands are busy: no screensaver while cooking, for up to three hours
   if(at!==null&&D&&!dlg.open&&quietFor>=(D.idle_minutes||5))go(0); // left on another week: come back to today
   if(wantSaver)return saver('photos');
   if(night()&&quietFor>=1)return saver('night');
@@ -634,16 +879,30 @@ let lastSaved=0;new MutationObserver(()=>{if($('saver').hidden)lastSaved=Date.no
 /* ---------- start ---------- */
 $('prev').append(icon('left'));$('next').append(icon('right'));$('sync').append(icon('sync'));
 $('prev').onclick=()=>D&&go(-1);$('next').onclick=()=>D&&go(1);$('home').onclick=()=>go(0);
+$('tocal').onclick=()=>toBoard(false);$('todash').onclick=()=>toBoard(true);
 $('color').onclick=()=>look(false);$('inky').onclick=()=>look(true);look(mono);
-$('sync').onclick=()=>load({sync:true});$('add').onclick=()=>openAdd(from>D.today?from:D.today);
-let sx=0,sy=0;$('app').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-$('app').addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(D&&!narrow.matches&&Math.abs(x)>90&&Math.abs(x)>2*Math.abs(y))go(x<0?1:-1)},{passive:true});
+$('sync').onclick=()=>load({sync:true});$('add').onclick=()=>openAdd(!board&&from>D.today?from:D.today);
+$('tocook').onclick=()=>{cooking=true;touched=Date.now();draw()};
+/* swipe left or right for weeks (or days, in 3 days), up or down for months; a wheel or trackpad does the same */
+const sideways=n=>byDays(n*(span||7));
+function swipes(node,months){
+  let x=0,y=0,one=false;
+  if(months)node.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); // or the browser starts a fling, which eats the next tap
+  node.addEventListener('touchstart',e=>{one=e.touches.length===1;x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+  node.addEventListener('touchend',e=>{if(!one||!D||saving)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y,ax=Math.abs(dx),ay=Math.abs(dy);
+    if(ax>60&&ax>1.4*ay)sideways(dx<0?1:-1);else if(months&&ay>60&&ay>1.4*ax)byMonths(dy<0?1:-1)},{passive:true});
+}
+swipes($('grid'),true);swipes($('agenda'),false);
+let rolled=0,rolledAt=0,rest=0;
+$('grid').addEventListener('wheel',e=>{e.preventDefault();const now=Date.now(),side=Math.abs(e.deltaX)>Math.abs(e.deltaY),d=side?e.deltaX:e.deltaY;
+  if(now-rolledAt>200)rolled=0;rolledAt=now;if(!D||now<rest)return;rolled+=d;if(Math.abs(rolled)<40)return;rest=now+450;const n=Math.sign(rolled);rolled=0;side?sideways(n):byMonths(n)},{passive:false});
 const tick=()=>{$('clock').textContent=long(new Date());if(saving){caption();if(saving==='night'&&new Date().getSeconds()<2){const s=$('saver').style;s.setProperty('--x',5+Math.random()*55+'vw');s.setProperty('--y',8+Math.random()*65+'vh')}}};
 let view='',timers=[];
 function show(v){
   view=v;timers.forEach(clearInterval);clearTimeout(etimer);$('app').hidden=v!=='touch';$('eink').hidden=v!=='eink';
   if(v==='eink'){wake(ehash?'timer':'boot');timers=[setInterval(countdown,1000)]}
-  else{load();tick();timers=[setInterval(tick,1000),setInterval(()=>{if(!document.hidden&&saving!=='night')load();else if(saving==='night'&&new Date().getMinutes()%10===0)load()},src.poll),setInterval(idle,2000)]}
+  else{load();tick();timers=[setInterval(tick,1000),setInterval(()=>{if(!document.hidden)load()},src.poll),setInterval(idle,2000),setInterval(photoTile,5000),
+    setInterval(()=>board&&!cooking&&!saving&&!dlg.open&&!document.hidden&&draw(),6e4)]} // the dashboard moves with the clock
 }
 $('wake').onclick=()=>wake('button');$('fast').onchange=()=>wake('timer');$('glass').onclick=()=>document.body.classList.toggle('bare');$('totouch').onclick=()=>show('touch');
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>view==='touch'&&draw(),150)});
@@ -651,7 +910,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){touched=D
 document.fonts?.ready.then(()=>view==='touch'&&draw());
 /* a fresh page each night keeps a screen that never closes tidy; skipped if Home Assistant is down */
 if(src===homeAssistant)setInterval(()=>{const n=new Date();if(n.getHours()===3&&n.getMinutes()===30&&!offline)location.reload()},60000);
-window.wallCalendar={show,load,weeksOf,holidays,wake,get data(){return D},screensaver(){wantSaver=1;saver('photos')},el,plus,iso,icon};
+window.wallCalendar={show,load,weeksOf,holidays,moon,moonAt,outside,rainTip,hoursAhead,wake,get data(){return D},screensaver(){wantSaver=1;saver('photos')},el,plus,iso,icon};
 if(src.init)src.init(window.wallCalendar);
 show(Q.get('view')==='eink'||location.hash==='#eink'?'eink':'touch');
 }

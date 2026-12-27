@@ -72,3 +72,10 @@ Checked in Chrome against the same Home Assistant setup: all five views at iPad,
 into weeks that aren't loaded yet; an answer that arrives late; a day with 26 events and 8 all-day events; reloads. Holiday dates
 for 2026 to 2045 match the Python `holidays`, `lunardate` and `pyluach` libraries. Chrome's own calendar puts Lunar New Year a day
 off in 2027 and 2030, so the page corrects those two. Not tested in Safari on a real iPad.
+
+## 0.5.0, December 26, 2026: dashboard, swipes, recipes
+
+Checked in Chrome against the same Home Assistant setup, with a stand-in for NOAA: swipes, wheel and arrows; the dashboard at iPad,
+monitor, portrait and phone sizes; a warning; missing weather; a recipe arriving over the screensaver, with ticks and place kept across
+updates. The recipe request was also sent by Coriander's own Swift code. New and full moons for 2026 to 2028 are within 5 minutes of
+the `ephem` library. Not tested: the live NOAA service, or Safari on a real iPad.

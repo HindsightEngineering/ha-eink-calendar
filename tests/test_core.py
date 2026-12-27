@@ -11,7 +11,7 @@ from core.layout import (
     timed_events_for,
 )
 from core.model import CalEvent, DayForecast, RenderConfig, RenderData
-from core.noaa import icon_for, keep_today, parse_periods
+from core.noaa import icon_for, keep_today, parse_alerts, parse_hours, parse_periods
 from core.photos import PhotoLibrary
 from core.policy import (
     Published,
@@ -236,3 +236,61 @@ def test_photo_library(tmp_path):
     lib.root = tmp_path / "gone"  # NAS offline
     lib.scan()
     assert lib.files == files and lib.error
+
+
+def test_noaa_hours():
+    period = {
+        "startTime": "2026-12-26T19:00:00-08:00",
+        "temperature": 10,
+        "temperatureUnit": "C",
+        "probabilityOfPrecipitation": {"value": None},
+        "windSpeed": "5 to 15 mph",
+        "shortForecast": "Chance Rain Showers",
+    }
+    hours = parse_hours([period, {**period, "temperature": None}, {"bad": 1}], "F")
+    assert hours == [
+        {
+            "start": "2026-12-26T19:00:00-08:00",
+            "temp": 50,
+            "icon": "rain",
+            "short": "Chance Rain Showers",
+            "pop": 0,
+            "wind": 15,
+        }
+    ]
+
+
+def test_noaa_alerts_most_severe_first():
+    def alert(event, severity, **more):
+        return {"properties": {"event": event, "severity": severity, "status": "Actual", "expires": "E", **more}}
+
+    alerts = parse_alerts(
+        [
+            alert("Wind Advisory", "Moderate", description="Gusts to 45.", instruction="Tie things down."),
+            alert("Test Message", "Extreme", status="Test"),
+            alert("Flood Watch", "Severe", messageType="Cancel"),
+            alert("Red Flag Warning", "Severe", ends="N"),
+            {},
+        ]
+    )
+    assert [a["event"] for a in alerts] == ["Red Flag Warning", "Wind Advisory"]
+    assert alerts[0]["until"] == "N" and alerts[1]["until"] == "E"
+    assert alerts[1]["text"] == "Gusts to 45.\n\nTie things down."
+
+
+def test_recipe_is_checked_and_trimmed():
+    import base64
+
+    import pytest
+    from core.recipe import parse_recipe
+
+    now = datetime(2026, 12, 26, 18, 0)
+    jpeg = base64.b64encode(b"\xff\xd8rest").decode()
+    recipe = parse_recipe(
+        {"title": " Chili ", "ingredients": ["1 lb beef", " ", 5], "steps": ["Brown it."], "pages": [jpeg] * 9}, now
+    )
+    shown = recipe.as_dict()
+    assert shown["title"] == "Chili" and shown["ingredients"] == ["1 lb beef"] and shown["pages"] == 6
+    for bad in (None, {}, {"title": "Only a name"}, {"pages": ["%%"]}, {"pages": [base64.b64encode(b"GIF8").decode()]}):
+        with pytest.raises(ValueError):
+            parse_recipe(bad, now)

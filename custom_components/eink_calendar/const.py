@@ -56,6 +56,7 @@ DEFAULTS = {
 }
 
 WEATHER_REFRESH_MINUTES = 60  # NWS updates forecasts roughly hourly
+ALERT_REFRESH_MINUTES = 5  # watches and warnings
 WEATHER_RETRY_MINUTES = 10  # after a failed fetch
 WEATHER_STALE_HOURS = 6  # drop the forecast rather than show something this old
 

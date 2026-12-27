@@ -8,6 +8,9 @@ application. The flow is two requests:
 2. ``GET {forecast url}`` returns ~14 alternating day/night periods (about
    seven days), which ``parse_periods`` folds into one ``DayForecast`` per
    local calendar day.
+3. ``GET {forecast url}/hourly`` returns one period per hour (``parse_hours``).
+4. ``GET /alerts/active?point={lat},{lon}`` returns the watches, warnings and
+   advisories in effect (``parse_alerts``).
 """
 
 from __future__ import annotations
@@ -143,3 +146,67 @@ async def async_fetch_forecast(session: Any, forecast_url: str, unit: str = "F")
     except (KeyError, TypeError) as err:
         raise NoaaError("NWS forecast response had no periods") from err
     return parse_periods(periods, unit)
+
+
+def parse_hours(periods: list[dict[str, Any]], unit: str = "F", limit: int = 72) -> list[dict[str, Any]]:
+    """One entry per hour for the dashboard. ``wind`` is the top of the range, in mph."""
+    hours = []
+    for period in periods[:limit]:
+        try:
+            start = datetime.fromisoformat(period["startTime"])
+            temp = _to_unit(period["temperature"], period.get("temperatureUnit", "F"), unit)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if temp is None:
+            continue
+        short = period.get("shortForecast") or ""
+        pop = (period.get("probabilityOfPrecipitation") or {}).get("value")
+        wind = [int(n) for n in re.findall(r"\d+", str(period.get("windSpeed") or ""))]
+        hours.append(
+            {
+                "start": start.isoformat(),
+                "temp": temp,
+                "icon": icon_for(short),
+                "short": short,
+                "pop": int(pop or 0),
+                "wind": max(wind, default=0),
+            }
+        )
+    return hours
+
+
+def parse_alerts(features: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """The alerts in effect, most severe first."""
+    order = ("Extreme", "Severe", "Moderate", "Minor")
+    alerts = []
+    for feature in features:
+        prop = feature.get("properties") or {}
+        if prop.get("status", "Actual") != "Actual" or prop.get("messageType") == "Cancel" or not prop.get("event"):
+            continue
+        text = "\n\n".join(str(prop[k]).strip() for k in ("description", "instruction") if prop.get(k))
+        alerts.append(
+            {
+                "event": str(prop["event"]),
+                "severity": str(prop.get("severity") or ""),
+                "from": str(prop.get("onset") or prop.get("effective") or ""),
+                "until": str(prop.get("ends") or prop.get("expires") or ""),
+                "text": text[:4000],
+            }
+        )
+    return sorted(alerts, key=lambda a: order.index(a["severity"]) if a["severity"] in order else len(order))
+
+
+async def async_fetch_hours(session: Any, forecast_url: str, unit: str = "F") -> list[dict[str, Any]]:
+    data = await _get_json(session, f"{forecast_url}/hourly")
+    try:
+        return parse_hours(data["properties"]["periods"], unit)
+    except (KeyError, TypeError) as err:
+        raise NoaaError("NWS hourly forecast had no periods") from err
+
+
+async def async_fetch_alerts(session: Any, latitude: float, longitude: float) -> list[dict[str, str]]:
+    data = await _get_json(session, f"{API_BASE}/alerts/active?point={latitude:.4f},{longitude:.4f}")
+    try:
+        return parse_alerts(data["features"])
+    except (KeyError, TypeError, AttributeError) as err:
+        raise NoaaError("NWS alerts response had no list") from err

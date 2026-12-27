@@ -12,6 +12,8 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 
 import aiohttp
+from astral import Observer
+from astral.sun import sunrise, sunset
 from homeassistant.components.calendar import CalendarEntityFeature
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_SUPPORTED_FEATURES, STATE_UNAVAILABLE
@@ -27,6 +29,7 @@ from homeassistant.requirements import RequirementsNotFound, async_process_requi
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    ALERT_REFRESH_MINUTES,
     BATTERY_EMPTY_V,
     BATTERY_FULL_V,
     CHECKIN_MAX_AGE,
@@ -67,7 +70,9 @@ from .core.layout import grid_days, parse_ha_events
 from .core.model import CalEvent, DayForecast, RenderConfig, RenderData
 from .core.noaa import (
     NoaaError,
+    async_fetch_alerts,
     async_fetch_forecast,
+    async_fetch_hours,
     async_get_forecast_url,
     keep_today,
 )
@@ -80,6 +85,7 @@ from .core.policy import (
     should_publish,
     weather_hash,
 )
+from .core.recipe import KEEP_FOR, Recipe
 from .core.render import render_png
 
 _LOGGER = logging.getLogger(__name__)
@@ -141,6 +147,9 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
         self._forecast_url: str | None = None
         self._forecast_next: datetime | None = None
         self._forecast_ok: datetime | None = None
+        self.hours: list[dict[str, Any]] = []
+        self.alerts: list[dict[str, str]] = []
+        self._alerts_next: datetime | None = None
 
         self.published: Published | None = None
         self.png: bytes | None = None
@@ -148,6 +157,7 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
         self._battery_shown: int | None = None
         self.stay_awake = False
         self.photos: PhotoLibrary | None = None
+        self._recipe: Recipe | None = None
         self._store = store_for(hass, entry.entry_id)
         self._force_publish = False
         self._pull_everything = False
@@ -294,7 +304,9 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
             now = dt_util.now()
             cfg = self.render_config()
             everything, self._pull_everything = self._pull_everything, False
-            await asyncio.gather(self._pull_calendars(now, everything), self._refresh_weather(now))
+            await asyncio.gather(
+                self._pull_calendars(now, everything), self._refresh_weather(now), self._refresh_alerts(now)
+            )
             now = dt_util.now()
             self.today = now.date()
 
@@ -402,16 +414,46 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
         await asyncio.gather(*(_one(c) for c in self.calendar_ids))
         return answers, problems
 
+    @property
+    def location(self) -> tuple[float, float]:
+        lat, lon = self.opt(CONF_LATITUDE), self.opt(CONF_LONGITUDE)
+        return (
+            self.hass.config.latitude if lat in (None, "") else float(lat),
+            self.hass.config.longitude if lon in (None, "") else float(lon),
+        )
+
+    def _sun(self, days: int = 3) -> list[dict[str, str]]:
+        """Sunrise and sunset, starting yesterday so the page can compare. Empty inside the polar circles."""
+        observer, tz = Observer(*self.location), dt_util.get_default_time_zone()
+        out = []
+        for i in range(-1, days):
+            day = self.today + timedelta(days=i)
+            try:
+                rise, down = sunrise(observer, day, tz), sunset(observer, day, tz)
+            except ValueError:
+                return []
+            out.append(
+                {"day": day.isoformat(), "rise": rise.isoformat(timespec="minutes"), "set": down.isoformat(timespec="minutes")}
+            )
+        return out
+
+    async def _refresh_alerts(self, now: datetime) -> None:
+        """Watches and warnings. After a failure the last ones stay until they run out."""
+        if self._alerts_next and now < self._alerts_next:
+            return
+        self._alerts_next = now + timedelta(minutes=ALERT_REFRESH_MINUTES)
+        try:
+            self.alerts = await async_fetch_alerts(async_get_clientsession(self.hass), *self.location)
+        except (NoaaError, aiohttp.ClientError, TimeoutError, ValueError) as err:
+            _LOGGER.debug("NOAA alerts unavailable: %s", err or type(err).__name__)
+
     async def _refresh_weather(self, now: datetime) -> None:
         if self._forecast_next and now < self._forecast_next:
             return
-        lat, lon = self.opt(CONF_LATITUDE), self.opt(CONF_LONGITUDE)
-        lat = self.hass.config.latitude if lat in (None, "") else float(lat)
-        lon = self.hass.config.longitude if lon in (None, "") else float(lon)
         session = async_get_clientsession(self.hass)
         try:
             if not self._forecast_url:
-                self._forecast_url = await async_get_forecast_url(session, lat, lon)
+                self._forecast_url = await async_get_forecast_url(session, *self.location)
             new = await async_fetch_forecast(session, self._forecast_url, str(self.opt(CONF_TEMP_UNIT)))
             self.forecast = keep_today(new, self.forecast, now.date())
             self._forecast_ok = now
@@ -422,6 +464,13 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
             self._forecast_next = now + timedelta(minutes=WEATHER_RETRY_MINUTES)
             if self._forecast_ok and now - self._forecast_ok > timedelta(hours=WEATHER_STALE_HOURS):
                 self.forecast = {}
+                self.hours = []
+            return
+        try:
+            self.hours = await async_fetch_hours(session, self._forecast_url, str(self.opt(CONF_TEMP_UNIT)))
+        except (NoaaError, aiohttp.ClientError, TimeoutError, ValueError) as err:
+            _LOGGER.warning("NOAA hourly forecast unavailable, keeping the previous one: %s", err or type(err).__name__)
+            self._forecast_next = now + timedelta(minutes=WEATHER_RETRY_MINUTES)
 
     async def _maybe_publish(self, data: RenderData, cfg: RenderConfig, now: datetime, force: bool) -> None:
         ch = content_hash(data, cfg)
@@ -480,6 +529,17 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
 
     # ----- touchscreen / iPad page -----------------------------------------
 
+    @property
+    def recipe(self) -> Recipe | None:
+        """The recipe being cooked. A forgotten one goes away by itself."""
+        if self._recipe and dt_util.now() - self._recipe.received > KEEP_FOR:
+            self._recipe = None
+        return self._recipe
+
+    @recipe.setter
+    def recipe(self, recipe: Recipe | None) -> None:
+        self._recipe = recipe
+
     def _calendar_info(self) -> list[dict[str, Any]]:
         registry = er.async_get(self.hass)
         tags = self.opt(CONF_TAGS) or {}
@@ -521,6 +581,10 @@ class EinkCalendarCoordinator(DataUpdateCoordinator[None]):
             "calendars": self._calendar_info(),
             "events": [e.as_dict() for e in events],
             "forecast": [f.as_dict() for f in self.current_forecast.values()],
+            "hours": self.hours,
+            "alerts": self.alerts,
+            "sun": self._sun(),
+            "recipe": self.recipe.as_dict() if self.recipe else None,
             "problems": [s.name if (s := self.hass.states.get(c)) else c for c in self.problems],
             "all_failing": bool(self.problems) and len(self.problems) == len(self.calendar_ids),
             "photos": len(self.photos.files) if self.photos else 0,

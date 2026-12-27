@@ -49,6 +49,8 @@ def _raw():
 def world(hass: HomeAssistant):
     """Calendars and weather the tests can change while the integration runs."""
     state = {"events": {"calendar.family": _raw()}, "broken": set(), "pulls": 0, "created": []}
+    state["hours"] = lambda: [{"start": dt_util.now().isoformat(), "temp": 61, "pop": 0}]
+    state["alerts"] = lambda: [{"event": "High Wind Warning", "until": ""}]
 
     async def get_events(call: ServiceCall):
         entity_id = call.data["entity_id"]
@@ -66,6 +68,8 @@ def world(hass: HomeAssistant):
     with (
         patch("custom_components.eink_calendar.coordinator.async_get_forecast_url", return_value="u"),
         patch("custom_components.eink_calendar.coordinator.async_fetch_forecast", return_value=_forecast()),
+        patch("custom_components.eink_calendar.coordinator.async_fetch_hours", side_effect=lambda *a: state["hours"]()),
+        patch("custom_components.eink_calendar.coordinator.async_fetch_alerts", side_effect=lambda *a: state["alerts"]()),
         patch("custom_components.eink_calendar.coordinator.UPDATE_ENTITY_COOLDOWN", 0),
     ):
         # Registered after setup so they replace the real calendar actions.
@@ -284,3 +288,64 @@ async def test_options_menu(hass: HomeAssistant, world) -> None:
     assert entry.options["tags"] == {"calendar.family": "F"}  # other sections are untouched
     await change("links", {"new_token": True})
     assert entry.data[CONF_TOKEN] != TOKEN
+
+
+async def test_dashboard_weather(hass: HomeAssistant, hass_client_no_auth, world) -> None:
+    entry = await _setup(hass, world)
+    client = await hass_client_no_auth()
+
+    async def data():
+        return await (await client.get("/api/eink_calendar/kitchen_calendar/data", headers={"X-Eink-Token": TOKEN})).json()
+
+    page = await data()
+    assert page["hours"][0]["temp"] == 61 and page["alerts"][0]["event"] == "High Wind Warning"
+    assert len(page["sun"]) == 4 and page["sun"][1]["day"] == page["today"]
+    assert all(s["rise"] < s["set"] for s in page["sun"])
+
+    # Without hourly weather and alerts, the daily forecast and the last known values stay.
+    def fail():
+        raise TimeoutError
+
+    world["hours"] = world["alerts"] = fail
+    coordinator = entry.runtime_data
+    coordinator._forecast_next = coordinator._alerts_next = None
+    await coordinator.async_refresh()
+    after = await data()
+    assert after["hours"] == page["hours"] and after["alerts"] == page["alerts"] and len(after["forecast"]) == 7
+
+
+async def test_recipe_from_another_app(hass: HomeAssistant, hass_client, hass_client_no_auth, world) -> None:
+    import base64
+
+    await _setup(hass, world)
+    app, screen = await hass_client(), await hass_client_no_auth()
+    url, head = "/api/eink_calendar/recipe", {"X-Eink-Token": TOKEN}
+    device = "/api/eink_calendar/kitchen_calendar"
+    jpeg = b"\xff\xd8picture"
+    chili = {"title": "Chili", "steps": ["Brown the beef."], "pages": [base64.b64encode(jpeg).decode()]}
+
+    # Only someone signed in to Home Assistant can send. The screen's own link isn't enough.
+    assert (await screen.post(url, json=chili)).status == 401
+    assert (await screen.post(url, json=chili, headers=head)).status == 401
+    assert (await (await app.get(url)).json()) == {"screens": ["Kitchen Calendar"]}
+    assert (await app.post(url, json={"title": "Empty"})).status == 400
+    assert (await app.post(url + "?device=garage", json=chili)).status == 404
+    assert (await app.post(url, json=chili)).status == 200
+
+    async def shown():
+        return (await (await screen.get(device + "/data", headers=head)).json())["recipe"]
+
+    first = await shown()
+    assert first["title"] == "Chili" and first["pages"] == 1
+    page = f"{device}/recipe/{first['id']}"
+    assert await (await screen.get(page + "/0", headers=head)).read() == jpeg
+    assert (await screen.get(page + "/0")).status == 404  # no token
+    assert (await screen.get(page + "/1", headers=head)).status == 404
+
+    # Finishing the first recipe late doesn't put away the second one.
+    await app.post(url, json={**chili, "title": "Soup"})
+    assert (await screen.post(page + "/done", headers=head)).status == 200
+    second = await shown()
+    assert second["title"] == "Soup"
+    await screen.post(f"{device}/recipe/{second['id']}/done", headers=head)
+    assert await shown() is None

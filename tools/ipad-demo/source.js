@@ -46,6 +46,12 @@ function sampleWeather(today){
   const W=[['Sunny','sun',68,49,0],['Partly Sunny','partly',66,50,10],['Chance Rain Showers','rain',61,48,60],['Rain Likely','rain',58,46,80],['Mostly Cloudy','cloudy',62,45,15],['Patchy Fog','fog',65,46,null],['Sunny','sun',70,48,0]];
   return W.map(([short,icon,high,low,pop],i)=>({day:plus(today,i),short,icon,high,low,pop}));
 }
+function sampleHours(today){
+  const now=new Date();now.setMinutes(0,0,0);const W=sampleWeather(today);
+  return Array.from({length:60},(_,i)=>{const t=new Date(+now+i*36e5),h=t.getHours(),n=Math.round((day(iso(t))-day(today))/864e5),f=W[Math.min(n,6)],lift=(1+Math.cos((h-14)/12*Math.PI))/2,wet=f.pop>=50&&h>9&&h<21;
+    return{start:t.toISOString(),temp:Math.round(f.low+(f.high-f.low)*lift),icon:wet?'rain':f.pop>=50?'cloudy':f.icon,short:wet?'Rain Likely':f.pop>=50?'Mostly Cloudy':h>6&&h<17?f.short:f.icon==='sun'?'Clear':f.short,pop:wet?Math.round(f.pop*(1-Math.abs(h-15)/14)):(f.pop||0)>=50?15:5,wind:3+Math.round(lift*7)}});
+}
+const sampleSun=today=>[-1,0,1,2].map(i=>{const k=plus(today,i);return{day:k,rise:k+'T06:49',set:`${k}T16:${50+i}`}});
 function sampleEvents(from){
   const out=[],T=(n,h,m,len,summary,c,x={})=>{const a=day(plus(from,n));a.setHours(h,m);const b=new Date(+a+len*6e4);out.push({summary,start:a.toISOString(),end:b.toISOString(),all_day:false,first:iso(a),last:iso(new Date(b-1)),bar:false,tag:c[0].toUpperCase(),calendars:[c],bin:null,location:'',description:'',...x})};
   const A=(n,len,summary,c,x={})=>out.push({summary,start:plus(from,n),end:plus(from,n+len),all_day:true,first:plus(from,n),last:plus(from,n+len-1),bar:true,tag:(c||' ')[0].toUpperCase().trim(),calendars:c?[c]:[],bin:null,location:'',description:'',...x});
@@ -55,7 +61,7 @@ function sampleEvents(from){
 }
 async function build(start){
   const today=iso(new Date()),base=day(start||today);base.setDate(base.getDate()-base.getDay());const from=iso(base),to=plus(from,WEEKS*7);
-  const d={name:'Demo',title:'',today,start:from,weeks:WEEKS,show_end:false,unit:'F',problems:[],photos:pictures.length||3,photo_error:'',photo_seconds:8,idle_minutes:5,quiet:null,battery:null,forecast:sampleWeather(today)};
+  const d={name:'Demo',title:'',today,start:from,weeks:WEEKS,show_end:false,unit:'F',problems:[],photos:pictures.length||3,photo_error:'',photo_seconds:8,idle_minutes:5,quiet:null,battery:null,forecast:sampleWeather(today),hours:sampleHours(today),sun:sampleSun(today),alerts:[],recipe:cook};
   await ready;
   if(!mcp){Object.assign(d,{calendars:[['family','Family'],['alex','Alex'],['sam','Sam']].map(([id,name],i)=>({id,name,tag:name[0],color:PALETTE[i],can_add:true})),events:merge([[...sampleEvents(from),...added]]),note:'Sample events and weather'})}
   else{
@@ -66,7 +72,10 @@ async function build(start){
   }
   d.version=hash(JSON.stringify(d));d.synced=new Date().toISOString();return d;
 }
-let last=null,added=[],pictures=[],turn=0,panelData=null;
+let cook=null,last=null,added=[],pictures=[],turn=0,panelData=null;
+const RECIPE=id=>({id:'r'+id,title:'Weeknight Turkey Chili',note:'Double batch',text:'',pages:0,
+  ingredients:['2 tablespoons olive oil','2 onions, chopped','4 cloves garlic, minced','2 pounds ground turkey','3 tablespoons chili powder','2 teaspoons cumin','2 (28 oz) cans crushed tomatoes','4 (15 oz) cans beans, drained','2 cups chicken broth','Salt, to taste'],
+  steps:['Warm the oil in a large pot over medium heat. Cook the onions until soft, about 6 minutes, then stir in the garlic for 1 minute.','Add the turkey. Break it up with a spoon and cook until no pink is left, about 8 minutes.','Stir in the chili powder and cumin and cook for 1 minute.','Add the tomatoes, beans and broth. Bring to a boil, then lower the heat and simmer for 30 minutes, stirring now and then.','Taste, add salt, and serve with your favorite toppings.']});
 /* sample pictures, drawn here, until the person picks their own */
 function scene(n){
   const S=[['#263c6e','#f7b078',['#786082','#52426a','#2c2848','#141428']],['#78bee1','#ecf4f0',['#96bebe','#60968c','#366c5c','#183e34']],['#facd96','#fcecd2',['#dea078','#ba6c54','#82423c','#4a2428']]][n%3],c=document.createElement('canvas'),w=c.width=1600,h=c.height=1067,x=c.getContext('2d');
@@ -84,6 +93,8 @@ window.calendarSource={
   },
   photos:async()=>[...(pictures.length?pictures.keys():[0,1,2])].sort(()=>Math.random()-.5).map(i=>'p'+i),
   photo:async id=>{const i=+id.slice(1),f=pictures[i];return{url:URL.createObjectURL(f||await scene(i)),taken:f?iso(new Date(f.lastModified)):''}},
+  recipePage:async()=>URL.createObjectURL(await scene(1)),
+  async recipeDone(){cook=null},
   async wake(kind,shown){panelData=await build(null);return{hash:panelData.version,redraw:panelData.version!==shown,sleep_s:1800}},
   panel(){
     const{el,weeksOf,icon}=app,d=panelData,f=d.forecast[0];
@@ -97,7 +108,7 @@ window.calendarSource={
       const dlg=document.getElementById('dlg'),chosen=new Set(saved.get('chosen',[])),row=(t,fn)=>el('button',{onclick:()=>{dlg.close();fn()}},t);
       dlg.replaceChildren(el('div',{class:'sheet'},el('h2',{},'Demo options'),
         el('span',{class:'fine'},mcp?'Showing your own Google calendars. New events show here within 30 seconds. The weather is a sample; the real NOAA forecast needs Home Assistant.':'Showing sample events. '+(why||'To see your own, open this page signed in to Claude with Google Calendar connected.')),
-        el('div',{class:'row'},row('Photo screensaver',a.screensaver),row('Use my photos',()=>pick.click())),
+        el('div',{class:'row'},row('Photo screensaver',a.screensaver),row('Use my photos',()=>pick.click()),row('Send a sample recipe',()=>{cook=RECIPE(Date.now());a.load()})),
         ...(mcp&&all?[el('b',{},'Calendars to show'),...all.map(c=>{const box=el('input',{type:'checkbox',checked:chosen.has(c.id)});box.addEventListener('change',()=>{box.checked?chosen.add(c.id):chosen.delete(c.id);saved.set('chosen',[...chosen])});return el('label',{class:'check'},box,c.name)})]:[]),
         el('div',{class:'row'},el('button',{class:'main',onclick:()=>{dlg.close();a.load()}},'Done'))));
       dlg.showModal();

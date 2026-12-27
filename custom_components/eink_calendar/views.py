@@ -10,9 +10,16 @@ For the iPad / Raspberry Pi page:
   POST /api/eink_calendar/<device>/event                                        -> add an event
   GET  /api/eink_calendar/<device>/photos                                       -> list of ids
   GET  /api/eink_calendar/<device>/photo/<id>?w=&h=                             -> JPEG
+  GET  /api/eink_calendar/<device>/recipe/<id>/<page>                           -> JPEG
+  POST /api/eink_calendar/<device>/recipe/<id>/done                             -> put the recipe away
 
-None of these use Home Assistant's login (an ESP32 can't do OAuth, and a wall
-screen shouldn't hold an account). Every /api call needs the random per-device
+For other apps, such as Coriander's "Make This Now" button. This one does use Home Assistant's
+login: send a long-lived access token as "Authorization: Bearer <token>":
+  GET  /api/eink_calendar/recipe                                                -> names of the screens
+  POST /api/eink_calendar/recipe[?device=<device>]                              -> show a recipe on them
+
+The others don't use Home Assistant's login (an ESP32 can't do OAuth, and a wall
+screen shouldn't hold an account). Each of those /api calls needs the random per-device
 token instead, in the query or an X-Eink-Token header; anything else gets a 404.
 """
 
@@ -30,6 +37,7 @@ from aiohttp import web
 from homeassistant.components.http import KEY_HASS, HomeAssistantView, StaticPathConfig
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 
 from .const import (
     API_BASE_PATH,
@@ -39,6 +47,8 @@ from .const import (
     PAGE_PATH,
     STATIC_PATH,
 )
+
+from .core.recipe import parse_recipe
 
 if TYPE_CHECKING:
     from .coordinator import EinkCalendarCoordinator
@@ -174,6 +184,61 @@ class PhotoView(_DeviceView):
         )
 
 
+class RecipePageView(_DeviceView):
+    url = API_BASE_PATH + "/{device_id}/recipe/{recipe_id}/{page}"
+    name = "api:eink_calendar:recipe_page"
+
+    async def get(self, request: web.Request, device_id: str, recipe_id: str, page: str) -> web.Response:
+        recipe = self.coordinator(request, device_id).recipe
+        number = _int(page)
+        if recipe is None or recipe.id != recipe_id or number is None or not 0 <= number < len(recipe.pages):
+            raise web.HTTPNotFound
+        return web.Response(
+            body=recipe.pages[number], content_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"}
+        )
+
+    async def post(self, request: web.Request, device_id: str, recipe_id: str, page: str) -> web.Response:
+        coordinator = self.coordinator(request, device_id)
+        if page != "done":
+            raise web.HTTPNotFound
+        # A newer recipe may have arrived since this screen last looked. That one stays.
+        if coordinator.recipe and coordinator.recipe.id == recipe_id:
+            coordinator.recipe = None
+        return self.json({"ok": True})
+
+
+class RecipeView(HomeAssistantView):
+    """Receives a recipe from someone signed in to Home Assistant."""
+
+    url = API_BASE_PATH + "/recipe"
+    name = "api:eink_calendar:recipe"
+
+    def screens(self, request: web.Request) -> list[EinkCalendarCoordinator]:
+        device = request.query.get("device")
+        return [
+            entry.runtime_data
+            for entry in request.app[KEY_HASS].config_entries.async_entries(DOMAIN)
+            if entry.state is ConfigEntryState.LOADED and device in (None, entry.data.get(CONF_DEVICE_ID))
+        ]
+
+    async def get(self, request: web.Request) -> web.Response:
+        return self.json({"screens": [c.config_entry.title for c in self.screens(request)]})
+
+    async def post(self, request: web.Request) -> web.Response:
+        try:
+            recipe = parse_recipe(await request.json(), dt_util.now())
+        except json.JSONDecodeError:
+            return self.json_message("Bad request", HTTPStatus.BAD_REQUEST)
+        except ValueError as err:
+            return self.json_message(str(err), HTTPStatus.BAD_REQUEST)
+        screens = self.screens(request)
+        if not screens:
+            return self.json_message("No wall calendar is set up", HTTPStatus.NOT_FOUND)
+        for coordinator in screens:
+            coordinator.recipe = recipe
+        return self.json({"screens": [c.config_entry.title for c in screens]})
+
+
 class PageView(HomeAssistantView):
     """The page itself holds no private data, so it needs no token."""
 
@@ -190,7 +255,17 @@ async def async_register_views(hass: HomeAssistant) -> None:
     if domain_data.get("views_registered"):
         return
     domain_data["views_registered"] = True
-    for view in (StatusView, ImageView, DataView, EventView, PhotosView, PhotoView, PageView):
+    for view in (
+        StatusView,
+        ImageView,
+        DataView,
+        EventView,
+        PhotosView,
+        PhotoView,
+        RecipePageView,
+        RecipeView,
+        PageView,
+    ):
         hass.http.register_view(view())
     await hass.http.async_register_static_paths(
         [StaticPathConfig(f"{STATIC_PATH}/fonts", str(HERE / "core" / "fonts"), True)]

@@ -6,7 +6,7 @@ forecast, and shows them on any of these:
 | Screen | What you get |
 | --- | --- |
 | **Battery e-paper** (Seeed reTerminal E1003, 10.3") | Black and white, months per charge, updates every 30 minutes |
-| **Touchscreen** (Raspberry Pi and any touch monitor) | Bright colours on white with an E-ink black-and-white switch, 3, 4 or 5 days, a week or 5 weeks, holiday pictures, tap for details, add events, photo screensaver from a NAS folder |
+| **Touchscreen** (Raspberry Pi and any touch monitor) | Bright colours on white with an E-ink black-and-white switch, 3 days, a week or a month, a weather and countdown dashboard, holiday pictures, recipes sent from another app, tap for details, add events, photo screensaver from a NAS folder |
 | **iPad and phone** | The same calendar, in Home Assistant's sidebar or full screen from its link |
 
 | Color | E-ink switch |
@@ -16,6 +16,10 @@ forecast, and shows them on any of these:
 | 3 days | Week |
 | --- | --- |
 | ![Three days with a card for each event](docs/images/three-days.png) | ![One week](docs/images/week.png) |
+
+| Dashboard | Recipe |
+| --- | --- |
+| ![Two days of weather, upcoming events, countdowns, sun and moon](docs/images/dashboard.png) | ![A recipe with ingredients and steps in large type](docs/images/recipe.png) |
 
 (Sample data.)
 
@@ -60,8 +64,9 @@ If you're thinking about the e-paper display, the preview link shows the exact p
 
 ### Views and holidays
 
-The buttons at the top switch between 3, 4 and 5 days, a week, and all the weeks. The day views and the week start today;
-the arrows move by that many days, and a screen left on other days returns to today by itself. Each screen remembers its own view.
+The buttons at the top switch between 3 days, a week, and a month. 3 days and the week start today, and the month starts with this
+week and shows as many weeks as you chose in the settings. Swipe left or right to move a week (3 days in the 3-day view), and up or
+down to move a month. A screen left on other days returns to today by itself. Each screen remembers its own view.
 
 Holidays get a small picture, in colour or as a line drawing in the E-ink look: New Year's Eve and Day, Martin Luther King Jr. Day,
 Groundhog Day, Lunar New Year, Valentine's Day, Presidents' Day, St. Patrick's Day, Eid al-Fitr, Passover, Easter, Earth Day,
@@ -70,6 +75,31 @@ Día de los Muertos, Diwali, Veterans Day, Thanksgiving, all eight nights of Han
 one out on a screen, tap its day and turn off **Show picture**. The dates are worked out on the screen, except Diwali's, which are
 listed through 2030 in `web/index.html`. Eid can differ by a day, because it depends on sighting the moon. The battery e-paper
 picture doesn't show these.
+
+### Dashboard
+
+**Calendar | Dashboard** at the top switches screens. The dashboard shows:
+
+- the NOAA forecast hour by hour for the next two days, with rain chances, the best dry daylight hours to be outside, and when rain is likely
+- upcoming events, and countdowns to holidays, trips and birthdays
+- sunrise, sunset and the moon, the next bin day, a question to ask at dinner, and a photo from your photo folder
+
+Watches and warnings from the National Weather Service for your location appear on both screens while they last. They're checked every
+5 minutes and are a convenience: keep a phone or weather radio for emergencies.
+
+### Send a recipe to the screen
+
+Another app can put a recipe on the screen, where it stays until someone taps **Done cooking** (or for 12 hours). The app signs in to
+Home Assistant with a long-lived access token (your profile, Security tab):
+
+```bash
+curl -X POST http://YOUR-HOME-ASSISTANT/api/eink_calendar/recipe \
+  -H "Authorization: Bearer YOUR_TOKEN" -H "Content-Type: application/json" \
+  -d '{"title": "Chili", "ingredients": ["1 lb beef"], "steps": ["Brown the beef."]}'
+```
+
+Optional: `note`, `text` (for a recipe without separate steps), and `pages`, up to 6 JPEG pictures in base64. The whole request can be
+up to 16 MB. Add `?device=` with a calendar's device id to send to one of several calendars.
 
 ### Raspberry Pi touchscreen
 
