@@ -1,0 +1,140 @@
+Application, 0x10276df70, pid: 2570, label: 'Wall Calendar' <App element pid: 2570>
+  Window (Main), 0x1027756c0, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 2570, elementOrHash.elementID: 4314397504.4>
+    Other, 0x102772a00, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 2570, elementOrHash.elementID: 4322381616.5>
+      Other, 0x1027703f0, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 2570, elementOrHash.elementID: 4322547616.6>
+        Other, 0x102779010, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 2570, elementOrHash.elementID: 4322529616.7>
+          Other, 0x102779450, {{0.0, 0.0}, {1920.0, 1080.0}} <AX element pid: 2570, elementOrHash.elementID: 105553172064928.8>
+            StaticText, 0x10277a710, {{80.0, 47.0}, {296.0, 55.0}}, label: 'January 2027' <AX element pid: 2570, elementOrHash.elementID: 105553172006096.9>
+            Button, 0x10277b5d0, {{1432.5, 46.5}, {124.5, 55.5}}, label: 'Month', Selected <AX element pid: 2570, elementOrHash.elementID: 105553171973152.14>
+            StaticText, 0x10277b6f0, {{1661.5, 47.0}, {178.5, 55.0}}, label: '6:50 PM' <AX element pid: 2570, elementOrHash.elementID: 105553171973856.11>
+            Button, 0x10277b810, {{709.5, 62.0}, {14.0, 24.5}}, identifier: 'chevron.left', label: 'Earlier' <AX element pid: 2570, elementOrHash.elementID: 105553172223664.105>
+            Button, 0x10277b930, {{779.0, 57.5}, {75.0, 33.5}}, label: 'Today' <AX element pid: 2570, elementOrHash.elementID: 105553172224016.106>
+            Button, 0x10277ba50, {{909.5, 62.0}, {14.0, 24.5}}, identifier: 'chevron.right', label: 'Later' <AX element pid: 2570, elementOrHash.elementID: 105553172224368.107>
+            Button, 0x10277bb70, {{1003.0, 57.5}, {136.5, 33.5}}, label: 'Dashboard' <AX element pid: 2570, elementOrHash.elementID: 105553171972096.10>
+            Button, 0x10277bc90, {{1193.5, 57.5}, {83.0, 33.5}}, label: '3 days' <AX element pid: 2570, elementOrHash.elementID: 105553171972448.12>
+            Button, 0x10277bdb0, {{1330.5, 57.5}, {70.0, 33.5}}, label: 'Week' <AX element pid: 2570, elementOrHash.elementID: 105553171972800.13>
+            Button, 0x10277bed0, {{1587.5, 59.5}, {29.5, 29.5}}, identifier: 'gearshape.fill', label: 'Settings' <AX element pid: 2570, elementOrHash.elementID: 105553171973504.15>
+            StaticText, 0x10277bff0, {{164.0, 124.5}, {83.0, 29.0}}, label: 'Sunday' <AX element pid: 2570, elementOrHash.elementID: 105553172224720.108>
+            StaticText, 0x10277c110, {{413.0, 124.5}, {88.5, 29.0}}, label: 'Monday' <AX element pid: 2570, elementOrHash.elementID: 105553172224896.109>
+            StaticText, 0x10277c230, {{662.5, 124.5}, {92.5, 29.0}}, label: 'Tuesday' <AX element pid: 2570, elementOrHash.elementID: 105553172225072.110>
+            StaticText, 0x10277c350, {{895.5, 124.5}, {129.0, 29.0}}, label: 'Wednesday' <AX element pid: 2570, elementOrHash.elementID: 105553172225248.111>
+            StaticText, 0x10277c470, {{1159.5, 124.5}, {103.5, 29.0}}, label: 'Thursday' <AX element pid: 2570, elementOrHash.elementID: 105553172225424.112>
+            StaticText, 0x10277c590, {{1429.0, 124.5}, {68.0, 29.0}}, label: 'Friday' <AX element pid: 2570, elementOrHash.elementID: 105553172225600.113>
+            StaticText, 0x10277c6b0, {{1665.0, 124.5}, {99.0, 29.0}}, label: 'Saturday' <AX element pid: 2570, elementOrHash.elementID: 105553172225776.114>
+            Button, 0x10277c7d0, {{80.0, 159.5}, {246.5, 172.0}}, label: 'Sunday, December 27, 10:00 AM Farmers market, 5:30 PM Swim lesson' <AX element pid: 2570, elementOrHash.elementID: 105553172163760.232>
+              StaticText, 0x10277c8f0, {{80.0, 159.5}, {246.5, 172.0}}, label: '27' <AX element pid: 2570, elementOrHash.elementID: 105553172225952.152>
+              Image, 0x10277ca10, {{250.0, 168.0}, {21.5, 21.5}}, identifier: 'sun.max.fill', label: 'Brightness Higher' <AX element pid: 2570, elementOrHash.elementID: 105553172165872.238>
+              StaticText, 0x10277cb30, {{279.0, 165.5}, {37.5, 26.5}}, label: '68°' <AX element pid: 2570, elementOrHash.elementID: 105553172164816.239>
+              StaticText, 0x10277cc50, {{108.0, 199.5}, {188.0, 26.5}}, label: '10a Farmers market' <AX element pid: 2570, elementOrHash.elementID: 105553172167280.240>
+              StaticText, 0x10277cd70, {{108.0, 229.5}, {182.5, 26.5}}, label: '5:30p Swim lesson' <AX element pid: 2570, elementOrHash.elementID: 105553172164640.241>
+            Button, 0x10277ce90, {{332.5, 159.5}, {246.0, 172.0}}, label: 'Monday, December 28, 5:30 PM Swim lesson, 6:30 PM Yoga' <AX element pid: 2570, elementOrHash.elementID: 105553172073040.233>
+              StaticText, 0x10277cfb0, {{332.5, 159.5}, {246.0, 172.0}}, label: '28' <AX element pid: 2570, elementOrHash.elementID: 105553172227008.153>
+              Image, 0x10277d0d0, {{496.5, 168.0}, {29.5, 21.0}}, identifier: 'cloud.sun.fill', label: 'Partly Cloudy' <AX element pid: 2570, elementOrHash.elementID: 105553172162880.242>
+              StaticText, 0x10277d1f0, {{531.0, 165.5}, {37.5, 26.5}}, label: '66°' <AX element pid: 2570, elementOrHash.elementID: 105553172155664.243>
+              StaticText, 0x10277d310, {{360.5, 199.5}, {182.5, 26.5}}, label: '5:30p Swim lesson' <AX element pid: 2570, elementOrHash.elementID: 105553172154784.244>
+              StaticText, 0x10277d430, {{360.5, 229.5}, {111.5, 26.5}}, label: '6:30p Yoga' <AX element pid: 2570, elementOrHash.elementID: 105553172152320.245>
+            Button, 0x10277d550, {{584.5, 159.5}, {246.5, 172.0}}, label: 'Tuesday, December 29, 4:00 PM Piano lesson, 6:00 PM Hockey practice' <AX element pid: 2570, elementOrHash.elementID: 105553171981424.234>
+              StaticText, 0x10277d670, {{584.5, 159.5}, {246.5, 172.0}}, label: '29' <AX element pid: 2570, elementOrHash.elementID: 105553172228064.154>
+              StaticText, 0x10277d790, {{638.0, 166.5}, {25.0, 24.0}}, label: 'Street sweeping' <AX element pid: 2570, elementOrHash.elementID: 105553171979312.246>
+              Image, 0x10277d8b0, {{758.5, 167.0}, {22.5, 23.0}}, identifier: 'cloud.rain.fill', label: 'Rain' <AX element pid: 2570, elementOrHash.elementID: 105553171979664.247>
+              StaticText, 0x10277d9d0, {{787.5, 165.5}, {33.5, 26.5}}, label: '61°' <AX element pid: 2570, elementOrHash.elementID: 105553171980896.248>
+              StaticText, 0x10277daf0, {{612.5, 199.5}, {151.0, 26.5}}, label: '4p Piano lesson' <AX element pid: 2570, elementOrHash.elementID: 105553171981072.249>
+              StaticText, 0x10277dc10, {{612.5, 229.5}, {185.0, 26.5}}, label: '6p Hockey practice' <AX element pid: 2570, elementOrHash.elementID: 105553171981248.250>
+            Button, 0x10277dd30, {{837.0, 159.5}, {246.0, 172.0}}, label: 'Wednesday, December 30, 9:00 AM Oil change' <AX element pid: 2570, elementOrHash.elementID: 105553171983536.235>
+              StaticText, 0x10277de50, {{837.0, 159.5}, {246.0, 172.0}}, label: '30' <AX element pid: 2570, elementOrHash.elementID: 105553172229296.155>
+              Image, 0x10277e070, {{893.5, 168.0}, {20.5, 21.5}}, identifier: 'arrow.3.trianglepath', label: 'Recycling' <AX element pid: 2570, elementOrHash.elementID: 105553171979488.251>
+              Image, 0x10277e190, {{923.5, 167.5}, {19.0, 22.0}}, identifier: 'trash.fill', label: 'Trash' <AX element pid: 2570, elementOrHash.elementID: 105553171981600.252>
+              Image, 0x10277e2b0, {{1006.5, 167.0}, {22.5, 23.0}}, identifier: 'cloud.rain.fill', label: 'Rain' <AX element pid: 2570, elementOrHash.elementID: 105553171981776.253>
+              StaticText, 0x10277e3d0, {{1035.5, 165.5}, {37.5, 26.5}}, label: '58°' <AX element pid: 2570, elementOrHash.elementID: 105553171981952.254>
+              StaticText, 0x10277e4f0, {{865.0, 199.5}, {132.0, 26.5}}, label: '9a Oil change' <AX element pid: 2570, elementOrHash.elementID: 105553171984064.255>
+            Button, 0x10277e610, {{1089.0, 159.5}, {246.5, 172.0}}, label: 'Thursday, December 31, New Year’s Eve' <AX element pid: 2570, elementOrHash.elementID: 105553172231232.119>
+              StaticText, 0x10277e730, {{1101.0, 163.0}, {30.0, 31.5}}, label: '31' <AX element pid: 2570, elementOrHash.elementID: 105553172230528.160>
+              StaticText, 0x10277e850, {{1139.0, 164.0}, {27.0, 29.0}}, label: '🥳' <AX element pid: 2570, elementOrHash.elementID: 105553172230704.161>
+              Image, 0x10277e970, {{1258.5, 171.0}, {23.5, 15.5}}, identifier: 'cloud.fill', label: 'Mostly Cloudy' <AX element pid: 2570, elementOrHash.elementID: 105553171979136.256>
+              StaticText, 0x10277ea90, {{1289.0, 165.5}, {36.5, 26.5}}, label: '62°' <AX element pid: 2570, elementOrHash.elementID: 105553171983888.257>
+            Button, 0x10277ebb0, {{1341.5, 159.5}, {246.0, 172.0}}, label: 'Friday, January 1, New Year’s Day, 6:30 PM Pizza night' <AX element pid: 2570, elementOrHash.elementID: 105553172232288.120>
+              StaticText, 0x10277ecd0, {{1353.5, 163.0}, {63.5, 31.5}}, label: 'Jan 1' <AX element pid: 2570, elementOrHash.elementID: 105553172231408.162>
+              StaticText, 0x10277edf0, {{1425.0, 164.0}, {27.0, 29.0}}, label: '🎉' <AX element pid: 2570, elementOrHash.elementID: 105553172231584.163>
+              Image, 0x10277ef10, {{1511.5, 167.5}, {22.5, 22.0}}, identifier: 'cloud.fog.fill', label: 'Fog' <AX element pid: 2570, elementOrHash.elementID: 105553171984240.258>
+              StaticText, 0x10277f030, {{1540.5, 165.5}, {37.0, 26.5}}, label: '65°' <AX element pid: 2570, elementOrHash.elementID: 105553171982832.259>
+              StaticText, 0x10277f150, {{1369.5, 199.5}, {168.0, 26.5}}, label: '6:30p Pizza night' <AX element pid: 2570, elementOrHash.elementID: 105553171982304.260>
+            Button, 0x10277f270, {{1593.5, 159.5}, {246.5, 172.0}}, label: 'Saturday, January 2, 9:00 AM Soccer game, 6:30 PM Dinner with friends' <AX element pid: 2570, elementOrHash.elementID: 105553172233344.121>
+              StaticText, 0x10277f390, {{1605.5, 163.0}, {16.5, 31.5}}, label: '2' <AX element pid: 2570, elementOrHash.elementID: 105553172232464.164>
+              Image, 0x10277f4b0, {{1765.0, 168.0}, {21.5, 21.5}}, identifier: 'sun.max.fill', label: 'Brightness Higher' <AX element pid: 2570, elementOrHash.elementID: 105553171982656.261>
+              StaticText, 0x10277f5d0, {{1794.0, 165.5}, {36.0, 26.5}}, label: '70°' <AX element pid: 2570, elementOrHash.elementID: 105553171983008.262>
+              StaticText, 0x10277f6f0, {{1621.5, 199.5}, {155.0, 26.5}}, label: '9a Soccer game' <AX element pid: 2570, elementOrHash.elementID: 105553171980544.263>
+              StaticText, 0x10277f810, {{1621.5, 229.5}, {207.5, 26.5}}, label: '6:30p Dinner with friends' <AX element pid: 2570, elementOrHash.elementID: 105553171985824.264>
+            Button, 0x10277f930, {{80.0, 337.5}, {246.5, 172.0}}, label: 'Sunday, January 3' <AX element pid: 2570, elementOrHash.elementID: 105553172233520.122>
+            Button, 0x10277fa50, {{332.5, 337.5}, {246.0, 172.0}}, label: 'Monday, January 4, 6:30 PM Yoga' <AX element pid: 2570, elementOrHash.elementID: 105553172026704.123>
+              StaticText, 0x10277fb70, {{344.5, 341.0}, {17.5, 31.5}}, label: '4' <AX element pid: 2570, elementOrHash.elementID: 105553172233872.170>
+              StaticText, 0x10277fc90, {{360.5, 377.5}, {111.5, 26.5}}, label: '6:30p Yoga' <AX element pid: 2570, elementOrHash.elementID: 105553171984592.265>
+            Button, 0x10277fdb0, {{584.5, 337.5}, {246.5, 172.0}}, label: 'Tuesday, January 5, Family trip, 4:00 PM Piano lesson, 6:00 PM Hockey practice' <AX element pid: 2570, elementOrHash.elementID: 105553172026352.124>
+              StaticText, 0x10277fed0, {{596.5, 341.0}, {17.0, 31.5}}, label: '5' <AX element pid: 2570, elementOrHash.elementID: 105553172028464.175>
+              StaticText, 0x10277fff0, {{612.5, 407.5}, {151.0, 26.5}}, label: '4p Piano lesson' <AX element pid: 2570, elementOrHash.elementID: 105553171907616.266>
+              StaticText, 0x102780110, {{612.5, 437.5}, {185.0, 26.5}}, label: '6p Hockey practice' <AX element pid: 2570, elementOrHash.elementID: 105553171907088.267>
+            Button, 0x102780380, {{837.0, 337.5}, {246.0, 172.0}}, label: 'Wednesday, January 6, Family trip' <AX element pid: 2570, elementOrHash.elementID: 105553172029520.125>
+              StaticText, 0x1027804a0, {{849.0, 341.0}, {17.5, 31.5}}, label: '6' <AX element pid: 2570, elementOrHash.elementID: 105553172026000.181>
+              Image, 0x1027805c0, {{876.0, 345.5}, {19.0, 22.0}}, identifier: 'trash.fill', label: 'Trash' <AX element pid: 2570, elementOrHash.elementID: 105553172028992.183>
+            Button, 0x1027806e0, {{1089.0, 337.5}, {246.5, 172.0}}, label: 'Thursday, January 7, Family trip' <AX element pid: 2570, elementOrHash.elementID: 105553172031632.126>
+            Button, 0x102780800, {{1341.5, 337.5}, {246.0, 172.0}}, label: 'Friday, January 8, Family trip, 6:30 PM Pizza night' <AX element pid: 2570, elementOrHash.elementID: 105553172030576.127>
+              StaticText, 0x102780920, {{1353.5, 341.0}, {17.5, 31.5}}, label: '8' <AX element pid: 2570, elementOrHash.elementID: 105553172032512.190>
+              StaticText, 0x102780a40, {{1369.5, 407.5}, {168.0, 26.5}}, label: '6:30p Pizza night' <AX element pid: 2570, elementOrHash.elementID: 105553171921520.268>
+            Button, 0x102780b60, {{1593.5, 337.5}, {246.5, 172.0}}, label: 'Saturday, January 9' <AX element pid: 2570, elementOrHash.elementID: 105553172034624.128>
+            StaticText, 0x102780c80, {{590.5, 377.5}, {991.0, 26.5}}, label: 'Family trip' <AX element pid: 2570, elementOrHash.elementID: 105553171921344.236>
+            Button, 0x102780da0, {{80.0, 515.5}, {246.5, 172.5}}, label: 'Sunday, January 10' <AX element pid: 2570, elementOrHash.elementID: 105553172036736.130>
+            Button, 0x102780ec0, {{332.5, 515.5}, {246.0, 172.5}}, label: 'Monday, January 11, 1:00 PM Haircut, 6:30 PM Yoga' <AX element pid: 2570, elementOrHash.elementID: 105553172021248.131>
+              StaticText, 0x102780fe0, {{344.5, 519.0}, {26.0, 31.5}}, label: '11' <AX element pid: 2570, elementOrHash.elementID: 105553172022832.199>
+              StaticText, 0x102781100, {{360.5, 555.5}, {96.0, 26.5}}, label: '1p Haircut' <AX element pid: 2570, elementOrHash.elementID: 105553171918880.269>
+              StaticText, 0x102781220, {{360.5, 585.5}, {111.5, 26.5}}, label: '6:30p Yoga' <AX element pid: 2570, elementOrHash.elementID: 105553171917472.270>
+            Button, 0x102781340, {{584.5, 515.5}, {246.5, 172.5}}, label: 'Tuesday, January 12, 4:00 PM Piano lesson, 6:00 PM Hockey practice' <AX element pid: 2570, elementOrHash.elementID: 105553172024240.132>
+              StaticText, 0x102781460, {{596.5, 519.0}, {29.0, 31.5}}, label: '12' <AX element pid: 2570, elementOrHash.elementID: 105553172021424.201>
+              StaticText, 0x102781580, {{633.5, 522.5}, {25.0, 24.0}}, label: 'Street sweeping' <AX element pid: 2570, elementOrHash.elementID: 105553171915712.271>
+              StaticText, 0x1027816a0, {{612.5, 555.5}, {151.0, 26.5}}, label: '4p Piano lesson' <AX element pid: 2570, elementOrHash.elementID: 105553171918528.272>
+              StaticText, 0x1027817c0, {{612.5, 585.5}, {185.0, 26.5}}, label: '6p Hockey practice' <AX element pid: 2570, elementOrHash.elementID: 105553171919056.273>
+            Button, 0x1027818e0, {{837.0, 515.5}, {246.0, 172.5}}, label: 'Wednesday, January 13, 3:30 PM Parent-teacher conference' <AX element pid: 2570, elementOrHash.elementID: 105553172025296.133>
+              StaticText, 0x102781a00, {{849.0, 519.0}, {30.0, 31.5}}, label: '13' <AX element pid: 2570, elementOrHash.elementID: 105553172024768.204>
+              Image, 0x102781b20, {{889.0, 524.0}, {20.5, 21.5}}, identifier: 'arrow.3.trianglepath', label: 'Recycling' <AX element pid: 2570, elementOrHash.elementID: 105553171911136.274>
+              Image, 0x102781c40, {{919.0, 523.5}, {19.0, 22.0}}, identifier: 'trash.fill', label: 'Trash' <AX element pid: 2570, elementOrHash.elementID: 105553172025120.205>
+              StaticText, 0x102781d60, {{865.0, 555.5}, {204.0, 26.5}}, label: '3:30p Parent-teacher conference' <AX element pid: 2570, elementOrHash.elementID: 105553171917648.275>
+            Button, 0x102781e80, {{1089.0, 515.5}, {246.5, 172.5}}, label: 'Thursday, January 14' <AX element pid: 2570, elementOrHash.elementID: 105553172028112.134>
+            Button, 0x102781fa0, {{1341.5, 515.5}, {246.0, 172.5}}, label: 'Friday, January 15, 6:30 PM Pizza night' <AX element pid: 2570, elementOrHash.elementID: 105553172009440.135>
+              StaticText, 0x1027820c0, {{1353.5, 519.0}, {29.5, 31.5}}, label: '15' <AX element pid: 2570, elementOrHash.elementID: 105553172010672.206>
+              StaticText, 0x1027821e0, {{1369.5, 555.5}, {168.0, 26.5}}, label: '6:30p Pizza night' <AX element pid: 2570, elementOrHash.elementID: 105553171920992.276>
+            Button, 0x102782300, {{1593.5, 515.5}, {246.5, 172.5}}, label: 'Saturday, January 16' <AX element pid: 2570, elementOrHash.elementID: 105553172021056.136>
+            Button, 0x102782420, {{80.0, 694.0}, {246.5, 172.0}}, label: 'Sunday, January 17' <AX element pid: 2570, elementOrHash.elementID: 105553172015424.137>
+            Button, 0x102782540, {{332.5, 694.0}, {246.0, 172.0}}, label: 'Monday, January 18, Martin Luther King Jr. Day, 6:30 PM Yoga' <AX element pid: 2570, elementOrHash.elementID: 105553172012256.138>
+              StaticText, 0x102782660, {{344.5, 697.0}, {30.5, 31.5}}, label: '18' <AX element pid: 2570, elementOrHash.elementID: 105553172008912.208>
+              StaticText, 0x102782780, {{383.0, 698.5}, {27.0, 29.0}}, label: '🕊️' <AX element pid: 2570, elementOrHash.elementID: 105553171915888.277>
+              StaticText, 0x1027828a0, {{360.5, 733.5}, {111.5, 26.5}}, label: '6:30p Yoga' <AX element pid: 2570, elementOrHash.elementID: 105553171907264.278>
+            Button, 0x1027829c0, {{584.5, 694.0}, {246.5, 172.0}}, label: 'Tuesday, January 19, 4:00 PM Piano lesson, 6:00 PM Hockey practice' <AX element pid: 2570, elementOrHash.elementID: 105553172016304.139>
+              StaticText, 0x102782ae0, {{596.5, 697.0}, {30.0, 31.5}}, label: '19' <AX element pid: 2570, elementOrHash.elementID: 105553172012432.211>
+              StaticText, 0x102782c00, {{612.5, 733.5}, {151.0, 26.5}}, label: '4p Piano lesson' <AX element pid: 2570, elementOrHash.elementID: 105553171910784.279>
+              StaticText, 0x102782d20, {{612.5, 763.5}, {185.0, 26.5}}, label: '6p Hockey practice' <AX element pid: 2570, elementOrHash.elementID: 105553171910432.280>
+            Button, 0x102782e40, {{837.0, 694.0}, {246.0, 172.0}}, label: 'Wednesday, January 20, 9:00 AM Furnace service' <AX element pid: 2570, elementOrHash.elementID: 105553172010496.140>
+              StaticText, 0x102782f60, {{849.0, 697.0}, {33.5, 31.5}}, label: '20' <AX element pid: 2570, elementOrHash.elementID: 105553172010144.215>
+              Image, 0x102783080, {{892.0, 702.0}, {19.0, 22.0}}, identifier: 'trash.fill', label: 'Trash' <AX element pid: 2570, elementOrHash.elementID: 105553172010320.217>
+              StaticText, 0x1027831a0, {{865.0, 733.5}, {180.5, 26.5}}, label: '9a Furnace service' <AX element pid: 2570, elementOrHash.elementID: 105553171913248.281>
+            Button, 0x102780230, {{1089.0, 694.0}, {246.5, 172.0}}, label: 'Thursday, January 21' <AX element pid: 2570, elementOrHash.elementID: 105553172011200.141>
+            Button, 0x1027834e0, {{1341.5, 694.0}, {246.0, 172.0}}, label: 'Friday, January 22, 6:30 PM Pizza night' <AX element pid: 2570, elementOrHash.elementID: 105553172018240.142>
+              StaticText, 0x102783600, {{1353.5, 697.0}, {32.5, 31.5}}, label: '22' <AX element pid: 2570, elementOrHash.elementID: 105553172011376.219>
+              StaticText, 0x102783720, {{1369.5, 733.5}, {168.0, 26.5}}, label: '6:30p Pizza night' <AX element pid: 2570, elementOrHash.elementID: 105553171906912.282>
+            Button, 0x102783840, {{1593.5, 694.0}, {246.5, 172.0}}, label: 'Saturday, January 23' <AX element pid: 2570, elementOrHash.elementID: 105553172018768.143>
+            Button, 0x102783960, {{80.0, 872.0}, {246.5, 172.0}}, label: 'Sunday, January 24' <AX element pid: 2570, elementOrHash.elementID: 105553172019120.144>
+            Button, 0x102783a80, {{332.5, 872.0}, {246.0, 172.0}}, label: 'Monday, January 25, No school, 6:30 PM Yoga' <AX element pid: 2570, elementOrHash.elementID: 105553172016480.145>
+              StaticText, 0x102783ba0, {{344.5, 875.0}, {33.0, 31.5}}, label: '25' <AX element pid: 2570, elementOrHash.elementID: 105553172019296.221>
+              StaticText, 0x102783cc0, {{360.5, 941.5}, {111.5, 26.5}}, label: '6:30p Yoga' <AX element pid: 2570, elementOrHash.elementID: 105553171912720.283>
+            Button, 0x102783de0, {{584.5, 872.0}, {246.5, 172.0}}, label: 'Tuesday, January 26, 4:00 PM Piano lesson, 6:00 PM Hockey practice' <AX element pid: 2570, elementOrHash.elementID: 105553172014192.146>
+              StaticText, 0x102783f00, {{596.5, 875.0}, {33.5, 31.5}}, label: '26' <AX element pid: 2570, elementOrHash.elementID: 105553172016128.224>
+              StaticText, 0x102784020, {{638.0, 879.0}, {25.0, 24.0}}, label: 'Street sweeping' <AX element pid: 2570, elementOrHash.elementID: 105553171916064.284>
+              StaticText, 0x102784140, {{612.5, 911.5}, {151.0, 26.5}}, label: '4p Piano lesson' <AX element pid: 2570, elementOrHash.elementID: 105553171921872.285>
+              StaticText, 0x102784260, {{612.5, 941.5}, {185.0, 26.5}}, label: '6p Hockey practice' <AX element pid: 2570, elementOrHash.elementID: 105553171911840.286>
+            Button, 0x102784380, {{837.0, 872.0}, {246.0, 172.0}}, label: 'Wednesday, January 27' <AX element pid: 2570, elementOrHash.elementID: 105553172014720.147>
+              StaticText, 0x1027844a0, {{849.0, 875.0}, {31.5, 31.5}}, label: '27' <AX element pid: 2570, elementOrHash.elementID: 105553172013840.227>
+              Image, 0x1027845c0, {{890.5, 880.0}, {20.5, 21.5}}, identifier: 'arrow.3.trianglepath', label: 'Recycling' <AX element pid: 2570, elementOrHash.elementID: 105553171915536.287>
+              Image, 0x1027846e0, {{920.5, 880.0}, {19.0, 22.0}}, identifier: 'trash.fill', label: 'Trash' <AX element pid: 2570, elementOrHash.elementID: 105553172015072.228>
+            Button, 0x102784800, {{1089.0, 872.0}, {246.5, 172.0}}, label: 'Thursday, January 28' <AX element pid: 2570, elementOrHash.elementID: 105553172008032.148>
+            Button, 0x102784920, {{1341.5, 872.0}, {246.0, 172.0}}, label: 'Friday, January 29, 6:30 PM Pizza night' <AX element pid: 2570, elementOrHash.elementID: 105553172005568.149>
+              StaticText, 0x102784a40, {{1353.5, 875.0}, {33.5, 31.5}}, label: '29' <AX element pid: 2570, elementOrHash.elementID: 105553172008208.230>
+              StaticText, 0x102784b60, {{1369.5, 911.5}, {168.0, 26.5}}, label: '6:30p Pizza night' <AX element pid: 2570, elementOrHash.elementID: 105553171921168.288>
+            Button, 0x102784c80, {{1593.5, 872.0}, {246.5, 172.0}}, label: 'Saturday, January 30' <AX element pid: 2570, elementOrHash.elementID: 105553172005744.150>
+            StaticText, 0x102784da0, {{338.5, 911.5}, {234.0, 26.5}}, label: 'No school' <AX element pid: 2570, elementOrHash.elementID: 105553171947072.237>

@@ -1,0 +1,362 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "E52FA2C2-BDCF-4918-BDFA-BCCCA5AEFD9D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "07-day_0_AF82BB03-AC0E-4BD5-95D8-2A6DCD461216.png",
+        "timestamp" : 1798397526.43
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "31EDF56B-0A47-4F9B-97F3-2162F335B792.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "10-three-days-later_0_64619828-DDED-4C5D-A6F1-5FB546382D82.png",
+        "timestamp" : 1798397510.974
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "7DF22FC6-9894-4113-A1C9-8EC524362A07.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "09-three-days_0_578B0E71-9767-4662-A068-2FF5CFFEED4D.png",
+        "timestamp" : 1798397477.761
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "649A1636-7D60-4FCB-8C29-04A7DC21B0EB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "08-week_0_1B223FBD-712E-42FE-82B3-1577D8A5F6FA.png",
+        "timestamp" : 1798397474.269
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "4E07D01A-A6F4-41CC-A00B-3DA6F58ABA7D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "06-month-later_0_86B31695-EC20-4266-AB3C-31503C4448A1.png",
+        "timestamp" : 1798397468.218
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "95C77833-D71F-4565-AA9C-6CF508F33F74.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "App UI hierarchy for Radiance-Studio_0_CD717647-293B-49AD-AB5F-0080E08ADA1C.WallCalendar",
+        "timestamp" : 1798397458.906
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "9E6975E7-387A-45C1-99F3-5A6DD536DB77",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-27 at 06.50.58 PM",
+        "timestamp" : 1798397458.906
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "24BFA828-1770-4356-9E05-56A35A3F51F3.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_6B5DFECB-2C01-4345-8A6C-76325A0A46D1.txt",
+        "timestamp" : 1798397458.705
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "5AABC1F2-CC2F-4BD0-BADE-CDA1BA990F50.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_BC5DF7AD-AF2B-4F25-988A-C77F4D3736F5.txt",
+        "timestamp" : 1798397457.712
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "7B11C705-BAFE-4279-8E2E-B33F055BD53B.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_F3B67C1B-C338-4CD8-A7F2-9BAC8488348F.txt",
+        "timestamp" : 1798397456.773
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "A295C474-5B94-4C26-B9F1-9A6EC44A0EB6.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_F94850FE-6FFC-411F-A02B-FECA0A8C0375.txt",
+        "timestamp" : 1798397455.71
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "09DACA09-BF60-40F7-899A-3E9F12C8E735.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_8FB53814-75AE-497D-9275-1C393A733ACA.txt",
+        "timestamp" : 1798397454.692
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "28166396-266F-4815-ADDE-D65E7CEA1056.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "05-month-week-back_0_EA9B7AF5-1F57-4564-94CD-25CA1827A160.png",
+        "timestamp" : 1798397450.781
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "0761E96D-F81C-4BEF-AFE7-0E2F30E7EE99.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "App UI hierarchy for Radiance-Studio_0_01E63FCF-4009-4252-895C-09D849917CD5.WallCalendar",
+        "timestamp" : 1798397449.403
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "FE429560-FE03-405D-B528-471716234EFE",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-27 at 06.50.49 PM",
+        "timestamp" : 1798397449.404
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "9C22DFEB-B775-4B5A-A3BB-1E97B76F6CCC.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_2927B589-E694-42C0-A74A-28064649A13E.txt",
+        "timestamp" : 1798397449.103
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "CA03FF27-0406-4F31-BCB0-06ADB1CC7AC8.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_F0472F52-A983-4E14-B8B6-FACD3ABC55B0.txt",
+        "timestamp" : 1798397448.18
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "484C4ECF-4491-407E-B960-F2F753E555B0.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_B7979F88-8F1F-46F0-A8BB-F93F85BE5F96.txt",
+        "timestamp" : 1798397447.182
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "9DCB7B2E-29AB-49F1-AB56-67D40188B5DD.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_251CF075-15F9-4CE1-9304-5AD089598C6E.txt",
+        "timestamp" : 1798397446.184
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "3DC89D6F-BE8E-4773-A370-0F26F839802C.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_75D8BC7C-6C66-441F-AC64-6C94D8C5B482.txt",
+        "timestamp" : 1798397445.163
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "585220E3-AF82-4B69-B20B-1BA68F5B8D8F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "04-month_0_4AC39DB6-5F31-45EA-97C8-A384345BE224.png",
+        "timestamp" : 1798397419.278
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "FB6D17BA-426A-48FD-82D4-D452A921FA55.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-27 at 06.50.02 PM.mp4",
+        "timestamp" : 1798397402.915
+      }
+    ],
+    "testIdentifier" : "WallCalendarUITests/testCalendar()",
+    "testIdentifierURL" : "test://com.apple.xcode/WallCalendar/WallCalendarUITests/WallCalendarUITests/testCalendar"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "87232913-9C45-467F-A9A7-FDAA1992700D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "21-connected_0_73B153D4-2793-428F-8BD8-E8DA91ABD542.png",
+        "timestamp" : 1798397545.364
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "6D806A8D-A647-411D-9E27-882A2AF009BA.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "20-typing_0_478DE953-52CE-4609-B176-BBE1A5FAC430.png",
+        "timestamp" : 1798397537.511
+      }
+    ],
+    "testIdentifier" : "WallCalendarUITests/testConnect()",
+    "testIdentifierURL" : "test://com.apple.xcode/WallCalendar/WallCalendarUITests/WallCalendarUITests/testConnect"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "8D63F6B2-2F34-440E-9F95-4AE5E2B05018.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "03-dashboard-opened_0_D228CBFD-EA99-4E44-B224-AAD4434CFD18.png",
+        "timestamp" : 1798397560.41
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "E861042D-2E63-49A5-B7A9-9FB2564A7A8D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "02-dashboard-focus_0_95B28812-720C-4B14-AE6E-9454570021B0.png",
+        "timestamp" : 1798397558.672
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "C0240800-D375-4AAF-8661-9219E2B1CC0B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "01-dashboard_0_F39CA656-EBAF-43FF-9A7D-724455E2C296.png",
+        "timestamp" : 1798397556.07
+      }
+    ],
+    "testIdentifier" : "WallCalendarUITests/testDashboard()",
+    "testIdentifierURL" : "test://com.apple.xcode/WallCalendar/WallCalendarUITests/WallCalendarUITests/testDashboard"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "0B226F26-2AB2-4131-B1C8-9E7B73E13D4B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "16-leaving_0_F2B2D9BD-1693-4131-ABF1-832D98449954.png",
+        "timestamp" : 1798397588.44
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "3FD74010-F3C5-4D3B-8B3E-424C0EDCE02A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "15-leftover_0_D7ABA0F6-7BCB-4696-9A86-A5619782E187.png",
+        "timestamp" : 1798397582.687
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "6C936275-CB2D-481C-8877-95C5B1A2F10B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "14-settings_0_4AABD104-5C28-46E8-8563-68176A869E0A.png",
+        "timestamp" : 1798397578.017
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "014D0AC1-3D16-48F0-BC0B-34D6FE0A741D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "13-shopping_0_5D429094-0B3B-4608-81CC-431573DA8A78.png",
+        "timestamp" : 1798397573.397
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "BC1199D4-CD50-4623-AF18-060577D1C74D.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "12-recipe-step_0_ECC9CB00-29D8-4E10-AD9F-9E636DCE7AD2.png",
+        "timestamp" : 1798397568.79
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "80359517-C5F2-45CD-AA0E-1134E20038FD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "11-recipe_0_3E614013-4850-4C12-98F0-E2C3741863CD.png",
+        "timestamp" : 1798397566.55
+      }
+    ],
+    "testIdentifier" : "WallCalendarUITests/testRecipeShoppingSettings()",
+    "testIdentifierURL" : "test://com.apple.xcode/WallCalendar/WallCalendarUITests/WallCalendarUITests/testRecipeShoppingSettings"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "669B084C-CA7E-4861-99F8-CCBE3A6BACA7.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "19-setup_0_C09DDEB7-EB5D-4BD3-886F-400823D3EBD0.png",
+        "timestamp" : 1798397595.801
+      }
+    ],
+    "testIdentifier" : "WallCalendarUITests/testSetup()",
+    "testIdentifierURL" : "test://com.apple.xcode/WallCalendar/WallCalendarUITests/WallCalendarUITests/testSetup"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "74942EDD-D695-4037-845E-8709BD0C146B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "18-awake_0_80B6D138-013E-4D67-BBCF-D5A8158396E4.png",
+        "timestamp" : 1798397604.374
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "EEECF6DF-0C98-4EC2-9E08-A61990AA4D94",
+        "deviceName" : "Apple TV 4K (4th generation)",
+        "exportedFileName" : "3B9ECCEF-634D-4495-8E13-5C041F544632.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "17-slideshow_0_DF08AB37-D4D4-4504-A6D6-F7C3969C444C.png",
+        "timestamp" : 1798397601.78
+      }
+    ],
+    "testIdentifier" : "WallCalendarUITests/testSlideshowWakesWithoutClicking()",
+    "testIdentifierURL" : "test://com.apple.xcode/WallCalendar/WallCalendarUITests/WallCalendarUITests/testSlideshowWakesWithoutClicking"
+  }
+]

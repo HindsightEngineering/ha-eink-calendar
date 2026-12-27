@@ -1,0 +1,66 @@
+338:/Users/runner/work/ha-eink-calendar/ha-eink-calendar/apple-tv/WallCalendar/Assets.xcassets: warning: Could not get trait set for device AppleTV18,1 with version 27.2
+746:2026-12-27 18:49:15.497 appintentsmetadataprocessor[1573:8295] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+764:2026-12-27 18:49:15.771 appintentsmetadataprocessor[1577:8305] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+830:2026-12-27 18:49:16.087 appintentsmetadataprocessor[1586:8330] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+877:2026-12-27 18:49:54.467413+0000 WallCalendar[1941:10979] [assertions] failed to observe with mask <BLSXPCBacklightProxyObserverMask: 0x6000000048a0; didUpdateToState: YES; eventsArray: YES> error:<XPC error received on message reply handler (3:BSServiceConnectionErrorDomain) "The operation couldn’t be completed. XPC error received on message reply handler">
+879:Test Suite 'All tests' passed at 2026-12-27 18:49:55.606.
+880:	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+912:✔ Test countsAcrossDaylightSaving() passed after 0.093 seconds.
+913:✔ Test readsEveryStampTheCalendarSends() passed after 0.094 seconds.
+914:✔ Test readsTheLink() passed after 0.071 seconds.
+915:✔ Test keepsTheLink() passed after 0.094 seconds.
+916:✔ Test knownPhases() passed after 0.071 seconds.
+917:✔ Test saysWhatIsWrong() passed after 0.071 seconds.
+918:✔ Test hanukkahRunsIntoJanuary() passed after 0.072 seconds.
+919:✔ Suite DayTests passed after 0.097 seconds.
+920:✔ Suite LinkTests passed after 0.096 seconds.
+921:✔ Suite MoonTests passed after 0.096 seconds.
+922:✔ Test movableDates() passed after 0.098 seconds.
+923:✔ Test otherCalendars() passed after 0.104 seconds.
+924:✔ Suite HolidayTests passed after 0.128 seconds.
+925:✔ Test countdownsAreInOrder() passed after 0.338 seconds.
+926:✔ Test leaving() passed after 0.338 seconds.
+927:✔ Test sampleLoadsWhole() passed after 0.317 seconds.
+928:✔ Test barsShareLanes() passed after 0.609 seconds.
+929:✔ Test leftoversAge() passed after 0.609 seconds.
+930:✔ Test quietHoursCrossMidnight() passed after 0.609 seconds.
+931:✔ Test agendaSkipsWhatIsOver() passed after 0.609 seconds.
+932:✔ Test oddDataDoesNotHideTheRest() passed after 0.631 seconds.
+933:✔ Test plainText() passed after 0.609 seconds.
+934:✔ Suite BriefingTests passed after 0.633 seconds.
+936:2026-12-27 18:49:56.360756+0000 WallCalendar[1941:10976] [connection] nw_endpoint_flow_failed_with_error [C7 127.0.0.1:9 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0)] already failing, returning
+938:2026-12-27 18:49:56.362328+0000 WallCalendar[1941:10976] [Default] Connection 7: failed to connect 1:61, reason -1
+944:2026-12-27 18:49:56.365403+0000 WallCalendar[1941:10979] [Default] Task <C62BCCEF-359A-458C-BEB9-A230F56A6EF4>.<7> HTTP load failed, 0/0 bytes (error code: -1004 [1:61])
+948:✔ Test saysWhatWentWrong() passed after 0.754 seconds.
+949:2026-12-27 18:49:56.399476+0000 WallCalendar[1941:10964] [WallCalendar] buildPluginList:840: *** ERROR: failed to load 'RawCamera' bundle: 'dlopen(/System/Library/CoreServices/RawCamera.bundle/Contents/MacOS/RawCamera, 0x0101): tried: '/Users/runner/Library/Developer/Xcode/DerivedData/WallCalendar-ggcpgdpssvrsmpeshnoymaymlfgt/Build/Products/Debug-appletvsimulator/RawCamera' (no such file), '/Applications/Xcode_27.1.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/usr/lib/RawCamera' (no such file), '/Users/runner/Library/Developer/Xcode/DerivedData/WallCalendar-ggcpgdpssvrsmpeshnoymaymlfgt/Build/Products/Debug-appletvsimulator/RawCamera' (no such file), '/Applications/Xcode_27.1.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/usr/lib/RawCamera' (no such file), '/private/var/run/com.apple.security.cryptexd/mnt/com.apple.AppleTVOS.SimulatorRuntime-v24.11.150.0.it26E0/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/RawCamera.bundle/Contents/MacOS/RawCamera' (no such file), '/System/Library/CoreServices/RawCamera.bundle/Contents/MacOS/RawCamera' (no such file, not in dyld cache)'
+950:​​✔ Test reads(_:) with 2 test cases passed after 0.826 seconds.
+951:✔ Suite ConnectionTests passed after 0.829 seconds.
+952:✔ Test run with 20 tests in 6 suites passed after 0.830 seconds.
+954:2026-12-27 18:50:00.378477+0000 WallCalendarUITests-Runner[2220:11185] [assertions] failed to observe with mask <BLSXPCBacklightProxyObserverMask: 0x60000000cd50; didUpdateToState: YES; eventsArray: YES> error:<XPC error received on message reply handler (3:BSServiceConnectionErrorDomain) "The operation couldn’t be completed. XPC error received on message reply handler">
+963:2026-12-27 18:50:10.532 xcodebuild[1316:7023] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+1114:/Users/runner/work/ha-eink-calendar/ha-eink-calendar/apple-tv/WallCalendarUITests/WallCalendarUITests.swift:102: error: -[WallCalendarUITests.WallCalendarUITests testCalendar] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(-7)") - Sunday, December 27, 10:00 AM Farmers market, 5:30 PM Swim lesson to nothing
+1141:/Users/runner/work/ha-eink-calendar/ha-eink-calendar/apple-tv/WallCalendarUITests/WallCalendarUITests.swift:109: error: -[WallCalendarUITests.WallCalendarUITests testCalendar] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(7)") - Sunday, December 27, 10:00 AM Farmers market, 5:30 PM Swim lesson to nothing
+1147:/Users/runner/work/ha-eink-calendar/ha-eink-calendar/apple-tv/WallCalendarUITests/WallCalendarUITests.swift:109: error: -[WallCalendarUITests.WallCalendarUITests testCalendar] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(7)") - nothing to Sunday, January 10
+1420:Test Case '-[WallCalendarUITests.WallCalendarUITests testCalendar]' failed (124.220 seconds).
+1427:2026-12-27 18:52:07.791 xcodebuild[1316:7023] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+1463:2026-12-27 18:52:26.466 xcodebuild[1316:7023] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+1471:Test Case '-[WallCalendarUITests.WallCalendarUITests testConnect]' passed (23.629 seconds).
+1478:2026-12-27 18:52:31.387 xcodebuild[1316:7023] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+1501:Test Case '-[WallCalendarUITests.WallCalendarUITests testDashboard]' passed (11.596 seconds).
+1508:2026-12-27 18:52:43.003 xcodebuild[1316:7023] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+1521:2026-12-27 18:52:49.797 xcodebuild[1316:7023] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+1529:2026-12-27 18:52:54.500 xcodebuild[1316:7023] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+1537:2026-12-27 18:52:59.101 xcodebuild[1316:7023] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+1545:2026-12-27 18:53:03.786 xcodebuild[1316:7023] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+1557:Test Case '-[WallCalendarUITests.WallCalendarUITests testRecipeShoppingSettings]' passed (28.071 seconds).
+1564:2026-12-27 18:53:11.086 xcodebuild[1316:7023] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+1573:Test Case '-[WallCalendarUITests.WallCalendarUITests testSetup]' passed (6.025 seconds).
+1580:2026-12-27 18:53:17.089 xcodebuild[1316:7023] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+1593:Test Case '-[WallCalendarUITests.WallCalendarUITests testSlideshowWakesWithoutClicking]' passed (8.554 seconds).
+1594:Test Suite 'WallCalendarUITests' failed at 2026-12-27 18:53:24.610.
+1595:	 Executed 6 tests, with 3 failures (0 unexpected) in 202.095 (202.100) seconds
+1596:Test Suite 'WallCalendarUITests.xctest' failed at 2026-12-27 18:53:24.612.
+1597:	 Executed 6 tests, with 3 failures (0 unexpected) in 202.095 (202.102) seconds
+1598:Test Suite 'All tests' failed at 2026-12-27 18:53:24.612.
+1599:	 Executed 6 tests, with 3 failures (0 unexpected) in 202.095 (202.103) seconds
+1612:** TEST FAILED **
