@@ -8,6 +8,7 @@ forecast, and shows them on any of these:
 | **Battery e-paper** (Seeed reTerminal E1003, 10.3") | Black and white, months per charge, updates every 30 minutes |
 | **Touchscreen** (Raspberry Pi and any touch monitor) | Bright colours on white with an E-ink black-and-white switch, 3 days, a week or a month, a dashboard you can customize, meals, leftovers and a shopping list, leave-by reminders, kitchen timers, recipes with food safety tips, holiday pictures, tap for details, add events, photo screensaver from a NAS folder |
 | **iPad and phone** | The same calendar, in Home Assistant's sidebar or full screen from its link |
+| **Apple TV** | An app of its own, dark for the living room and driven by the remote: dashboard, 3 days, week and month, recipes, shopping list and photo slideshow |
 
 | Color | E-ink switch |
 | --- | --- |
@@ -21,6 +22,10 @@ forecast, and shows them on any of these:
 | --- | --- |
 | ![Two days of weather, upcoming events, countdowns, sun and moon](docs/images/dashboard.png) | ![A recipe with ingredients and steps in large type](docs/images/recipe.png) |
 
+| Apple TV |
+| --- |
+| ![The dashboard on Apple TV](docs/images/tv-dashboard.jpg) |
+
 (Sample data.)
 
 ## How it works
@@ -28,6 +33,7 @@ forecast, and shows them on any of these:
 ```
 Google Calendar ──▶ Home Assistant ──▶ eink_calendar integration ──┬─▶ e-paper: PNG, pulled at each wake
 NOAA forecast ────────────────────────▶  (renders, serves, adds)   ├─▶ iPad / Raspberry Pi: web page
+                                                                   ├─▶ Apple TV: its own app
 NAS photo folder ─────────────────────▶                            └─▶ Home Assistant sidebar
 ```
 
@@ -140,6 +146,33 @@ Cooked dishes show as leftovers with an eat-by day four days later (USDA's limit
 **All gone**. `{"off": true}` clears it all. An app that sends by itself should first check it has reached the right Home Assistant: every
 answer includes a `pair` key, and `GET /api/eink_calendar/hello?nonce=…` returns the HMAC-SHA256 of `hello:` plus the nonce, made with that key.
 
+### Apple TV
+
+tvOS gives apps no web view, so this is a small native app in `apple-tv/`, built with Xcode 27 on a Mac. It needs an Apple TV with
+tvOS 18 or later and version 0.8.0 or later of the integration.
+
+1. On the Apple TV, open **Settings → Remotes and Devices → Remote App and Devices** and leave it open. In Xcode, choose
+   **Window → Devices and Simulators**, click **Pair** next to the Apple TV and enter the code it shows.
+2. Open `apple-tv/WallCalendar.xcodeproj`. If Xcode offers to download tvOS support, accept.
+3. Click **WallCalendar** at the top of the list on the left, then the **WallCalendar** target, **Signing & Capabilities**, and choose
+   your **Team**. If Xcode says the bundle identifier is taken, change it to one of your own.
+4. Choose your Apple TV at the top of the window and press **Run** (⌘R).
+5. On your iPhone, copy the **iPad or Raspberry Pi** link from **Configure → Links and token**. In the app on the TV, click the link
+   box, tap the keyboard notice on the iPhone, paste, and choose **Done**.
+
+With a paid Apple developer account the app runs for a year before it needs installing again; with a free one, seven days.
+
+| On the remote | What it does |
+| --- | --- |
+| Past the left or right edge | the week (or 3 days) before or after |
+| Past the bottom of the month | the next month |
+| Back | returns to today; from there, leaves the app |
+| Play/Pause | starts the photo slideshow |
+| Click a day, meal, leftover or the shopping list | opens it |
+
+The slideshow also starts by itself after the minutes set under **Touchscreen and photos**. After two hours without a press, the Apple TV
+may sleep as usual. Adding events stays on the phone and iPad.
+
 ### Raspberry Pi touchscreen
 
 Raspberry Pi 4 or 5, Raspberry Pi OS (64-bit) with desktop, and a touch monitor:
@@ -182,6 +215,8 @@ pip install pytest-homeassistant-custom-component pillow-heif && pytest   # Pyth
 python3 tools/preview.py --out preview.png                               # draw the e-paper image with sample data
 python3 tools/ipad-demo/build.py demo.html                               # the page with sample data, no Home Assistant
 ```
+
+The Apple TV app is tested in a simulator on GitHub's Macs whenever it changes (`.github/workflows/apple-tv.yml`), pictures included.
 
 `custom_components/eink_calendar/core/` has no Home Assistant imports. `web/index.html` is one file with no build step.
 

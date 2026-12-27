@@ -211,5 +211,8 @@ final class WallCalendarUITests: XCTestCase {
         start("-empty")
         XCTAssertTrue(app.buttons["Connect"].waitForExistence(timeout: 20))
         picture("19-setup")
+        remote.press(.home)
+        Thread.sleep(forTimeInterval: 2)
+        picture("22-home-screen")
     }
 }

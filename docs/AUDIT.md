@@ -94,3 +94,12 @@ plan. All 1,024 combinations of dashboard panels were laid out at three sizes, a
 showing, with no overlaps, holes or cut-off text. Home Assistant installed the Waze library by itself. Waze's own service couldn't be
 reached from the test setup, so drive times were checked against a stand-in that answers in its format, and with Waze unreachable the
 calendar keeps working without them. Not tested: live Waze, Safari on a real iPad, or Coriander on a real phone.
+
+## 0.8.0, December 27, 2026: Apple TV app
+
+Built and run in an Apple TV 4K simulator (tvOS 27) on GitHub's Macs. Automated checks press the remote through every page, compare
+what the highlight lands on, and take the pictures: paging past each edge, returning to this week, a recipe, the shopping list,
+settings, a leave-by reminder put away with one click, and the slideshow waking without also clicking something. The connection was
+checked against answers recorded from a real Home Assistant with made-up calendars, over plain http at a local and a home-network
+address, with a wrong token, and with nothing answering. Typing the link in and finding it again after a restart work too. Holiday
+dates and moon phases match known ones. Not tested: a real Apple TV, pasting from an iPhone, sleep and screen burn-in on a real TV.
