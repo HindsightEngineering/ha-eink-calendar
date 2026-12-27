@@ -79,3 +79,9 @@ Checked in Chrome against the same Home Assistant setup, with a stand-in for NOA
 monitor, portrait and phone sizes; a warning; missing weather; a recipe arriving over the screensaver, with ticks and place kept across
 updates. The recipe request was also sent by Coriander's own Swift code. New and full moons for 2026 to 2028 are within 5 minutes of
 the `ephem` library. Not tested: the live NOAA service, or Safari on a real iPad.
+
+## 0.6.0, December 27, 2026: street sweeping
+
+Checked in Chrome against the same Home Assistant setup, with "Street Sweeping" on an ordinary calendar: the broom and the dashboard
+card at iPad, portrait, monitor and phone sizes, and a day with trash, recycling and sweeping together on the page and on the
+e-paper picture. Dates with several icons used to push the rain chance into the next day; now it is left out when there is no room.

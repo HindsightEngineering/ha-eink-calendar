@@ -10,7 +10,10 @@ from typing import Any
 
 from .model import CalEvent
 
+# "Street sweeping" is unmistakable, so it becomes an icon whichever calendar it is on.
+_STREET_SWEEPING = re.compile(r"\bstreet[\s-]*(sweep|clean)", re.IGNORECASE)
 _BIN_RULES: list[tuple[str, str]] = [
+    (r"sweep|street[\s-]*clean", "sweep"),
     (r"recycl", "recycle"),
     (r"yard|green\s*waste|organics|compost|leaf", "green"),
     (r"trash|garbage|refuse|rubbish|\bbins?\b", "trash"),
@@ -60,7 +63,8 @@ def parse_ha_events(
     """Convert a ``calendar.get_events`` service response into CalEvents.
 
     ``response`` is ``{entity_id: {"events": [{"start", "end", "summary", ...}]}}``.
-    Events from ``waste_calendar`` become bin icons instead of text.
+    Events from ``waste_calendar`` become bin icons instead of text, and so does street
+    sweeping from any calendar.
     """
     tags = tags or {}
     found: dict[tuple[Any, ...], CalEvent] = {}
@@ -79,6 +83,7 @@ def parse_ha_events(
                 end = start
             summary = (raw.get("summary") or "").strip() or "(busy)"
             is_waste = waste_calendar is not None and entity_id == waste_calendar
+            has_icon = is_waste or _STREET_SWEEPING.search(summary) is not None
             tag = tags.get(entity_id, "")
             ev = CalEvent(
                 summary=summary,
@@ -87,7 +92,7 @@ def parse_ha_events(
                 all_day=all_day,
                 tag=tag,
                 calendar=entity_id,
-                bin_icon=bin_icon_for(summary) if is_waste else None,
+                bin_icon=bin_icon_for(summary) if has_icon else None,
                 location=(raw.get("location") or "").strip(),
                 description=(raw.get("description") or "").strip(),
                 calendars=(entity_id,),

@@ -278,9 +278,11 @@ def _draw_cell_top(d: ImageDraw.ImageDraw, r: int, c: int, day: date, data: Rend
         d.text((tx, ty - round(2 * k)), num, font=f_num, fill=PAST if past else INK)
     bx = tx + nw + round(12 * k)
 
-    for icon in bins_for(day, data.events):
-        draw_bin_icon(d, icon, bx, ty + round(4 * k), round(34 * k))
-        bx += round(40 * k)
+    icons = bins_for(day, data.events)
+    size, step = (34, 40) if len(icons) < 3 else (22, 25)  # three share the space of two
+    for icon in icons:
+        draw_bin_icon(d, icon, bx, ty + round((21 - size / 2) * k), round(size * k))
+        bx += round(step * k)
 
     fc = data.forecast.get(day)
     if fc is not None and not past:

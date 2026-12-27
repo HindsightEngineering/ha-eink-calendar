@@ -9,7 +9,7 @@ from typing import Any
 # Icon keys understood by core.icons.draw_weather_icon
 WEATHER_ICONS = ("sun", "partly", "cloudy", "rain", "thunder", "snow", "fog", "wind")
 # Icon keys understood by core.icons.draw_bin_icon
-BIN_ICONS = ("trash", "recycle", "green")
+BIN_ICONS = ("trash", "recycle", "green", "sweep")
 
 
 @dataclass(frozen=True)
@@ -27,7 +27,7 @@ class CalEvent:
     all_day: bool
     tag: str = ""  # short per-calendar label drawn as a chip, e.g. "K"
     calendar: str = ""  # source entity id, informational
-    bin_icon: str | None = None  # set for waste-collection events
+    bin_icon: str | None = None  # set for waste collection and street sweeping
     location: str = ""  # shown on the touchscreen only
     description: str = ""  # shown on the touchscreen only
     calendars: tuple[str, ...] = ()  # every calendar this event was found on

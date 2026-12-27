@@ -52,6 +52,7 @@ def sample_events(today: date) -> list[CalEvent]:
         if week % 2 == 0:
             allday(base + 4, 1, "Recycling", bin_icon="recycle")
         timed(base + 5, 18, 30, 60, "Pizza night")
+    allday(9, 1, "Street sweeping", bin_icon="sweep")
     timed(0, 10, 0, 90, "Farmers market")
     timed(0, 17, 0, 90, "Meal prep")
     timed(3, 9, 0, 60, "Oil change")

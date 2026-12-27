@@ -93,8 +93,22 @@ def draw_weather_icon(d: ImageDraw.ImageDraw, key: str | None, x: float, y: floa
 
 
 def draw_bin_icon(d: ImageDraw.ImageDraw, key: str, x: float, y: float, s: float) -> None:
-    """Waste-collection glyphs: filled can (trash), outlined can + arrows (recycle), leaf (green)."""
+    """Filled can (trash), outlined can + arrows (recycle), leaf (green), broom (street sweeping)."""
     w = max(2, round(s / 12))
+    if key == "sweep":
+        d.line([x + s * 0.92, y + s * 0.04, x + s * 0.56, y + s * 0.46], fill=INK, width=max(3, round(s / 9)))
+        d.polygon(
+            [(x + s * (0.12 + a), y + s * b) for a, b in ((0.24, 0.32), (0.60, 0.62), (0.40, 0.98), (-0.08, 0.72))],
+            fill=INK,
+        )
+        for i in (1, 2):  # bristles
+            t = i / 3
+            d.line(
+                [x + s * (0.12 + 0.36 * t + 0.14), y + s * (0.32 + 0.30 * t + 0.12), x + s * (0.04 + 0.48 * t + 0.02), y + s * (0.72 + 0.26 * t - 0.03)],
+                fill=WHITE,
+                width=max(1, w - 1),
+            )
+        return
     if key == "green":
         d.ellipse([x + s * 0.15, y + s * 0.1, x + s * 0.85, y + s * 0.8], outline=INK, width=w)
         d.line([x + s * 0.2, y + s * 0.95, x + s * 0.75, y + s * 0.2], fill=INK, width=w)

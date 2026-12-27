@@ -126,7 +126,7 @@ h1 .hol{width:1.35em;height:1.35em;vertical-align:-.22em;margin:-.3em 0 -.2em .3
 .i-mooncloud,.i-partly,.i-cloudy,.i-rain,.i-thunder,.i-snow,.i-fog,.i-wind{color:#7189a6}
 .i-partly path:last-child,.i-cloudy path,.i-rain path:first-child,.i-thunder path:first-child,.i-snow path:first-child{fill:#e9f0f8}
 .i-rain path:last-child{stroke:#1688ee}.i-snow path:last-child{stroke:#35b5e8}
-.i-recycle,.i-green{color:#169a45}.i-trash{color:#59626d}
+.i-recycle,.i-green{color:#169a45}.i-trash{color:#59626d}.i-sweep{color:#a8620a}.i-sweep path:nth-child(2){fill:#ffe2a8}
 .past svg{opacity:.55}
 
 /* ---- dashboard: each panel has its own pale colour ---- */
@@ -141,7 +141,7 @@ h1 .hol{width:1.35em;height:1.35em;vertical-align:-.22em;margin:-.3em 0 -.2em .3
 #dash button.link:focus-visible{outline:3px solid #2c5aa0;outline-offset:-3px;border-radius:calc(var(--u)*.5)}
 .d-wx{grid-area:wx;background:#eaf4ff}.d-up{grid-area:up;padding-inline:calc(var(--u)*.3)!important}.d-count{grid-area:count;background:#ffeef4}.d-sky{grid-area:sky;background:#f0ecff}.d-side{grid-area:side;padding:0!important;border-radius:0!important;gap:calc(var(--u)*1)!important}
 .d-side>*{border-radius:calc(var(--u)*1.5);padding:calc(var(--u)*1.1) calc(var(--u)*1.3);display:flex;flex-direction:column;gap:calc(var(--u)*.4)}
-.d-bins{background:#e6f8ea}.d-ask{background:#fff0e0;flex:1;min-height:0;overflow:hidden}.d-ask p{margin:0;font-size:calc(var(--u)*1.45);line-height:1.25;font-weight:var(--wb)}
+.d-bins{background:#e6f8ea}.d-sweep{background:#fdf1d7}.d-ask{background:#fff0e0;flex:1;min-height:0;overflow:hidden}.d-ask p{margin:0;font-size:calc(var(--u)*1.45);line-height:1.25;font-weight:var(--wb)}
 .d-photo{grid-area:photo;padding:0!important;background:#eef1f4;position:relative;min-height:calc(var(--u)*16)}.d-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mono .d-photo img{filter:grayscale(1)}
 .wdays{display:flex;gap:calc(var(--u)*1.4)}
 .wdays>div{flex:1 1 0;display:grid;grid-template-columns:auto 1fr;column-gap:calc(var(--u)*.7);align-items:center;line-height:1.15}
@@ -162,7 +162,7 @@ h1 .hol{width:1.35em;height:1.35em;vertical-align:-.22em;margin:-.3em 0 -.2em .3
 .rows .t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .d-sky .pair{display:flex;gap:calc(var(--u)*1.2);align-items:center;line-height:1.3}.d-sky .pair svg{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6)}.d-sky b{font-weight:var(--wb)}
 svg.moon{stroke:none}.moon .dark{fill:#4b4580}.moon .lit{fill:#ffe7a3}.d-sky span{color:var(--dim)}
-.d-bins .bin{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2)}.d-bins div{display:flex;align-items:center;gap:calc(var(--u)*.6)}
+:is(.d-bins,.d-sweep) .bin{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2)}:is(.d-bins,.d-sweep) div{display:flex;align-items:center;gap:calc(var(--u)*.6)}
 @media (orientation:portrait) and (min-width:761px){.d-up{height:0;min-height:100%}#dash,#dash.photos{grid-template:minmax(0,1fr) auto auto auto/minmax(0,1.15fr) minmax(0,1fr)}#dash{grid-template-areas:"wx wx" "up count" "up sky" "up side"}#dash.photos{grid-template-rows:minmax(0,1.1fr) auto auto auto minmax(0,1fr);grid-template-areas:"wx wx" "up count" "up sky" "up side" "photo photo"}}
 @media (max-width:760px){#dash,#dash.photos{display:flex;flex-direction:column;overflow-y:auto;touch-action:pan-y;gap:12px}#dash>*{flex:none}#dash .d-up{order:1}#dash>:not(.d-wx,.d-up){order:2}.d-photo{height:56vw}#chart{flex:none;height:190px}.wdays{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wdays b{font-size:21px}.d-up .up{overflow:visible}.rows{overflow:visible}}
 
@@ -366,6 +366,7 @@ const ICON={
   wind:'<path d="M3 8h11a2.500 2.500 0 1 0-2.500-2.500M3 12h16a2.500 2.500 0 1 1-2.500 2.500M3 16h8a2.300 2.300 0 1 1-2.300 2.300"/>',
   trash:'<path d="M4 6.500h16M9 6.500V4h6v2.500M6 6.500l1 14h10l1-14z"/><path d="M10 10.500v6M14 10.500v6"/>',
   recycle:'<path d="M8.500 8.500L12 3l3.500 5.500M12 3l4.500 7.500M20 13l2 4h-8M22 17l-2.500 3.500H14M6 20.500l-4-4 4.500-6M2 16.500h7"/>',
+  sweep:'<path d="M21 3l-8.500 9"/><path d="M8.500 9.500l7 6.500L11.500 21.500C7 20.500 3.500 17.500 2 13.500z"/><path d="M10.500 11.500L5.500 16.500M13 14l-4.500 5.500"/>',
   green:'<path d="M5 20C5 10 10 4 20 4c0 10-5 15-12 14.500M5 20l8-9"/>',
   moon:'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',
   mooncloud:'<path d="M13.500 6.500A4.600 4.600 0 1 1 7.500 2.500a3.900 3.900 0 0 0 6 4z"/><path d="M8.500 20h8.500a3.600 3.600 0 0 0 .5-7.150 5 5 0 0 0-9.600 1.150A3 3 0 0 0 8.500 20z"/>',
@@ -507,8 +508,14 @@ function weeksOf(d,{ink,maxLanes=3,tap,from=d.start,cols=7,rows=d.weeks,big}={})
   return box;
 }
 const card=(e,k,d,ink,full)=>el('div',{class:'ev',...paint(colorOf(e,d),stripe(e,d))},el('b',{},chips(e,ink),when(e,k,d,full)),el('span',{},e.summary),e.location&&el('small',{},plain(e.location).split('\n')[0]));
+/* icons and weather share the date's row: when they don't both fit, the rain chance goes first, then the weather picture, then the temperatures */
+function fitDates(root){
+  root.querySelectorAll('.top').forEach(t=>{const over=()=>t.scrollWidth>t.clientWidth+1;
+    for(const pick of ['.wx small','.wx svg','.wx']){if(!over())break;t.querySelector(pick)?.remove()}});
+}
 /* make a full day fit: first shorten titles to one line, then hide the rest and say how many */
 function fit(root){
+  fitDates(root);
   const lists=[...root.querySelectorAll('.week')].flatMap(row=>{const limit=row.getBoundingClientRect().bottom-3;return[...row.querySelectorAll('.list')].filter(l=>l.children.length||+l.dataset.extra).map(list=>({list,limit}))});
   const line=lists.length?parseFloat(getComputedStyle(lists[0].list).lineHeight)||16:16;
   const measure=()=>lists.map(({list,limit})=>{
@@ -596,6 +603,11 @@ async function photoTile(){
   shotAt=Date.now();
   try{if(!queue.length)queue=await src.photos();const id=queue.pop();if(!id)return;const p=await src.photo(id,900,700),i=new Image();i.alt='';i.src=p.url;await i.decode();const old=shot.querySelector('img');shot.replaceChildren(i);if(old)URL.revokeObjectURL(old.src)}catch{shotAt=Date.now()-5e4}
 }
+/* what street sweeping asks of you, given its hours */
+function moveBy(e,d,now){
+  if(e.all_day)return e.first===plus(d.today,1)?'Move the car tonight':'Move the car';
+  return now>=new Date(e.start)?`No parking until ${long(new Date(e.end))}`:`Move the car by ${long(new Date(e.start))}`;
+}
 function dashboard(d){
   const now=new Date(),evs=shown(d),hours=hoursAhead(d,+now),out=[],n0=hours[0],days=[0,1,2].map(i=>d.forecast.find(f=>f.day===plus(d.today,i))).filter(Boolean);
   /* weather */
@@ -627,16 +639,19 @@ function dashboard(d){
   out.push(el('div',{class:'d-sky'},el('h2',{},'Sun and moon'),
     t&&el('div',{class:'pair'},icon('sun'),el('div',{},el('b',{},`Sunrise ${long(new Date(t.rise))}`),el('br'),el('b',{},`Sunset ${long(new Date(t.set))}`),el('br'),el('span',{},light))),
     el('div',{class:'pair'},moonPicture(m.p),el('div',{},el('b',{},m.name),el('br'),el('span',{},iso(m.full)===d.today?'Full moon tonight':`Next full moon ${fmt(m.full,{weekday:'short',month:'short',day:'numeric'})}`)))));
-  /* bins, and a question for dinner */
-  const bins=d.events.filter(e=>e.bin&&e.first>=d.today).sort((a,b)=>a.first.localeCompare(b.first)),bk=bins[0]?.first,NAMES={trash:'trash',recycle:'recycling',green:'yard waste'};
+  /* bins, street sweeping within a week, and a question for dinner */
+  const sweep=d.events.filter(e=>e.bin==='sweep'&&(e.all_day?e.last>=d.today:new Date(e.end)>now)&&gap(d.today,e.first)<7).sort((a,b)=>a.start.localeCompare(b.start))[0];
+  const bins=d.events.filter(e=>e.bin&&e.bin!=='sweep'&&e.first>=d.today).sort((a,b)=>a.first.localeCompare(b.first)),bk=bins[0]?.first,NAMES={trash:'trash',recycle:'recycling',green:'yard waste'};
   const kinds=[...new Set(bins.filter(e=>e.first===bk).map(e=>e.bin))],words=kinds.map(b=>NAMES[b]).join(' and ');
   out.push(el('div',{class:'d-side'},bk&&el('div',{class:'d-bins'},el('h2',{},bk===d.today?'Bins today':bk===plus(d.today,1)?'Bins out tonight':`Bins ${dayName(bk)}`),el('div',{},kinds.map(b=>icon(b,'bin')),el('span',{},words[0].toUpperCase()+words.slice(1)))),
+    sweep&&el('div',{class:'d-sweep'},el('h2',{},`Street sweeping ${sweep.first<=d.today?'today':dayName(sweep.first).replace(/^To/,'to')}`),el('div',{},icon('sweep','bin'),el('span',{},moveBy(sweep,d,now)))),
     el('div',{class:'d-ask'},el('h2',{},'Ask at dinner'),el('p',{},ASK[(gap('2026-01-01',d.today)%ASK.length+ASK.length)%ASK.length]))));
   if(d.photos>0){shot??=el('button',{class:'link','aria-label':'Start the photo slideshow',css:'position:absolute;inset:0',onclick:()=>{wantSaver=1;saver('photos')}});out.push(el('div',{class:'d-photo'},shot))}else shot=null;
   const box=$('dash');box.className=d.photos>0?'photos':'';box.replaceChildren(...out);
   const c=$('chart');if(c)chart(c,hours,d);
   if(!narrow.matches){for(const l of box.querySelectorAll('.up,.rows'))while(l.lastElementChild&&l.scrollHeight>l.clientHeight+1)l.lastElementChild.remove();
-    const u=box.querySelector('.up');while(u.lastElementChild?.tagName==='H3')u.lastElementChild.remove()}
+    const u=box.querySelector('.up');while(u.lastElementChild?.tagName==='H3')u.lastElementChild.remove();
+    const q=box.querySelector('.d-ask');if(q.scrollHeight>q.clientHeight+1)q.remove()} // no room for the whole question: leave it out
   photoTile();
 }
 /* watches and warnings from the National Weather Service, in both views while they last */
@@ -729,7 +744,7 @@ function draw(){
       if(!span&&!bars.length&&!t.length&&!wx&&!hol.length&&k!==D.today)continue;
       const top=topRow(k,D,true);top.querySelector('b').after(el('span',{class:'more'},fmt(day(k),{weekday:'long'})));
       out.push(el('button',{class:'day',onclick:()=>openDay(key)},top,hol.map(h=>el('div',{class:'holiday'},picture(h),el('b',{},h.name))),bars.map(e=>{const c=colorOf(e);return el('div',{class:'bar',...paint(c)},chips(e,mono),e.summary)}),t.map(e=>el('div',{class:'ev',...paint(colorOf(e),stripe(e))},chips(e,mono),el('b',{},when(e,k,D)),' '+e.summary))))}
-    $('agenda').replaceChildren(...out);
+    $('agenda').replaceChildren(...out);fitDates($('agenda'));
   }else{const g=$('grid');g.className=span?`big d${span}`:'';g.replaceChildren(weeksOf(D,{tap:openDay,ink:mono,...(span&&{from,cols:span,rows:1,big:true,maxLanes:6})}));fit(g);
     if(slide&&from===here()){const[x,y]=slide;slide=null;if(!mono&&!matchMedia('(prefers-reduced-motion:reduce)').matches)g.animate?.([{transform:`translate(${x*7}%,${y*9}%)`,opacity:.2},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.7,.2,1)'})}}
   tell();

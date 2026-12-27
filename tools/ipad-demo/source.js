@@ -56,6 +56,7 @@ function sampleEvents(from){
   const out=[],T=(n,h,m,len,summary,c,x={})=>{const a=day(plus(from,n));a.setHours(h,m);const b=new Date(+a+len*6e4);out.push({summary,start:a.toISOString(),end:b.toISOString(),all_day:false,first:iso(a),last:iso(new Date(b-1)),bar:false,tag:c[0].toUpperCase(),calendars:[c],bin:null,location:'',description:'',...x})};
   const A=(n,len,summary,c,x={})=>out.push({summary,start:plus(from,n),end:plus(from,n+len),all_day:true,first:plus(from,n),last:plus(from,n+len-1),bar:true,tag:(c||' ')[0].toUpperCase().trim(),calendars:c?[c]:[],bin:null,location:'',description:'',...x});
   for(let w=0;w<WEEKS;w++){const b=w*7;T(b+1,18,30,60,'Yoga','alex');T(b+2,16,0,45,'Piano lesson','sam');T(b+2,18,0,90,'Hockey practice','sam',{location:'Ice rink, side door'});A(b+3,1,'Trash','',{bin:'trash',bar:true});if(!(w%2))A(b+3,1,'Recycling','',{bin:'recycle'});T(b+5,18,30,60,'Pizza night','family')}
+  for(const n of[2,16,30])T(n,8,0,240,'Street sweeping',' ',{bin:'sweep',calendars:[],tag:''});
   T(0,10,0,90,'Farmers market','family');T(3,9,0,60,'Oil change','alex');T(6,9,0,75,'Soccer game','sam');T(6,18,30,150,'Dinner with friends','family');A(9,4,'Family trip','family');T(15,13,0,45,'Haircut','alex');T(17,15,30,30,'Parent-teacher conference','family');T(24,9,0,120,'Furnace service','alex');A(29,1,'No school','family');
   return out;
 }

@@ -76,13 +76,19 @@ one out on a screen, tap its day and turn off **Show picture**. The dates are wo
 listed through 2030 in `web/index.html`. Eid can differ by a day, because it depends on sighting the moon. The battery e-paper
 picture doesn't show these.
 
+### Trash day and street sweeping
+
+Events on the trash calendar become icons: a can, recycling arrows or a leaf. An event with "street sweeping" in its name becomes a
+broom, on any calendar. Give it the posted hours, and the dashboard says when to move the car. For a schedule like "2nd and 4th
+Tuesday", make two monthly events in Google Calendar.
+
 ### Dashboard
 
 **Calendar | Dashboard** at the top switches screens. The dashboard shows:
 
 - the NOAA forecast hour by hour for the next two days, with rain chances, the best dry daylight hours to be outside, and when rain is likely
 - upcoming events, and countdowns to holidays, trips and birthdays
-- sunrise, sunset and the moon, the next bin day, a question to ask at dinner, and a photo from your photo folder
+- sunrise, sunset and the moon, the next bin day, street sweeping in the coming week, a question to ask at dinner, and a photo from your photo folder
 
 Watches and warnings from the National Weather Service for your location appear on both screens while they last. They're checked every
 5 minutes and are a convenience: keep a phone or weather radio for emergencies.

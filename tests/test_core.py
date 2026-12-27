@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 from core.layout import (
     allocate_lanes,
     bin_icon_for,
+    bins_for,
     grid_days,
     grid_start,
     parse_ha_events,
@@ -98,7 +99,21 @@ def test_bin_icons():
     assert bin_icon_for("Trash day") == "trash"
     assert bin_icon_for("Recycling") == "recycle"
     assert bin_icon_for("Green waste") == "green"
+    assert bin_icon_for("Street sweeping") == bin_icon_for("Sweeping") == bin_icon_for("Street cleaning") == "sweep"
     assert bin_icon_for("Robin visits") == "trash"  # default icon, but not because of "bin" inside a word
+
+
+def test_street_sweeping_is_an_icon_on_any_calendar():
+    def on(calendar, summary):
+        raw = {"start": "2026-12-29T08:00:00-08:00", "end": "2026-12-29T12:00:00-08:00", "summary": summary}
+        return parse_ha_events({calendar: {"events": [raw]}}, TZ, waste_calendar="calendar.waste")[0]
+
+    assert on("calendar.family", "Street Sweeping - no parking").bin_icon == "sweep"
+    assert on("calendar.waste", "Sweeping").bin_icon == "sweep"
+    for ordinary in ("Chimney sweep", "Sweep the garage", "Street fair", "Clean the garage"):
+        assert on("calendar.family", ordinary).bin_icon is None
+    ev = on("calendar.family", "street sweeping")
+    assert bins_for(date(2026, 12, 29), [ev]) == ["sweep"] and timed_events_for(date(2026, 12, 29), [ev]) == []
 
 
 # --- NOAA -------------------------------------------------------------------
